@@ -14,7 +14,7 @@ const on = async () => {
   const say = (m: object, from: Partial<MessageEventInit> = {}) => window.dispatchEvent(new MessageEvent('message', { data: { token: 'word', ...m }, origin: ORIGIN, source: frame.contentWindow, ...from }))
   return { p, frame, sent, say, heard, no, steps: youTubeSteps }
 }
-const now = (o: object) => ({ now: { at: Date.now(), time: 0, duration: 200, state: 1, rate: 1, data: { video_id: '', author: '', title: '' }, levels: [], quality: '', ...o } })
+const now = (o: object) => ({ now: { time: 0, duration: 200, state: 1, rate: 1, data: { video_id: '', author: '', title: '' }, levels: [], quality: '', ...o } })
 beforeEach(() => void vi.useFakeTimers())
 afterEach(() => { vi.useRealTimers(); delete (window as { hibiq?: unknown }).hibiq; document.body.replaceChildren() })
 

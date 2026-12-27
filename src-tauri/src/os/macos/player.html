@@ -18,7 +18,7 @@
   const look = () => {
     if (!ready) return
     const d = ask('getVideoData') ?? {}
-    tell({ now: { at: Date.now(), time: ask('getCurrentTime') || 0, duration: ask('getDuration') || 0, state: ask('getPlayerState') ?? -1, rate: ask('getPlaybackRate') || 1, data: { video_id: d.video_id ?? '', author: d.author ?? '', title: d.title ?? '' }, levels: ask('getAvailableQualityLevels') ?? [], quality: ask('getPlaybackQuality') ?? '' } })
+    tell({ now: { time: ask('getCurrentTime') || 0, duration: ask('getDuration') || 0, state: ask('getPlayerState') ?? -1, rate: ask('getPlaybackRate') || 1, data: { video_id: d.video_id ?? '', author: d.author ?? '', title: d.title ?? '' }, levels: ask('getAvailableQualityLevels') ?? [], quality: ask('getPlaybackQuality') ?? '' } })
   }
   // the newest numbers go ahead of the news, so the app's page reads the right ones when it hears it
   const news = (event) => (e) => { look(); tell({ event, data: typeof e.data === 'number' ? e.data : null }) }

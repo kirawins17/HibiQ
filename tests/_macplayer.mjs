@@ -27,3 +27,7 @@ export const macShell = (player) => {
 }
 /** two official videos under names of our own, so that no lyrics site knows them */
 export const SONGS = [{ videoId: 'TUVcZfQe-Kw', title: 'Quibbory Lanternook', artist: 'Nobbin Tweezle', durationMs: 203000 }, { videoId: '60ItHLz5WEA', title: 'Mossel Wimbry', artist: 'Nobbin Tweezle', durationMs: 212000 }].map((s) => ({ ...s, rawTitle: s.title, channel: s.artist, thumb: '' }))
+/** YouTube's script played by a few lines that refuse every video (150), as a bot check does; each try is told to the page around it */
+export const REFUSES = `window.YT = { PlayerState: { PLAYING: 1, ENDED: 0 }, Player: class { constructor(el, o) { this.o = o; setTimeout(() => o.events.onReady({ target: this }), 50); if (o.videoId) this.no() }
+  no() { parent.postMessage({ asked: 1 }, '*'); setTimeout(() => this.o.events.onError({ target: this, data: 150 }), 150) } loadVideoById() { this.no() } cueVideoById() {} playVideo() {} pauseVideo() {} stopVideo() {} seekTo() {} mute() {} unMute() {} setVolume() {} setPlaybackRate() {} setOption() {} unloadModule() {}
+  getCurrentTime() { return 0 } getDuration() { return 0 } getPlayerState() { return -1 } getPlaybackRate() { return 1 } getVideoData() { return { video_id: '', author: '', title: '' } } getAvailableQualityLevels() { return [] } getPlaybackQuality() { return '' } destroy() {} } }; setTimeout(() => window.onYouTubeIframeAPIReady?.(), 0)`

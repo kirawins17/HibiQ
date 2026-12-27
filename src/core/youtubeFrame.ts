@@ -16,7 +16,7 @@ interface Options {
   events?: Partial<Record<string, Heard>>
 }
 interface Now {
-  at: number // Date.now() when it was read
+  at: number // performance.now() when it came in: the frame's own clock is not needed, and a corrected clock moves nothing
   time: number
   duration: number
   state: number
@@ -58,7 +58,7 @@ class FramedPlayer implements YTPlayer {
   private readonly hear = (e: MessageEvent) => {
     const m = e.data as { token?: string; now?: Now; event?: string; data?: number | null } | null
     if (e.source !== this.frame.contentWindow || e.origin !== new URL(this.to.url).origin || m?.token !== this.to.token) return
-    if (m.now) return void (this.now = m.now)
+    if (m.now) return void (this.now = { ...m.now, at: performance.now() })
     const { event } = m
     if (!event) return
     if (event === 'onPage') {
@@ -93,7 +93,7 @@ class FramedPlayer implements YTPlayer {
   getCurrentTime = () => {
     const { at, time, duration, state, rate } = this.now
     if (state !== 1) return time
-    const t = time + Math.min(RUN_ON_S, Math.max(0, (Date.now() - at) / 1000)) * rate
+    const t = time + Math.min(RUN_ON_S, Math.max(0, (performance.now() - at) / 1000)) * rate
     return duration ? Math.min(t, duration) : t
   }
   getDuration = () => this.now.duration

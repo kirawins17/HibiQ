@@ -3,6 +3,7 @@
 //   node tests/mac-app.mjs [url] [picture folder]
 import { webkit } from 'playwright'
 import { mkdirSync, readFileSync } from 'node:fs'
+import { silent } from './_silent.mjs'
 const [url = 'http://127.0.0.1:5341', pics] = process.argv.slice(2)
 if (pics) mkdirSync(pics, { recursive: true })
 let bad = 0
@@ -11,7 +12,7 @@ const NO = 'This feature is not available on Mac yet'
 const look = readFileSync('src-tauri/src/os/macos/watch.js', 'utf8')
 const line = (n) => `Lantern ${n} drifts over the yard`
 const song = { title: 'Quibbory Lanternook', artist: 'Nobbin Tweezle', album: 'Runner Test', duration: 180, words: Array.from({ length: 30 }, (_, i) => `[${String(Math.floor(i / 10)).padStart(2, '0')}:${String((i % 10) * 6).padStart(2, '0')}.00]${line(i + 1)}`).join('\n') }
-const b = await webkit.launch(), p = await b.newPage({ viewport: { width: 1280, height: 800 } }), errs = [], player = []
+const b = await webkit.launch(), p = await b.newPage({ viewport: { width: 1280, height: 800 } }), errs = [], player = []; await silent(p)
 p.on('pageerror', (e) => !/AudioContext/.test(e.message) && errs.push(e.message))
 p.on('request', (r) => /youtube\.com\/(iframe_api|embed)|youtubei/.test(r.url()) && player.push(r.url()))
 await p.route(/__nowplaying/, (r) => r.abort())

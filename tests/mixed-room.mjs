@@ -5,13 +5,14 @@ import { chromium, webkit } from 'playwright'
 import { execSync } from 'node:child_process'
 import { BASE } from './url.mjs'
 import { demo } from './_demo.mjs'
+import { silent } from './_silent.mjs'
 const engine = process.argv.includes('webkit') ? webkit : chromium
 let bad = 0
 const ok = (c, m) => { if (!c) bad++; console.log(c ? 'PASS' : 'FAIL', m) }
 const old = new Set([...execSync('git show b4ad5cd:src/core/room.ts').toString().matchAll(/\| \{ t: '(\w+)'/g)].map((m) => m[1]))
 const b = await engine.launch(engine === chromium ? { args: ['--mute-audio'] } : {})
 async function run(hostOs, guestOs) {
-  const ctx = await b.newContext({ viewport: { width: 1000, height: 700 } }), errs = []
+  const ctx = await b.newContext({ viewport: { width: 1000, height: 700 } }), errs = []; await silent(ctx)
   const open = async (os, name, skew) => {
     const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(`${name}: ${e.message}`)); await p.route(/__nowplaying/, (r) => r.abort())
     await p.addInitScript(([os, skew]) => {
@@ -20,6 +21,8 @@ async function run(hostOs, guestOs) {
       const post = BroadcastChannel.prototype.postMessage; BroadcastChannel.prototype.postMessage = function (w) { if (w?.m) window.__said.push(w.m); return post.call(this, w) }
       Object.defineProperty(navigator, 'platform', { get: () => (os === 'darwin' ? 'MacIntel' : 'Win32') })
       Document.prototype.hasFocus = () => true
+      // one browser stands in for three computers: each has a room id of its own
+      const mine = crypto.randomUUID(), get = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { return k === 'hibiq.room-id' ? mine : get.call(this, k) }
     }, [os, skew])
     await p.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 120000 }); await demo(p).click(); await p.waitForTimeout(700)
     return p

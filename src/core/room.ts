@@ -24,6 +24,7 @@ import { create } from 'zustand'
 import { clock } from './clock'
 import { noYouTube, useYouTube, youTubeOff } from './noYouTube'
 import { sendCommand } from './bridge'
+import { MAC_APP } from './platform'
 import { externalSource, startExternal, stopSession } from './session'
 import { Follower, OffsetEstimator, manualChange, targetAt, type Caps, type Local, type Timeline } from './sync'
 import { setTasteSource } from './endless'
@@ -32,7 +33,8 @@ import { isBackdrop, isHamster, type Backdrop } from './avatars'
 import type { Seed } from './automix'
 import { usePlayback } from '@/state/playback'
 import { useHistory } from '@/state/history'
-import { current as inAppCurrent, next as inAppNext, pause as inAppPause, play as inAppPlay, playNow, preload, prev as inAppPrev, setRoomHooks, upNext, usePlayer } from '@/ui/search/player'
+import { showToast } from '@/state/toast'
+import { current as inAppCurrent, letGo, next as inAppNext, pause as inAppPause, play as inAppPlay, playNow, preload, prev as inAppPrev, setRoomHooks, upNext, usePlayer } from '@/ui/search/player'
 import type { SearchItem } from './ytsearch'
 import { clearWalkers, setWalker, takeWalkers, walkersToSend, type Walk } from './walkers'
 
@@ -1264,7 +1266,8 @@ const followsHere = () => wantFollowHere || usePlayback.getState().mode === 'mix
 /** members on HibiQ's in-app player load the room's song themselves (held until its start) */
 function followTrack() {
   const t = roomTrack
-  if (externalSource()?.silent) return followQuietly()
+  // without sound for want of the player: so is this song. If only the last video was refused, this one is tried
+  if (externalSource()?.silent && (youTubeOff() || !t?.videoId)) return followQuietly()
   if (!t?.videoId || !followsHere()) return
   if (inAppCurrent()?.videoId === t.videoId) return
   const it = asItem(t)
@@ -1322,6 +1325,8 @@ function memberTick() {
     if (!sameSong(s.mismatch, roomTrack)) s.set({ mismatch: roomTrack })
     return
   }
+  // nothing plays on this Mac yet: the room's song is offered as well (it may have no other player here)
+  if (MAC_APP && roomTrack && !pb.track && !followsHere() && s.mismatch !== roomTrack && !sameSong(s.mismatch, roomTrack)) s.set({ mismatch: roomTrack })
   if (!roomTrack || !pb.track) return
   if (s.mismatch) s.set({ mismatch: null })
   followStep()
@@ -1368,7 +1373,12 @@ export function openLinks(t: RoomTrack) {
 }
 
 // the in-app player asks the room before moving on, and the mix hears the room's taste
-setRoomHooks({ holds: () => live(), follows: () => live() && rs().role !== 'owner' })
+setRoomHooks({ holds: () => live(), follows: () => live() && rs().role !== 'owner', refused: () => {
+  letGo()
+  followQuietly()
+  showToast("That video can't be played here. Its words go on without sound.")
+  return true
+} })
 setTasteSource(() => {
   if (!live() || rs().role !== 'owner') return {}
   const out: Record<string, Seed[]> = {}

@@ -325,7 +325,7 @@ export interface LocalInput {
 export const hashId = (s: string) => 'local:' + Array.from(s).reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7).toString(36)
 
 export function nameParts(file: { name: string }) {
-  const base = file.name.replace(/\.[^.]+$/, '')
+  const base = file.name.normalize('NFC').replace(/\.[^.]+$/, '') // a Mac may hand over an accent as a letter and a mark
   const m = /^(.+?)\s+-\s+(.+)$/.exec(base)
   return m ? { artist: m[1], title: m[2] } : { artist: 'Local file', title: base }
 }

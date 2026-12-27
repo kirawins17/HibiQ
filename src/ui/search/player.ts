@@ -120,6 +120,8 @@ interface RoomHooks {
   holds: () => boolean
   /** a room member's player does not move on by itself when a song ends */
   follows: () => boolean
+  /** YouTube refuses the room's song here; true: the room goes on with its words */
+  refused?: () => boolean
 }
 let hooks: RoomHooks = { holds: () => false, follows: () => false }
 // the lyric intro check asks what we know about a video (chapters, kind, album length)
@@ -230,6 +232,7 @@ function onError(p: YTPlayer, code: number) {
   if (mixing?.run) return mixing.run.land()
   settleBlend()
   console.warn('[search] YouTube player error', code)
+  if (MAC_APP && hooks.follows() && hooks.refused?.()) return
   if (++fails >= 5) {
     fails = 0
     return set({ error: "These videos can't be played here. Search for another song.", loading: false, playing: false })
@@ -330,6 +333,13 @@ async function load(it: SearchItem, auto = false) {
   } catch {
     if (!youTubeOff()) set({ loading: false, error: 'Could not load the YouTube player. Check your connection.' })
   }
+}
+/** a room goes on without this player's sound: it holds no song until the room starts one here again */
+export function letGo() {
+  owns = holding = false
+  delete document.body.dataset.ytOn
+  yt?.pauseVideo()
+  set({ queue: [], index: -1, active: false, playing: false, loading: false, error: null })
 }
 /** the Mac app's player turned out not to work: leave as if it was never started, and say so */
 useYouTube.subscribe((s) => {

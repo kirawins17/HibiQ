@@ -6,6 +6,8 @@ HibiQ has no account, no ads of its own, no analytics and no tracking. Your musi
 
 This page lists all of it for HibiQ 0.2.7 for Windows and for this website. We wrote it from the app's code on 27 December 2026.
 
+The Mac app (0.2, experimental) is built from the same code and asks the same services for the parts it has. macOS asks you before HibiQ may read what Spotify and Music are playing or listen to the Mac's sound for the beat.
+
 ## Sent when a song plays
 
 This happens by itself for each new song, whichever player it comes from. The answers are kept on your PC, so the same song is not normally looked up again.
