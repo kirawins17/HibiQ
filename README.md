@@ -7,7 +7,7 @@
 ### [Download for Windows: 0.2.7 (Beta)](https://github.com/kirawins17/HibiQ/releases/latest)
 
 <!-- mac -->
-**[Download for Mac: 0.2 (Experimental)](https://github.com/kirawins17/HibiQ/releases/tag/mac-v0.2.0)**. It follows Apple's Music app and may not work properly. It needs macOS 14.4 or newer. The app is not signed by Apple, so after the first try, allow it in System Settings, Privacy & Security, Open Anyway. HibiQ's own YouTube player is not on Mac yet. Its source is on the [`mac` branch](https://github.com/kirawins17/HibiQ/tree/mac).
+**[Download for Mac: 0.2 (Experimental)](https://github.com/kirawins17/HibiQ/releases/tag/mac-v0.2.0)**. It follows Apple's Music app and may not work properly. It needs macOS 14.4 or newer. The app is not signed by Apple, so after the first try, allow it in System Settings, Privacy & Security, Open Anyway. Its YouTube player and rooms with Windows are new and have not been tried on a Mac at home yet. Its source is on the [`mac` branch](https://github.com/kirawins17/HibiQ/tree/mac).
 <!-- /mac -->
 
 Website: https://hibiq.vercel.app
