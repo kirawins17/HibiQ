@@ -24,6 +24,6 @@ const b = await chromium.launch({ channel: 'chromium', args: ['--mute-audio', '-
   const fps = await p.evaluate(() => new Promise((r) => { let n = 0; const t = performance.now(); const f = () => { n++; performance.now() - t < 3000 ? requestAnimationFrame(f) : r(Math.round(n / 3)) }; requestAnimationFrame(f) }))
   ok(fps >= 55, `${fps} fps`); { await p.waitForTimeout(2000); const n = await p.evaluate(() => [...window.__ctx].filter((c) => !c.isContextLost()).length); ok(n <= 6, `${n} live WebGL contexts after 8 switches (browser limit 16)`) }; await to(p, 'Depth'); await check(p, 'classic', e); await p.close() }
 await b.close()
-const app = await electron.launch({ args: ['.', '--mute-audio', `--user-data-dir=${process.env.TEMP}/glow-test-profile`], env: { ...process.env, HIBIQ_DEV_URL: '' } })
+const app = await electron.launch({ args: ['.', '--mute-audio', `--user-data-dir=${process.env.TEMP}/hibiq-test-profile`], env: { ...process.env, HIBIQ_DEV_URL: '' } })
 const w = await app.firstWindow(), e = watch(w); await w.waitForTimeout(2000); await w.evaluate(set, 'depth'); await w.reload(); await w.waitForTimeout(2500); await play(w); await check(w, 'app', e); for (const n of ['Aurora', 'Vinyl room', 'Depth', 'Particles', 'Spiral']) await to(w, n); await check(w, 'app-switched', e); await app.close()
 process.exit(fails ? 1 : 0)

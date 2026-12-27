@@ -1,6 +1,6 @@
 # Listen together: sync
 
-How HibiQ (formerly Glow) keeps everyone in a room on the same second, what was wrong before, and
+How HibiQ keeps everyone in a room on the same second, what was wrong before, and
 the numbers before and after. Code: `src/core/sync.ts` (pure, unit tested), `src/core/room.ts`
 (network, players), `src/core/syncSim.ts` (the simulator).
 

@@ -6,11 +6,11 @@ If something here is yours and you want it gone or credited in another way, open
 
 ## No written permission on file
 
-Do not reuse these. If you make your own version of HibiQ, take them out or ask their makers first.
+HibiQ's owner has written to makers and is waiting for answers. Do not reuse these. If you make your own version of HibiQ, take them out or ask their makers first.
 
 | Where | What | What we know |
 |---|---|---|
-| `public/djmiz` | 8 short DJ sounds cut from YouTube videos | Credited one by one. The uploaders have not been asked |
+| `public/djmiz` | 8 short DJ sounds cut from YouTube videos | Credited one by one. No permission is written down |
 | `public/egg/kulosa/night.mp4` | part of a night edit by ARXEZ | Credited on screen. No permission is written down |
 | `public/egg/kulosa`, the still pictures | Ryuken Ishida from Bleach by Tite Kubo | They belong to their rights holders. No permission is written down |
 | `public/thumbs` | small pictures of the styles that show the cover of "Never Gonna Give You Up" by Rick Astley | The owner says it may be used if credited. There is no written proof here |

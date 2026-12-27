@@ -1,4 +1,4 @@
-// Drive inside the desktop app (glow:// origin): the YouTube drive must actually play there.
+// Drive inside the desktop app (hibiq:// origin): the YouTube drive must actually play there.
 // Touches nothing but the style, and puts the saved style back afterwards. Never controls the player.
 // A fresh profile every run unless HIBIQ_TEST_PROFILE names one.
 import { demo } from './_demo.mjs'
@@ -6,7 +6,7 @@ import { _electron as electron } from '@playwright/test'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-const profile = process.env.HIBIQ_TEST_PROFILE ?? mkdtempSync(join(tmpdir(), 'glow-drive-'))
+const profile = process.env.HIBIQ_TEST_PROFILE ?? mkdtempSync(join(tmpdir(), 'hibiq-drive-'))
 const app = await electron.launch({ args: ['.', '--mute-audio', '--user-data-dir=' + profile], env: { ...process.env, HIBIQ_DEV_URL: '', HIBIQ_BRIDGE_APP: process.env.HIBIQ_BRIDGE_APP ?? 'no-such-player' } })
 const win = await app.firstWindow()
 const errors = []

@@ -31,7 +31,7 @@ const until = async (fn, ms = 6000) => {
 }
 
 await win.waitForLoadState('domcontentloaded')
-ok('production build loads over the glow:// protocol', win.url().startsWith('glow://app/'), win.url())
+ok('production build loads over the hibiq:// protocol', win.url().startsWith('hibiq://app/'), win.url())
 let s = await until((v) => v.mode === 'desktop' && v.media)
 ok('desktop app follows the PC player with no login', s.mode === 'desktop' && !!s.media, `${s.media?.appName}: ${s.title}`)
 await win.screenshot({ path: 'reference/screens/v2/electron-main.png' }).catch(() => {})
@@ -45,7 +45,7 @@ ok('system audio loopback starts automatically (beat source)', s.audio === 'tab'
 // play
 await cmd({ cmd: 'play' })
 s = await until((v) => v.playing)
-ok('play from Glow', s.playing)
+ok('play from HibiQ', s.playing)
 await sleep(1500)
 s = await probe()
 const vol0 = s.media?.volume
@@ -67,7 +67,7 @@ if (typeof vol0 === 'number') {
 // seek and re-sync
 await cmd({ cmd: 'seek', ms: 60_000 })
 s = await until((v) => v.position > 59_000 && v.position < 64_000, 3000)
-ok('seek from Glow re-syncs lyrics within 300 ms budget', s.position > 59_000 && s.position < 64_000, `position=${Math.round(s.position)}`)
+ok('seek from HibiQ re-syncs lyrics within 300 ms budget', s.position > 59_000 && s.position < 64_000, `position=${Math.round(s.position)}`)
 
 // skip forward and back
 const t0 = (await probe()).title
@@ -88,12 +88,12 @@ if (miniWin) {
   await miniWin.waitForLoadState('domcontentloaded')
   await sleep(1500)
   const bounds = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map((w) => ({ t: w.getTitle(), top: w.isAlwaysOnTop(), b: w.getBounds() })))
-  const m = bounds.find((b) => b.t === 'Glow mini')
+  const m = bounds.find((b) => b.t === 'HibiQ mini')
   ok('mini capsule opens always on top', !!m?.top, JSON.stringify(m?.b))
   await miniWin.screenshot({ path: 'reference/screens/v2/mini-capsule.png' }).catch(() => {})
   await miniWin.evaluate(() => window.hibiq.expand())
   await sleep(600)
-  const n = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().filter((w) => w.getTitle() === 'Glow mini').length)
+  const n = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().filter((w) => w.getTitle() === 'HibiQ mini').length)
   ok('expand closes the capsule and restores the main window', n === 0)
 } else ok('mini capsule opens always on top', false, 'no window event')
 

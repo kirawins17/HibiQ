@@ -29,7 +29,7 @@ for (const [w, h] of [[1440, 860], [1000, 640], [420, 800]]) {
   const name = (n) => p.locator('.ks-link', { hasText: n })
   await name('Words').hover(); await p.waitForTimeout(300); ok(/gradient/.test(await name('Words').locator('.ks-word').evaluate((e) => getComputedStyle(e).backgroundImage)), `${w}: silver under the pointer`); await p.screenshot({ path: `${out}/hover-${w}.png` })
   await name('Light').click(); await p.waitForTimeout(1200); await p.locator('.ks-strip').click(); await p.waitForTimeout(1800); await p.mouse.move(w - 5, 5); await p.screenshot({ path: `${out}/light-${w}.png` })
-  ok(await p.locator('.mn-title-w').textContent() === 'Light' && await p.locator('.ks[data-open]').count() === 1 && (await p.locator('.ks-list > [data-on] .ks-part').allTextContents()).join() === 'Glow,Edge,Weather', `${w}: Light opens its page and folds out Glow, Edge, Weather`)
+  ok(await p.locator('.mn-title-w').textContent() === 'Light' && await p.locator('.ks[data-open]').count() === 1 && (await p.locator('.ks-list > [data-on] .ks-part').allTextContents()).join() === 'HibiQ,Edge,Weather', `${w}: Light opens its page and folds out HibiQ, Edge, Weather`)
   await p.locator('.ks-part', { hasText: 'Weather' }).click(); await p.waitForTimeout(1200)
   const at = await p.evaluate(() => { const c = document.querySelector('.mn-card[data-state="active"]').getBoundingClientRect(), n = document.querySelector('[data-part="air"]').getBoundingClientRect(); return n.top >= c.top - 2 && n.top < c.bottom - 60 })
   ok(at && await p.locator('.ks[data-open]').count() === 0, `${w}: Weather goes straight there and tucks the panel away`)

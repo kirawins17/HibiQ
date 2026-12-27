@@ -1,47 +1,111 @@
-# HibiQ
+<p align="center"><img src="docs/pictures/logo.webp" width="820" alt="HibiQ"></p>
 
-**Play a song on your PC and its lyrics come alive, in time, in 29 styles.**
+<p align="center"><b>Play a song on your PC and its lyrics come alive, in time, in 29 styles.</b></p>
 
-![The Aurora style: a line of lyrics over mountains and northern lights](docs/pictures/aurora-wide.webp)
+<!-- badges -->
 
-### [Download for Windows: 0.2.7 (Beta)](https://github.com/kirawins17/HibiQ/releases/latest)
+<p align="center">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="docs/pictures/koi.webp">
+<img src="docs/pictures/hibiq.webp" width="880" alt="HibiQ showing the same song as a koi pond, northern lights, neon signs, big moving type and a ring of words in space">
+</picture>
+</p>
 
-<!-- mac -->
-**[Download for Mac: 0.2 (Experimental)](https://github.com/kirawins17/HibiQ/releases/tag/mac-v0.2.0)**. It follows Apple's Music app and may not work properly. It needs macOS 14.4 or newer. The app is not signed by Apple, so after the first try, allow it in System Settings, Privacy & Security, Open Anyway. Its YouTube player and rooms with Windows are new and have not been tried on a Mac at home yet. Its source is on the [`mac` branch](https://github.com/kirawins17/HibiQ/tree/mac).
-<!-- /mac -->
+### [Download for Windows: 0.2.7 (Beta)](https://github.com/kirawins17/HibiQ/releases/tag/v0.2.7)
 
-Website: https://hibiq.vercel.app
+**[Download for Mac: 0.2 (Experimental)](https://github.com/kirawins17/HibiQ/releases/tag/mac-v0.2.0)**: read [the Mac notes](#mac) first.
+
+Free, with no account and no ads. Windows 10 or 11, 54 MB to download. Website: https://hibiq.vercel.app
+
+Come and say hello [on Discord](https://discord.gg/wvH6baQ2g): bugs, ideas, fan art or just music.
 
 ## What it does
 
-- **Follows your music.** Spotify, YouTube Music in a browser, Apple Music or any other player that shows up in the Windows media controls. No login.
+- **Follows your music.** Spotify, YouTube Music in a browser, Apple Music or any other player that shows up in the Windows media controls.
 - **Shows the words in time.** They come from [LRCLIB](https://lrclib.net). Lines can also be spelled in English letters or shown in English.
 - **Takes its colours from the cover**, with an edge light round your screen that moves with the beat.
 - **Plays songs too.** Search a song or paste a YouTube playlist, and DJMIZ blends one song into the next. YouTube plays in YouTube's own player.
 - **Listen together** in a room with a short code, **cast** to a Google speaker, or keep a **mini player** on top.
 - **Has a few surprises**: scenes made for single songs, and two small games.
 
+## Some of the styles
+
 | | |
 |---|---|
-| ![Koi pond](docs/pictures/koi.webp) Koi pond | ![Constellation](docs/pictures/constellation.webp) Constellation |
-| ![Neon](docs/pictures/neon.webp) Neon | ![Vinyl room](docs/pictures/vinyl.webp) Vinyl room |
-| ![Depth](docs/pictures/depth.webp) Depth | ![Kinetic](docs/pictures/kinetic.webp) Kinetic |
-| ![Whiplash](docs/pictures/ladder.webp) Whiplash | ![The menu](docs/pictures/menu.webp) The menu |
-| ![Vespera](docs/pictures/vespera.webp) Vespera, a valley to walk in | ![F-67 Sim](docs/pictures/f67.webp) F-67 Sim, a small jet game |
+| ![Koi swim under a line of lyrics](docs/pictures/koi.webp) Koi pond | ![Words joined like stars](docs/pictures/constellation.webp) Constellation |
+| ![Lyrics as neon signs](docs/pictures/neon.webp) Neon | ![A record player on a desk with the lyrics beside it](docs/pictures/vinyl.webp) Vinyl room |
+| ![A glowing ring of words in space](docs/pictures/depth.webp) Depth | ![Large black type on yellow](docs/pictures/kinetic.webp) Kinetic |
+| ![Tilted words on red contour lines](docs/pictures/ladder.webp) Whiplash | ![The red menu, open on type, timing and language](docs/pictures/menu.webp) The menu |
+| ![A lake valley at night](docs/pictures/vespera.webp) Vespera, a valley to walk in | ![A pixel jet above pink clouds](docs/pictures/f67.webp) F-67 Sim, a small jet game |
 
-## Before you install
+The song in these pictures is made up for HibiQ's demo.
 
-HibiQ is new and not signed, so Windows may warn you about it. That warning is about an app it does not know yet. The SHA-256 of the installer is on the release page, so you can check your file:
+## Install on Windows
+
+1. Download the installer from the [release page](https://github.com/kirawins17/HibiQ/releases/tag/v0.2.7) and open it.
+2. HibiQ is new and not signed, so Windows may warn you that it does not know the app. **More info**, then **Run anyway** opens it.
+3. Play a song in your usual player.
+
+To check your file first, compare it with the SHA-256 on the release page:
 
 ```powershell
 Get-FileHash .\the-file-you-downloaded.exe
 ```
 
-If your antivirus names a specific threat, stop, do not run it, and tell us.
+If your antivirus names a specific threat, stop, do not run it, and [tell us](https://github.com/kirawins17/HibiQ/issues/new/choose).
 
-Both versions may have bugs. If you meet one, press the bug button at the top of the menu (**Pest control**) and tell us, or open an issue here.
+<details>
+<summary>Uninstall</summary>
+
+Open the menu, go to **App** and press **Uninstall** at the very bottom. It asks first, then deletes the program and everything HibiQ keeps on your PC.
+
+</details>
+
+### Mac
+
+The Mac version is an experiment and may not work properly. It needs macOS 14.4 or newer and follows Apple's Music app. Its YouTube player and its rooms with Windows are new, and nobody has tried them on a Mac at home yet. [Tell us](https://github.com/kirawins17/HibiQ/discussions) if you do.
+
+Apple has not signed it. After the first try, allow it in System Settings, Privacy & Security, **Open Anyway**. Its source is on the [`mac` branch](https://github.com/kirawins17/HibiQ/tree/mac).
+
+## Problems?
+
+| What you see | What to try |
+|---|---|
+| Windows says it protected your PC | See [Install on Windows](#install-on-windows), step 2 |
+| The words come too early or too late | Press `[` or `]`, or open the menu, **Words**, **Timing**. HibiQ remembers it for that song |
+| No lyrics, or the wrong ones | LRCLIB may not have the song. You can add it there, for everyone |
+| HibiQ follows the wrong player | Press the player's name in the player bar, and it looks again |
+| It feels slow, or the fan gets loud | Menu, **App**: turn **Low power mode** on, or pick a style marked "Light load" |
+| YouTube asks for a key | HibiQ finds songs without one. Your own free key adds a full YouTube search |
+
+Something else? Ask [on Discord](https://discord.gg/wvH6baQ2g), or see [SUPPORT.md](SUPPORT.md). The bug button at the top of the menu (**Pest control**) sends us a report without a GitHub account.
+
+## Questions
+
+**Does it download music?** No. It listens to what your PC plays, and YouTube songs play in YouTube's own player.
+
+**Does it cost anything?** No, and there are no ads.
+
+**Is there a version for Linux or phones?** No.
+
+**Can I use the code?** HibiQ's own code, yes: it is MIT. Some pictures, sounds and fonts are not ours to give. [MEDIA-LICENSES.md](MEDIA-LICENSES.md) says which.
+
+## Privacy
+
+- No account, no ads, no analytics.
+- To find lyrics and covers, HibiQ sends the song's title, artist, album and length to services such as LRCLIB, iTunes and Deezer.
+- YouTube, radio, rooms and casting connect only when you use them.
+- Settings and saved lyrics stay on your PC. The log does too, unless you leave it switched on in a report.
+- A Pest control report goes out only when you press Send, and you see it first. We delete it after 90 days.
+
+All of it: https://hibiq.vercel.app/privacy and [docs/privacy.md](docs/privacy.md).
 
 ## Build it yourself
+
+<details>
+<summary>How it works, and how to build it</summary>
+
+The page is React and TypeScript, drawn with canvas and WebGL. [Tauri 2](https://tauri.app) puts it in a small Rust program that reads the Windows media controls and the sound your PC plays. Windows draws it with WebView2, so there is no browser inside the download. How rooms stay on the same second is in [docs/sync.md](docs/sync.md).
 
 You need [Node 24](https://nodejs.org). The browser version runs with:
 
@@ -80,15 +144,7 @@ Good to know:
 - **Vespera** and **F-67 Sim** are here as finished files (`public/vespera`, `public/dusk`), not as source.
 - The browser tests in `tests/` run against `npm run dev`, for example `node tests/search.mjs http://127.0.0.1:5173`.
 
-## Privacy
-
-- No account, no ads, no analytics.
-- To find lyrics and covers, HibiQ sends the song's title, artist, album and length to services such as LRCLIB, iTunes and Deezer.
-- YouTube, radio, rooms and casting connect only when you use them.
-- Settings and saved lyrics stay on your PC. The log does too, unless you leave it switched on in a report.
-- A Pest control report goes out only when you press Send, and you see it first.
-
-All of it: https://hibiq.vercel.app/privacy and [docs/privacy.md](docs/privacy.md).
+</details>
 
 ## Licence and credits
 
@@ -98,4 +154,4 @@ HibiQ is not connected with Spotify, YouTube, Apple, Google or any artist shown.
 
 ## Help out
 
-Ideas, fixes and bug reports are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and see [CHANGELOG.md](CHANGELOG.md) for what is new. For security problems, see [SECURITY.md](SECURITY.md).
+Ideas, fixes and bug reports are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md), or pick a [good first issue](https://github.com/kirawins17/HibiQ/labels/good%20first%20issue). [CHANGELOG.md](CHANGELOG.md) says what is new. For security problems, see [SECURITY.md](SECURITY.md).

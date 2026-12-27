@@ -26,7 +26,7 @@ for (let i = 1; i <= runs; i++) {
   await demo(w).waitFor({ state: 'visible', timeout: 60000 })
   const tBtn = Date.now() - t0
   const pt = await w.evaluate(() => ({ origin: performance.timeOrigin, n: performance.getEntriesByType('navigation')[0].toJSON() }))
-  const lines = readFileSync(join(dir, 'logs', 'glow.log'), 'utf8').trim().split('\n').filter(Boolean)
+  const lines = readFileSync(join(dir, 'logs', 'hibiq.log'), 'utf8').trim().split('\n').filter(Boolean)
   const ts = lines.map((l) => Date.parse(l.slice(0, 24)))
   // for warm mode the log accumulates: take the last 'start' line
   let si = -1; lines.forEach((l, k) => { if (l.includes(' start ')) si = k })

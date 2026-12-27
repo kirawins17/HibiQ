@@ -1,5 +1,5 @@
-// Trims Chromium parts Glow never uses from the packaged app (see docs/perf.md, "App size").
-// dxcompiler.dll is the DirectX shader compiler for WebGPU on D3D12; Glow renders with WebGL (ANGLE on
+// Trims Chromium parts HibiQ never uses from the packaged app (see docs/perf.md, "App size").
+// dxcompiler.dll is the DirectX shader compiler for WebGPU on D3D12; HibiQ renders with WebGL (ANGLE on
 // D3D11, which uses d3dcompiler_47.dll, kept). The SwiftShader software fallback is kept on purpose.
 const { rmSync, existsSync } = require('node:fs')
 const { join } = require('node:path')

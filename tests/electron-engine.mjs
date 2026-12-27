@@ -11,12 +11,12 @@ let fails = 0
 const ok = (c, m) => { if (!c) fails++; console.log(c ? 'PASS' : 'FAIL', m) }
 // what the bridge would follow, limited to HibiQ's own media session (the first status line it prints)
 const bridge = (f) => new Promise((res) => {
-  const c = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', f, '-App', 'glowlyrics'])
+  const c = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', f, '-App', 'hibiq'])
   let buf = ''
   c.stdout.on('data', (d) => { buf += d; const l = buf.split(String.fromCharCode(10)).find((x) => x.startsWith('{') && x.trim().endsWith('}')); if (l) { res(JSON.parse(l)); c.kill() } })
   setTimeout(() => { c.kill(); res(null) }, 12000)
 })
-const app = await electron.launch({ args: ['.', '--mute-audio', '--user-data-dir=' + mkdtempSync(join(tmpdir(), 'glow-test-profile-'))], env: { ...process.env, HIBIQ_DEV_URL: '', HIBIQ_BRIDGE_APP: process.env.LIVE ? '' : 'no-such-player' } })
+const app = await electron.launch({ args: ['.', '--mute-audio', '--user-data-dir=' + mkdtempSync(join(tmpdir(), 'hibiq-test-profile-'))], env: { ...process.env, HIBIQ_DEV_URL: '', HIBIQ_BRIDGE_APP: process.env.LIVE ? '' : 'no-such-player' } })
 const w = await app.firstWindow()
 const errs = []
 w.on('pageerror', (e) => errs.push(String(e)))
@@ -70,11 +70,11 @@ await over(); await w.screenshot({ path: 'reference/drive-engine-six.png' })
 ok(sameCity, 'city unchanged by switching cars')
 c0 = await city()
 await w.waitForTimeout(2500)
-// the bridge while Glow itself counts as a player
+// the bridge while HibiQ itself counts as a player
 const mine = await bridge('tools/smtc-bridge.ps1')
 if (existsSync('reference/bridge-old.ps1')) console.log('bridge before the fix:', JSON.stringify(await bridge('reference/bridge-old.ps1')).slice(0, 200))
 console.log('bridge now:', JSON.stringify(mine)?.slice(0, 160))
-ok(mine?.ok && !mine.title && !mine.appId, 'the bridge ignores Glow itself')
+ok(mine?.ok && !mine.title && !mine.appId, 'the bridge ignores HibiQ itself')
 // album view takes the style off screen and back, as a new song does
 for (let i = 0; i < 3; i++) { await w.keyboard.press('v'); await w.waitForTimeout(1800); ok((await w.locator('.drive').count()) === 0, 'drive left the screen'); await w.keyboard.press('v'); await w.waitForSelector('.drive'); await w.waitForTimeout(3000)
   e = await eng(); ok((await city()) === c0 && e.running && e.car === 'svj', `back in ${await city()} with the engine on`) }

@@ -56,9 +56,9 @@ A report goes to HibiQ's own database at Supabase, and only when you press Send.
 - the last 50 lines of the log, unless you switch that off
 - a random report ID and a secret key, made on your PC, so that you can see your own reports
 
-We keep the report, when it came in and whether it is fixed. Of the key we keep only a hash. To stop spam we also keep a hash of your IP address that changes every day. It is deleted when the next report comes in after a day has passed. We do not store the address itself, but Supabase can see it in its own server logs.
+We keep the report, when it came in and whether it is fixed. Of the key we keep only a hash. To stop spam we also keep a hash of your IP address that changes every day. It is deleted within two days. We do not store the address itself, but Supabase can see it in its own server logs.
 
-Reports have no automatic end date. If you want one deleted, [open an issue on GitHub](https://github.com/kirawins17/HibiQ/issues/new) with your report ID. If you have a report that is not fixed yet, HibiQ asks the database about it when it starts. It also asks when you open Pest control.
+We delete a report 90 days after it came in, with its picture. If you want one deleted sooner, [open an issue on GitHub](https://github.com/kirawins17/HibiQ/issues/new) with your report ID. If you have a report that is not fixed yet, HibiQ asks the database about it when it starts. It also asks when you open Pest control.
 
 ## What stays on your PC
 
@@ -76,7 +76,7 @@ The installer holds every style. If your PC does not have WebView2, the part of 
 
 Uninstall in HibiQ's own menu, on the App tab, deletes the program and both folders. If you uninstall from Windows Settings instead, tick the box that deletes the app data. Without it, the two folders stay.
 
-Files you saved yourself, such as exported settings, lyrics or a log, stay where you put them. Reports you sent stay in our database.
+Files you saved yourself, such as exported settings, lyrics or a log, stay where you put them. Reports you sent stay in our database until their 90 days are over.
 
 ## This website
 

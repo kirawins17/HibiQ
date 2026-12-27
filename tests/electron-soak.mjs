@@ -2,7 +2,7 @@
 import { demo } from './_demo.mjs'
 import { _electron as electron } from '@playwright/test'
 const MIN = Number(process.env.MIN ?? 8)
-const app = await electron.launch({ args: ['.', '--mute-audio', `--user-data-dir=${process.env.TEMP}/glow-test-profile`], env: { ...process.env, HIBIQ_DEV_URL: '' } })
+const app = await electron.launch({ args: ['.', '--mute-audio', `--user-data-dir=${process.env.TEMP}/hibiq-test-profile`], env: { ...process.env, HIBIQ_DEV_URL: '' } })
 await app.evaluate(({ app }) => { globalThis.gone = []; app.on('render-process-gone', (_e, _w, d) => globalThis.gone.push('renderer ' + JSON.stringify(d))); app.on('child-process-gone', (_e, d) => globalThis.gone.push('child ' + JSON.stringify(d))) })
 const win = await app.firstWindow(); await win.waitForTimeout(2500)
 await win.evaluate(() => { const s = JSON.parse(localStorage.getItem('hibiq.settings') ?? '{"state":{},"version":5}'); s.state.style = 'caredit'; localStorage.setItem('hibiq.settings', JSON.stringify(s)) })

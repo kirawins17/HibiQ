@@ -1,7 +1,7 @@
 // Screenshot styles in the built app: STYLES=a,b OUT=dir WAIT=ms
 import { demo } from './_demo.mjs'
 import { _electron as electron } from '@playwright/test'
-const app = await electron.launch({ args: ['.', '--mute-audio', `--user-data-dir=${process.env.TEMP}/glow-perf-profile`], env: { ...process.env, HIBIQ_DEV_URL: '' } })
+const app = await electron.launch({ args: ['.', '--mute-audio', `--user-data-dir=${process.env.TEMP}/hibiq-perf-profile`], env: { ...process.env, HIBIQ_DEV_URL: '' } })
 const win = await app.firstWindow()
 const errs = []
 win.on('pageerror', (e) => errs.push(e.message)); win.on('console', (m) => m.type() === 'error' && errs.push(m.text()))

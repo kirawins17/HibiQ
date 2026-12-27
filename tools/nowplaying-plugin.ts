@@ -53,7 +53,7 @@ export function nowPlaying(): Plugin {
   }
 
   return {
-    name: 'glow-nowplaying',
+    name: 'hibiq-nowplaying',
     configureServer: (s) => void s.middlewares.use(handler),
     configurePreviewServer: (s) => void s.middlewares.use(handler),
   }

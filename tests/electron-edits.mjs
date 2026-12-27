@@ -1,10 +1,10 @@
-// Car edit inside the desktop app (glow:// origin): the YouTube creator edits must play there, fill
+// Car edit inside the desktop app (hibiq:// origin): the YouTube creator edits must play there, fill
 // the window with no bars, stream at 1080p+, carry their tag, and move on to the next edit.
 // Touches nothing but the style, and puts the saved style back afterwards.
 //   npm run build && node tests/electron-edits.mjs
 import { demo } from './_demo.mjs'
 import { _electron as electron } from '@playwright/test'
-const app = await electron.launch({ args: ['.', '--mute-audio', '--user-data-dir=' + (process.env.HIBIQ_TEST_PROFILE ?? `${process.env.TEMP}/glow-test-profile`)], env: { ...process.env, HIBIQ_DEV_URL: '', HIBIQ_BRIDGE_APP: process.env.LIVE ? '' : 'no-such-player' } })
+const app = await electron.launch({ args: ['.', '--mute-audio', '--user-data-dir=' + (process.env.HIBIQ_TEST_PROFILE ?? `${process.env.TEMP}/hibiq-test-profile`)], env: { ...process.env, HIBIQ_DEV_URL: '', HIBIQ_BRIDGE_APP: process.env.LIVE ? '' : 'no-such-player' } })
 const win = await app.firstWindow()
 const errors = []
 win.on('pageerror', (e) => errors.push(String(e)))

@@ -11,7 +11,7 @@ const errs = []; let bad = 0
 const ok = (c, m) => { if (!c) bad++; console.log(c ? 'PASS' : 'FAIL', m) }
 p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && !/ERR_FAILED/.test(m.text()) && errs.push(m.text()))
 await p.route(/__nowplaying/, (r) => r.abort())
-await p.addInitScript(() => { const k = 'glow-lyrics'; void k; localStorage.setItem('vespera.place', 'null'); localStorage.setItem('vespera.gfx', 'medium') })
+await p.addInitScript(() => { localStorage.setItem('vespera.place', 'null'); localStorage.setItem('vespera.gfx', 'medium') })
 await p.goto(BASE); await demo(p).click(); await p.waitForTimeout(1500)
 await p.evaluate(() => window.__hibiqSetStyle('ipod')); await p.waitForSelector('.ipod-lcd'); await p.waitForTimeout(1500)
 await p.mouse.move(640, 300); await p.waitForTimeout(600); await p.screenshot({ path: `${out}/1-player.png` })

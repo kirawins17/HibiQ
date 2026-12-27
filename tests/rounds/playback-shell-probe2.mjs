@@ -74,7 +74,7 @@ for (let i = 0; i < 60 && !back; i++) {
 }
 console.log('crash reload', JSON.stringify(back))
 await sleep(1000)
-const log = existsSync(join(data, 'logs', 'glow.log')) ? readFileSync(join(data, 'logs', 'glow.log'), 'utf8') : ''
+const log = existsSync(join(data, 'logs', 'hibiq.log')) ? readFileSync(join(data, 'logs', 'hibiq.log'), 'utf8') : ''
 console.log('log tail', JSON.stringify(log.split('\n').filter(Boolean).slice(-4)))
 writeFileSync(OUT + 'probe2.json', JSON.stringify({ out, errs: R.errs, back, lrcUrls: urls }, null, 1))
 await app.close()

@@ -334,9 +334,9 @@ The number starts over here; this comes after 3.19.0.
 **Fixed**
 - Circle look with YouTube showed "Synced" and the cover but no lyrics in some cases. A regression test covers it (tests/circle-yt.mjs).
 
-## 3.5.0 (not published): Glow is now HibiQ
+## 3.5.0 (not published): the name is HibiQ
 **Renamed**
-- Glow Lyrics is now **HibiQ**, the same name as the HibiQ website. Window, tray, menus, dialogs and the installer say HibiQ; the installer is HibiQ-Setup-3.5.0.exe. Updating keeps all your settings, presets, keys and saved lyrics, replaces the old Glow shortcut and uninstall entry instead of adding a second one, and keeps "Launch at startup" working. The "Glow" light looks keep their name.
+- The app is now called **HibiQ**, the same name as the HibiQ website. Window, tray, menus, dialogs and the installer say HibiQ; the installer is HibiQ-Setup-3.5.0.exe. Updating keeps all your settings, presets, keys and saved lyrics, replaces the old shortcut and uninstall entry instead of adding a second one, and keeps "Launch at startup" working. The "Glow" light looks keep their name.
 
 **New**
 - A new home for the controls in the Bar look: a dark dock with a soft wave on top, the song and its seek line, and five buttons: Lyrics, Search, Queue, Listen and Styles, with a big raised play button in the middle and a small volume button above it (volume, shuffle, repeat and re-check sit in its pop-up). Everything else is under More. Circle and Retro keep their own players and show the five on a small bar at the top.
@@ -352,7 +352,7 @@ The number starts over here; this comes after 3.19.0.
 **New**
 - Whiplash replaces Word ladder: words whip in on a lit violet screen, the key word of each line huge in red, the small words tiny in navy and teal, every row slightly tilted. It takes the album's colour and keeps your old Word ladder settings slot.
 - Command palette: Ctrl K finds any style, settings section, action or recent song, with its shortcut beside it.
-- System-wide shortcuts that work while Glow is in the background: Ctrl Alt G show or hide, Ctrl Alt M mini player, Ctrl Alt [ and ] lyrics earlier or later, Ctrl Alt L re-check cover and lyrics.
+- System-wide shortcuts that work while HibiQ is in the background: Ctrl Alt G show or hide, Ctrl Alt M mini player, Ctrl Alt [ and ] lyrics earlier or later, Ctrl Alt L re-check cover and lyrics.
 - Mini player: background opacity, small, medium and large sizes, snaps to screen corners on any monitor, controls appear on hover.
 - Settings backup: export and import all settings and presets as one file (API keys are never included). The share link sits beside it.
 - Lyrics: choose which lyric source is tried first, and save the current song's lyrics as a .lrc file.
@@ -362,7 +362,7 @@ The number starts over here; this comes after 3.19.0.
 - Ctrl K now only opens the command palette; song search is on /.
 
 **Changed after the audit**
-- Drive no longer sits on a black screen. While a drive loads you see the night road with "Finding a road in" and the city. A drive that never starts is skipped after 8 seconds with a fresh player, and after three in a row Glow says so and offers Try again.
+- Drive no longer sits on a black screen. While a drive loads you see the night road with "Finding a road in" and the city. A drive that never starts is skipped after 8 seconds with a fresh player, and after three in a row HibiQ says so and offers Try again.
 - "Hide controls when idle" now does what it says: turn it off and the controls stay. With it on, controls stay while your pointer rests on them or a button is held down.
 - Light, Text, Atmosphere and Edge now say which style their settings belong to, with a Reset button for that style right there.
 - The Sync section is now called Lyrics. "English letters for other scripts" moved there from Text, the timing words are plainer, and the technical details sit under "Sync details".
@@ -374,7 +374,7 @@ The number starts over here; this comes after 3.19.0.
 - Smaller fixes: messages and toasts no longer hide behind the Bar or Retro player, Drive's top bar and credit keep clear of the search button on narrow windows, the Circle player is smaller on phones, the Circle player no longer shows a Next button that cannot work, and the car engine sound starts from a different spot each time you turn it on.
 
 **Better**
-- Smaller download: the installer is about 8 MB smaller and Glow takes about 25 MB less space, by leaving out a graphics compiler it never used.
+- Smaller download: the installer is about 8 MB smaller and HibiQ takes about 25 MB less space, by leaving out a graphics compiler it never used.
 
 ## 3.3.0 (not published)
 **New**
@@ -399,7 +399,7 @@ The number starts over here; this comes after 3.19.0.
 ## 3.2.0 (not published)
 **New**
 - Type Garden: each line is written out as it is sung, with vines and flowers that bloom along it and wilt when the line ends. Colours come from the album art.
-- Search: find a song on YouTube and play it inside Glow, with lyrics. It needs your own free YouTube key.
+- Search: find a song on YouTube and play it inside HibiQ, with lyrics. It needs your own free YouTube key.
 - Every song gets album art and colours. If the player has none, Glow looks it up (iTunes, MusicBrainz, Cover Art Archive) and makes one as a last resort.
 - Fonts live in one place (src/fonts.css), so your own fonts drop in easily. Geist and Instrument Serif are added and Fraunces is the default serif.
 
@@ -426,14 +426,14 @@ The number starts over here; this comes after 3.19.0.
 - Koi pond: refracting water, caustics, leaf reflections, real ripples and wakes, better lilies, falling petals and fireflies. Feeding works as before.
 - Aurora: brighter moving curtains, and lyrics that take on the sky's colours.
 - Car edit: the glitch title is gone. Words come into focus as they are sung, with one pass of light.
-- Drive engines: no more loops. Each car revs, shifts and cruises from long recordings. The SVJ crackles and the 2JZ has a turbo, both added by Glow. Each answers with a rev when you pick it.
+- Drive engines: no more loops. Each car revs, shifts and cruises from long recordings. The SVJ crackles and the 2JZ has a turbo, both added by HibiQ. Each answers with a rev when you pick it.
 
 ## 3.0.0 (not published)
 **New**
-- Drive & Listen: engine volume and a choice of BMW 330i, Aventador SVJ or 2JZ under the Engine button. Turning it on takes one click, and songs no longer change the city (Glow was reading its own drive video as the current song).
+- Drive & Listen: engine volume and a choice of BMW 330i, Aventador SVJ or 2JZ under the Engine button. Turning it on takes one click, and songs no longer change the city (HibiQ was reading its own drive video as the current song).
 - CapCut edit rebuilt as Press Run: a streetwear poster for every line. The Y2K look and its 25 MB AI sticker engine are gone; 269 stickers now ship with the app and work offline.
 - Car edit: Still is back, as photos. It also takes over when there is no connection.
-- Closing the window keeps Glow in the tray. Installer, uninstaller, optional updates, crash recovery and a local log you can save.
+- Closing the window keeps HibiQ in the tray. Installer, uninstaller, optional updates, crash recovery and a local log you can save.
 
 **Lighter**
 - 60 fps on every screen (a 120 Hz monitor used to cost double), 30 on battery or in low power.
@@ -447,7 +447,7 @@ The number starts over here; this comes after 3.19.0.
 - Shared presets can't push settings outside their limits.
 
 **Security**
-- Content security policy, permissions only for Glow's own pages, stricter navigation checks.
+- Content security policy, permissions only for HibiQ's own pages, stricter navigation checks.
 
 ## 2.11.1
 - Spiral and Depth: missing 3D letters fixed.

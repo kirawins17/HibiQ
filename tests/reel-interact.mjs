@@ -1,4 +1,4 @@
-// Reel comments: like a comment, reply to it with your Listen-tab name, check @glowlyrics is the creator.
+// Reel comments: like a comment, reply to it with your Listen-tab name, check @hibiq is the creator.
 import { demo } from './_demo.mjs'
 import { chromium } from '@playwright/test'
 const b = await chromium.launch({ args: ['--mute-audio'] })
