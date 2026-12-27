@@ -2,7 +2,7 @@
 // camera glow follow it?
 import { demo } from './_demo.mjs'
 import { _electron as electron } from '@playwright/test'
-const app = await electron.launch({ args: ['.', '--mute-audio', `--user-data-dir=${process.env.TEMP}/glow-test-profile-cam`], env: { ...process.env, HIBIQ_DEV_URL: '' } })
+const app = await electron.launch({ args: ['.', '--mute-audio', `--user-data-dir=${process.env.TEMP}/hibiq-test-profile-cam`], env: { ...process.env, HIBIQ_DEV_URL: '' } })
 const w = await app.firstWindow()
 await w.waitForLoadState()
 await w.waitForTimeout(2500)
@@ -17,7 +17,7 @@ console.log('camera glow drawn:', kind, '| expected', info.notch ? 'notch' : inf
 await w.screenshot({ path: 'reference/electron-camera.png' })
 await app.close()
 // turn the camera glow On and go fullscreen: it should appear; windowed below the top edge: hidden
-const app2 = await electron.launch({ args: ['.', '--mute-audio', `--user-data-dir=${process.env.TEMP}/glow-test-profile-cam`], env: { ...process.env, HIBIQ_DEV_URL: '' } })
+const app2 = await electron.launch({ args: ['.', '--mute-audio', `--user-data-dir=${process.env.TEMP}/hibiq-test-profile-cam`], env: { ...process.env, HIBIQ_DEV_URL: '' } })
 const w2 = await app2.firstWindow()
 await w2.waitForLoadState()
 await w2.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith('hibiq.settings')) ?? 'hibiq.settings'; const s = JSON.parse(localStorage.getItem(k) ?? '{"state":{},"version":5}'); s.state.style = 'aurora'; s.state.overrides = { aurora: { border: { camera: 'on' } } }; localStorage.setItem(k, JSON.stringify(s)) })

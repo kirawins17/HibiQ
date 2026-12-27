@@ -1,0 +1,40 @@
+name: Bug report
+description: Something in HibiQ does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Everyone can read this. Please leave out keys, passwords, email addresses and lyrics. To report without a GitHub account, use the bug button at the top of HibiQ's menu.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you see, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: HibiQ version
+      description: It is in the menu, under App.
+      placeholder: 0.2.7
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      placeholder: Windows 11 25H2, or macOS 15 on an M2
+    validations:
+      required: true
+  - type: input
+    id: player
+    attributes:
+      label: Music player and lyric style
+      placeholder: Spotify, Koi pond
+  - type: textarea
+    id: log
+    attributes:
+      label: Log lines
+      description: Right-click HibiQ's icon in the tray to save the log. Read it before you paste any of it.
+      render: text

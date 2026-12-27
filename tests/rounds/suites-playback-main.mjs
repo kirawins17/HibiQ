@@ -140,7 +140,7 @@ R.sync.ytClockMinusPlayer = { n: drift.length, median: med(drift), min: Math.min
 R.sync.ytTransitions = rec2.lines.length
 R.sync.ytLinesSample = rec2.lines.slice(0, 12).map((l) => ({ pos: Math.round(l.pos), yt: Math.round(l.yt), txt: l.txt.slice(0, 30) }))
 console.log('yt sync', JSON.stringify(R.sync.ytClockMinusPlayer), 'transitions', rec2.lines.length)
-const log1 = existsSync(join(data, 'logs', 'glow.log')) ? readFileSync(join(data, 'logs', 'glow.log'), 'utf8') : ''
+const log1 = existsSync(join(data, 'logs', 'hibiq.log')) ? readFileSync(join(data, 'logs', 'hibiq.log'), 'utf8') : ''
 R.notes.logAfterSession = log1.split('\n').filter(Boolean).slice(-15)
 
 // ---- the lyrics line timing for YT from lrclib (public, keyless) ----
@@ -202,7 +202,7 @@ for (let i = 0; i < 30 && !back; i++) {
 ok(back, 'a crashed renderer reloads by itself')
 if (back) { watch(w, 'main-after-crash'); await sleep(1500); R.notes.afterCrashBody = (await w.evaluate(() => document.body.innerText.slice(0, 80)).catch(() => '')) }
 await sleep(500)
-const log2 = existsSync(join(data, 'logs', 'glow.log')) ? readFileSync(join(data, 'logs', 'glow.log'), 'utf8') : ''
+const log2 = existsSync(join(data, 'logs', 'hibiq.log')) ? readFileSync(join(data, 'logs', 'hibiq.log'), 'utf8') : ''
 R.notes.logLines = log2.split('\n').filter(Boolean).slice(-12)
 R.notes.logBytes = log2.length
 R.notes.logMentionsHome = log2.toLowerCase().includes((process.env.USERNAME || process.env.USER || "someone").toLowerCase())

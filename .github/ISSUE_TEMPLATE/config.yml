@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Discord
+    url: https://discord.gg/wvH6baQ2g
+    about: Chat, quick questions, ideas and fan art.
+  - name: Questions and help
+    url: https://github.com/kirawins17/HibiQ/discussions
+    about: Ask in Discussions.
+  - name: Security problem
+    url: https://github.com/kirawins17/HibiQ/security/advisories/new
+    about: Report it privately. Do not open a public issue.

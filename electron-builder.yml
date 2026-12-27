@@ -1,6 +1,6 @@
 # npm run dist            -> release/HibiQ-Setup-<version>.exe on Windows (dmg on macOS, AppImage on Linux)
 # Nothing is published.
-appId: app.glowlyrics.desktop
+appId: app.hibiq.electron
 productName: HibiQ
 directories: { output: release, buildResources: build }
 files:
@@ -21,7 +21,7 @@ nsis:
   oneClick: true
   perMachine: false
   artifactName: HibiQ-Setup-${version}.${ext}
-  deleteAppDataOnUninstall: false # build/installer.nsh asks, and only ever touches its own folder (%APPDATA%\glow-lyrics)
+  deleteAppDataOnUninstall: false # build/installer.nsh asks, and only ever touches its own folder (%APPDATA%\hibiq-electron)
   include: build/installer.nsh
   installerIcon: build/icon.ico
   uninstallerIcon: build/icon.ico

@@ -173,7 +173,7 @@ await app.close()
 
 // ---------- 4. a COPY of the owner's real Electron profile parses (counts only, nothing printed) ----------
 // reads the owner's private data: only with an explicit yes (HIBIQ_TEST_REAL_PROFILE=1)
-const real = join(process.env.APPDATA ?? '', 'glow-lyrics', 'Local Storage')
+const real = join(process.env.APPDATA ?? '', 'hibiq-electron', 'Local Storage')
 if (process.env.HIBIQ_TEST_REAL_PROFILE !== '1') console.log('SKIP real profile copy: set HIBIQ_TEST_REAL_PROFILE=1 to allow')
 else if (existsSync(real)) {
   const copy = tmp('hibiq-realcopy-')

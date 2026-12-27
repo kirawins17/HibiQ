@@ -2,7 +2,7 @@
 
 Found a way HibiQ could hurt someone's PC, leak something private or run code it should not?
 
-- Please use GitHub's private report: the **Security** tab of this repository, then **Report a vulnerability**. If that button is not there, open an issue that says you found a security problem, without the details, and we will arrange a private place to talk.
+- Please use GitHub's private report: the **Security** tab of this repository, then **Report a vulnerability**. Nobody else can read it.
 - Say which version (Menu, App shows it), what you did and what happened.
 - Never put keys, tokens or other people's data in a report.
 

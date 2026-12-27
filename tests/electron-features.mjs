@@ -1,4 +1,4 @@
-// Glow 3.4 desktop features in Electron: system-wide shortcuts (registered, toggled, shown as
+// HibiQ 3.4 desktop features in Electron: system-wide shortcuts (registered, toggled, shown as
 // unavailable when another app holds them, really fired from the keyboard), the mini window
 // (sizes, opacity, corner snap, hover controls), settings export/import, lyric source order and
 // Save lyrics as .lrc. Fresh temp profiles only; no media player is touched.
@@ -18,7 +18,7 @@ const ok = (c, m, x = '') => { if (!c) bad++; console.log(c ? 'PASS' : 'FAIL', m
 const files = mkdtempSync(join(tmpdir(), 'glow-files-'))
 const openFile = join(files, 'import.json')
 const launch = (name) => electron.launch({
-  args: ['.', '--mute-audio', '--user-data-dir=' + mkdtempSync(join(tmpdir(), `glow-${name}-`))],
+  args: ['.', '--mute-audio', '--user-data-dir=' + mkdtempSync(join(tmpdir(), `hibiq-${name}-`))],
   env: { ...process.env, HIBIQ_DEV_URL: process.env.HIBIQ_DEV_URL ?? '', HIBIQ_BRIDGE_APP: 'no-such-player', HIBIQ_TEST_SAVE_DIR: files, HIBIQ_TEST_OPEN_FILE: openFile },
 })
 // real global keystrokes (Ctrl+Alt) reach whatever has focus on the owner's PC: refused unless asked for
@@ -59,7 +59,7 @@ await w.locator('#sw-system-wide-shortcuts').click()
 await w.waitForTimeout(400)
 ok(await registered(app, ACCELS[0]), 'turning it on registers again')
 
-// a second Glow (another profile) cannot take combos the first holds: it must say so
+// a second HibiQ (another profile) cannot take combos the first holds: it must say so
 const appB = await launch('b')
 const wb = await appB.firstWindow()
 await wb.setViewportSize({ width: 1400, height: 900 }).catch(() => {})
@@ -73,23 +73,23 @@ ok((await section(wb, 'System-wide shortcuts').locator('[role=status]').count())
 await wb.screenshot({ path: `${OUT}/app-shortcuts-unavailable.png` })
 await Promise.race([appB.close(), new Promise((r) => setTimeout(r, 3000))])
 
-// real keystrokes, with Glow in the background: offset later twice, earlier once, then the mini toggle
+// real keystrokes, with HibiQ in the background: offset later twice, earlier once, then the mini toggle
 const offsetNow = () => w.evaluate(() => { const s = JSON.parse(localStorage.getItem('hibiq.settings')).state; return Object.values(s.offsets)[0] ?? 0 })
 await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].blur())
 // real Ctrl+Alt keystrokes only when asked (HIBIQ_REAL_KEYS=1): the installed app may hold them
 if (process.env.HIBIQ_REAL_KEYS === '1' && await registered(app, ACCELS[3])) {
   keys('^%{]}'); keys('^%{]}'); keys('^%{[}')
   await w.waitForTimeout(800)
-  ok((await offsetNow()) === 50, 'Ctrl+Alt+] / [ nudge this song\'s offset from outside Glow', String(await offsetNow()))
+  ok((await offsetNow()) === 50, 'Ctrl+Alt+] / [ nudge this song\'s offset from outside HibiQ', String(await offsetNow()))
 }
 
 // ---- 2. mini window ----
 const winCount = () => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)
-// Real Ctrl+Alt+M only when this Glow holds it: if another Glow (say the installed one) has the combo, the
+// Real Ctrl+Alt+M only when this HibiQ holds it: if another HibiQ (say the installed one) has the combo, the
 // keystroke would toggle THAT app's mini window, so use the same toggle from inside this one instead.
 const ownsMini = process.env.HIBIQ_REAL_KEYS === '1' && await registered(app, ACCELS[1])
 const toggleMini = () => (ownsMini ? keys('^%m') : w.evaluate(() => window.hibiq?.toggleMini()))
-if (!ownsMini) console.log('NOTE Ctrl+Alt+M is held by another app; toggling the mini window from inside Glow instead')
+if (!ownsMini) console.log('NOTE Ctrl+Alt+M is held by another app; toggling the mini window from inside HibiQ instead')
 const miniBounds = () => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((x) => x.getTitle() === 'HibiQ mini')?.getBounds() ?? null)
 await toggleMini()
 await w.waitForTimeout(2500)
@@ -199,7 +199,7 @@ const exported = jsonName ? JSON.parse(readFileSync(join(files, jsonName), 'utf8
 ok(exported?.schema === 1 && exported.kind === 'settings' && exported.settings?.style, 'export writes a versioned settings file', jsonName)
 ok(exported && !/apikey|token|secret|AIza/i.test(JSON.stringify(exported)), 'with no keys or tokens')
 ok(exported?.shell?.mini?.size === 'small' && exported.shell.hotkeys === true, 'shell prefs included')
-writeFileSync(openFile, '{"app":"glow-lyrics","kind":"settings","schema":7,"settings":{}}')
+writeFileSync(openFile, '{"app":"hibiq","kind":"settings","schema":7,"settings":{}}')
 await section(w, 'Backup').getByRole('button', { name: 'Import settings' }).click()
 await w.waitForTimeout(500)
 const note = await w.locator('.toast').allTextContents()

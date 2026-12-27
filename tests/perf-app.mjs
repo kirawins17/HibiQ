@@ -3,7 +3,7 @@
 import { demo } from './_demo.mjs'
 import { _electron as electron } from '@playwright/test'
 import { writeFileSync } from 'node:fs'
-const dir = process.env.HIBIQ_TEST_PROFILE || `${process.env.TEMP}/glow-perf-profile`
+const dir = process.env.HIBIQ_TEST_PROFILE || `${process.env.TEMP}/hibiq-perf-profile`
 const app = await electron.launch({ args: ['.', '--mute-audio', `--user-data-dir=${dir}`, ...(process.env.EXTRA ?? '').split(' ').filter(Boolean)], env: { ...process.env, HIBIQ_DEV_URL: '', HIBIQ_BRIDGE_APP: process.env.HIBIQ_BRIDGE_APP || 'no-such-player' } })
 const metrics = async (ms = 6000) => {
   await app.evaluate(({ app }) => void app.getAppMetrics())

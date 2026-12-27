@@ -1,6 +1,6 @@
 # Credits and licences
 
-HibiQ 0.2.7 (formerly Glow Lyrics), checked against the code and the files on 2026-12-25. Everything HibiQ shows or plays that it did not make itself, and under what terms. The short form is in the app: Menu, App, Credits (`src/ui/credits.ts`).
+HibiQ 0.2.7, checked against the code and the files on 2026-12-25. Everything HibiQ shows or plays that it did not make itself, and under what terms. The short form is in the app: Menu, App, Credits (`src/ui/credits.ts`).
 
 ## Not settled yet
 HibiQ is free and earns nothing. These points are open, and we say so. If something here is yours and you want it gone or credited in another way, open an issue and it comes down.

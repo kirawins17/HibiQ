@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 import { writeFileSync, mkdirSync } from 'node:fs'
 const URL = process.env.URL ?? 'http://127.0.0.1:5179'
 writeFileSync('tests/fixtures/long-line.lrc', `[ti:Long Line]
-[ar:Glow test]
+[ar:HibiQ test]
 [00:01.00]One two three four five six seven eight nine ten eleven twelve
 [00:07.00]Again we count the windows every one a moon tonight is long
 [00:13.00]end

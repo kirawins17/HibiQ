@@ -109,7 +109,7 @@ const bar = p.getByRole('group', { name: 'Playback' }).first()
 ok(await bar.isVisible(), 'now-playing bar visible')
 // HibiQ's session got the track (lyrics lookup starts)
 const sess = await p.evaluate(async () => { const m = await import('/src/state/playback.ts'); const s = m.usePlayback.getState(); return { mode: s.mode, title: s.track?.title, artist: s.track?.artist } })
-ok(sess.mode === 'mix' && sess.title === 'Blinding Lights', 'Glow session follows the track ' + JSON.stringify(sess))
+ok(sess.mode === 'mix' && sess.title === 'Blinding Lights', 'HibiQ session follows the track ' + JSON.stringify(sess))
 // real IFrame: did the player start?
 let real = false
 for (let i = 0; i < 12 && !real; i++) { await p.waitForTimeout(1000); real = await p.evaluate(() => window.__hibiqSearchPlayer.getState().playing) }

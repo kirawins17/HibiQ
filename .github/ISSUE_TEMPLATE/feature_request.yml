@@ -1,0 +1,11 @@
+name: Idea
+description: Suggest something for HibiQ.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: Tell us what is missing first, then your idea.
+    validations:
+      required: true

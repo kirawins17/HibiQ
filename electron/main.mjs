@@ -12,20 +12,20 @@ import { log, logFile } from './log.mjs'
 import { checkForUpdates, updatesReady } from './updates.mjs'
 import { linkYouTube, refreshYouTube } from './ytoauth.mjs'
 
-const DEV_URL = process.env.GLOW_DEV_URL // e.g. http://127.0.0.1:5173 during development
+const DEV_URL = process.env.HIBIQ_DEV_URL // e.g. http://127.0.0.1:5173 during development
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url))
 const PRELOAD = fileURLToPath(new URL('./preload.cjs', import.meta.url))
 // the see-through red Q (tools/make-q-icons.mjs builds these from the brand logo)
 const ICON = fileURLToPath(new URL('./icon.ico', import.meta.url))
 const TRAY = fileURLToPath(new URL('./tray.png', import.meta.url))
-const ORIGIN = DEV_URL ? new URL(DEV_URL).origin : 'glow://app'
-const pageUrl = (search = '', hash = '') => (DEV_URL ? `${DEV_URL}/${search}${hash}` : `glow://app/index.html${search}${hash}`)
+const ORIGIN = DEV_URL ? new URL(DEV_URL).origin : 'hibiq://app'
+const pageUrl = (search = '', hash = '') => (DEV_URL ? `${DEV_URL}/${search}${hash}` : `hibiq://app/index.html${search}${hash}`)
 
 // settings have always lived here; the product's name must not move them
-if (!app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', path.join(app.getPath('appData'), 'glow-lyrics'))
-if (process.platform === 'win32') app.setAppUserModelId('app.glowlyrics.desktop')
+if (!app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', path.join(app.getPath('appData'), 'hibiq-electron'))
+if (process.platform === 'win32') app.setAppUserModelId('app.hibiq.electron')
 if (!app.requestSingleInstanceLock()) app.quit()
-protocol.registerSchemesAsPrivileged([{ scheme: 'glow', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }])
+protocol.registerSchemesAsPrivileged([{ scheme: 'hibiq', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }])
 
 // ---------- small persisted shell prefs ----------
 const PREFS = path.join(app.getPath('userData'), 'shell.json')
@@ -34,7 +34,7 @@ const prefs = { keepAwake: false, miniBounds: null, closeToTray: true, trayNote:
 prefs.mini = cleanMini(prefs.mini)
 const savePrefs = () => { try { writeFileSync(PREFS, JSON.stringify(prefs)) } catch { /* read-only profile */ } }
 
-const bridge = createBridge({ app: process.env.GLOW_BRIDGE_APP || '', idleStopMs: 5000 })
+const bridge = createBridge({ app: process.env.HIBIQ_BRIDGE_APP || '', idleStopMs: 5000 })
 let main = null
 let quitting = false
 let mini = null
@@ -82,7 +82,7 @@ function baseWindow(opts) {
  * style. Starting again straight into the tray (no window) drops all of it.
  */
 function lean() {
-  if (process.env.GLOW_DEV_URL || mini || main) return
+  if (process.env.HIBIQ_DEV_URL || mini || main) return
   quitting = true
   bridge.stop()
   app.relaunch({ args: [...process.argv.slice(1).filter((a) => a !== '--tray'), '--tray'] })
@@ -106,7 +106,7 @@ function recover(w) {
 
 /** System audio for the beat: answer the page's getDisplayMedia with the screen plus WASAPI loopback, no picker. */
 function startSystemAudio(win) {
-  win.webContents.executeJavaScript('window.__glowStartSystemAudio && window.__glowStartSystemAudio()', true).catch(() => {})
+  win.webContents.executeJavaScript('window.__hibiqStartSystemAudio && window.__hibiqStartSystemAudio()', true).catch(() => {})
 }
 
 function createMain() {
@@ -398,7 +398,7 @@ ipcMain.handle('file:save', async (e, o) => {
   if (!fromApp(e) || !o || !Object.hasOwn(FILE_KINDS, o.kind) || typeof o.text !== 'string' || o.text.length > 5_000_000) return { ok: false, error: 'bad request' }
   const kind = FILE_KINDS[o.kind]
   const name = safeName(o.name, kind.extensions[0])
-  let file = process.env.GLOW_TEST_SAVE_DIR ? path.join(process.env.GLOW_TEST_SAVE_DIR, name) : null
+  let file = process.env.HIBIQ_TEST_SAVE_DIR ? path.join(process.env.HIBIQ_TEST_SAVE_DIR, name) : null
   if (!file) {
     const w = BrowserWindow.fromWebContents(e.sender)
     const r = await dialog.showSaveDialog(w, { title: o.kind === 'lrc' ? 'Save lyrics' : 'Export settings', defaultPath: path.join(app.getPath('documents'), name), filters: [kind] })
@@ -414,7 +414,7 @@ ipcMain.handle('file:save', async (e, o) => {
 })
 ipcMain.handle('file:open', async (e, o) => {
   if (!fromApp(e) || !o || o.kind !== 'json') return { ok: false, error: 'bad request' }
-  let file = process.env.GLOW_TEST_OPEN_FILE || null
+  let file = process.env.HIBIQ_TEST_OPEN_FILE || null
   if (!file) {
     const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), { title: 'Import settings', properties: ['openFile'], filters: [FILE_KINDS.json] })
     if (r.canceled || !r.filePaths[0]) return { ok: false, canceled: true }
@@ -466,7 +466,7 @@ app.whenReady().then(() => {
   const ALLOW = new Set(['media', 'display-capture', 'fileSystem', 'fullscreen', 'clipboard-sanitized-write', 'speaker-selection', 'geolocation'])
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb, d) => cb(ALLOW.has(perm) && isOurs(d.requestingUrl ?? wc?.getURL() ?? '')))
   session.defaultSession.setPermissionCheckHandler((_wc, perm, origin) => (perm === 'fullscreen') || (ALLOW.has(perm) && isOurs(String(origin).replace(/\/$/, ''))))
-  protocol.handle('glow', (req) => {
+  protocol.handle('hibiq', (req) => {
     const u = new URL(req.url)
     let p = decodeURIComponent(u.pathname)
     if (p === '/' || !path.extname(p)) p = '/index.html'
@@ -479,7 +479,7 @@ app.whenReady().then(() => {
       return new Response(r.body, { status: r.status, headers: h })
     }).catch(() => new Response('not found', { status: 404 }))
   })
-  // YouTube's embedded player refuses pages with no HTTP referrer (error 153), and glow:// pages
+  // YouTube's embedded player refuses pages with no HTTP referrer (error 153), and hibiq:// pages
   // send none. YouTube's guidance for players inside apps is to identify the app as the referrer,
   // so embed requests (Drive's city drives, Automix's decks) carry HibiQ's app id. Nothing else does.
   // MusicBrainz asks clients to identify themselves; artwork lookups send a generic app id (no personal details).
@@ -488,7 +488,7 @@ app.whenReady().then(() => {
   const artHosts = ['https://musicbrainz.org/*', 'https://coverartarchive.org/*']
   session.defaultSession.webRequest.onBeforeSendHeaders({ urls: [...embeds, ...artHosts] }, (d, cb) => {
     if (/^https:\/\/(musicbrainz|coverartarchive)\.org\//.test(d.url)) d.requestHeaders['User-Agent'] = `HibiQ/${app.getVersion()} (desktop lyrics app)`
-    else if (!d.requestHeaders.Referer) d.requestHeaders.Referer = 'https://app.glowlyrics.desktop/'
+    else if (!d.requestHeaders.Referer) d.requestHeaders.Referer = 'https://app.hibiq.electron/'
     cb({ requestHeaders: d.requestHeaders })
   })
   session.defaultSession.setDisplayMediaRequestHandler((_req, cb) => {

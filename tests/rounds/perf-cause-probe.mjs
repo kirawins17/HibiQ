@@ -16,6 +16,6 @@ const pt = await w.evaluate(() => ({ origin: performance.timeOrigin, nav: perfor
 console.log(JSON.stringify({ t0, tCdp, tPage, tBtn, navStart: pt.origin - t0, dom: pt.origin + pt.nav.domContentLoadedEventEnd - t0, load: pt.origin + pt.nav.loadEventEnd - t0 }))
 console.log('nav', JSON.stringify({ resp: pt.nav.responseEnd, dom: pt.nav.domContentLoadedEventEnd, load: pt.nav.loadEventEnd }))
 console.log(pt.res.slice(0, 60).map((r) => r.join(' ')).join('\n'), 'resources', pt.res.length)
-const lf = join(dir, 'logs', 'glow.log')
+const lf = join(dir, 'logs', 'hibiq.log')
 console.log(existsSync(lf) ? readFileSync(lf, 'utf8') : 'no log', 'spawn at', new Date(t0).toISOString())
 await a.close()

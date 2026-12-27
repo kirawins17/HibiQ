@@ -4,7 +4,7 @@ import { app } from 'electron'
 import { appendFileSync, existsSync, mkdirSync, renameSync, statSync } from 'node:fs'
 import path from 'node:path'
 
-export const logFile = () => path.join(app.getPath('userData'), 'logs', 'glow.log')
+export const logFile = () => path.join(app.getPath('userData'), 'logs', 'hibiq.log')
 const MAX = 512 * 1024
 
 /** user folder names are personal: keep them out of the log */

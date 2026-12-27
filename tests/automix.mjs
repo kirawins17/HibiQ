@@ -1,5 +1,5 @@
 // Automix end to end with a stand-in resolver (a known official video) instead of a YouTube key:
-// real Deezer discovery, real YouTube player, crossfade, then Glow follows the new song.
+// real Deezer discovery, real YouTube player, crossfade, then HibiQ follows the new song.
 import { demo } from './_demo.mjs'
 import { chromium } from '@playwright/test'
 import { BASE } from './url.mjs'

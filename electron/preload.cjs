@@ -1,7 +1,7 @@
 // Preload: the only bridge between the web app and the shell. Exposes a small, fixed API.
 const { contextBridge, ipcRenderer } = require('electron')
 
-contextBridge.exposeInMainWorld('glow', {
+contextBridge.exposeInMainWorld('hibiq', {
   shell: true,
   onNowPlaying(cb) {
     const h = (_e, line) => cb(line)

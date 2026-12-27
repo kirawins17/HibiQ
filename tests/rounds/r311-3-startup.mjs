@@ -26,7 +26,7 @@ for (let i = 0; i < RUNS; i++) {
   })
   await app.close()
   await sleep(600)
-  const log = join(app.dataDir, 'logs', 'glow.log')
+  const log = join(app.dataDir, 'logs', 'hibiq.log')
   r.marks = existsSync(log) ? readFileSync(log, 'utf8').split(/\r?\n/).filter((l) => /t\+\d+ms/.test(l)).map((l) => l.replace(/^.*?(t\+)/, '$1')) : []
   const first = r.ipc.find((x) => /win_ctl/.test(x.cmd)) ?? r.ipc[0]
   r.firstIpcMs = first ? first.end - first.start : null

@@ -1,4 +1,4 @@
-// Glow 3.4 features in a plain browser (no desktop shell): no shortcut or mini sections, source
+// HibiQ 3.4 features in a plain browser (no desktop shell): no shortcut or mini sections, source
 // order and Save .lrc (download) in Lyrics, Export/Import settings in Presets, mini capsule hover.
 //   BASE=http://127.0.0.1:5192 node tests/features34-browser.mjs
 import { demo } from './_demo.mjs'

@@ -844,7 +844,7 @@ await section('features', async () => {
   // log file: exists, has the start line, keeps user folders out
   await w.evaluate(() => window.hibiq.log('round test C:\\Users\\someone\\Music\\song.mp3'))
   await sleep(800)
-  const logFile = join(dataDir, 'logs', 'glow.log')
+  const logFile = join(dataDir, 'logs', 'hibiq.log')
   const log = existsSync(logFile) ? readFileSync(logFile, 'utf8') : ''
   check('features', 'the log is written with the start line', /start \d+\.\d+\.\d+ tauri/.test(log), `${log.length} bytes`)
   check('features', 'the log keeps user folder names out', /round test/.test(log) && !/someone/.test(log))
@@ -965,7 +965,7 @@ await section('restart', async () => {
   check('features', 'shell prefs persist across a restart', p?.hotkeys === false && p?.mini?.size === 'large' && Math.abs(p.mini.opacity - 0.6) < 1e-9, JSON.stringify(p?.mini))
   check('features', 'page storage persists across a restart', (await w.evaluate(() => localStorage.getItem('hibiq-test.persist'))) === 'yes')
   check('features', 'the chosen style persists across a restart', /"style":"vinyl"/.test(await lsSettings()))
-  const log = readFileSync(join(dataDir, 'logs', 'glow.log'), 'utf8')
+  const log = readFileSync(join(dataDir, 'logs', 'hibiq.log'), 'utf8')
   check('features', 'the log keeps lines from both starts', (log.match(/start \d+\.\d+\.\d+ tauri/g) ?? []).length >= 2)
 })
 
