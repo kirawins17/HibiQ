@@ -43,7 +43,7 @@ beforeEach(async () => {
 afterEach(() => {
   room.leaveRoom()
   bc.close()
-  vi.unstubAllGlobals()
+  // the stand-ins stay: a delayed message may still look at window, and beforeEach sets them afresh
 })
 
 it('someone who was removed stays out, under the same id or the same token', async () => {

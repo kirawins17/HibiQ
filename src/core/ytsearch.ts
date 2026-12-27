@@ -64,7 +64,7 @@ export function parseDuration(iso: string): number {
 }
 
 const decode = (s: string) =>
-  s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+  s.replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
 
 /** Pull "feat. X" / "ft. X" out of a title: the lyric lookup matches better on the lead artist alone. */
 export function splitFeat(title: string): { title: string; feat: string } {
