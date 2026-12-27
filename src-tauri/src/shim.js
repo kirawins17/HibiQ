@@ -117,7 +117,7 @@
   // WebKit may leave it out of a signed app
   if (!md && PLATFORM === 'darwin') Object.defineProperty(navigator, 'mediaDevices', { value: (md = {}) })
   if (md) {
-    md.getDisplayMedia = async (constraints) => {
+    const loopback = async (constraints) => {
       if (!constraints || !constraints.audio) throw new DOMException('No audio requested', 'NotSupportedError')
       const ctx = new AudioContext({ sampleRate: 24000, latencyHint: 'interactive' })
       await ctx.audioWorklet.addModule('/hibiq-pcm-worklet.js')
@@ -144,6 +144,13 @@
       }
       return new MediaStream([track])
     }
+    // WebKit may let go of this object between two uses, and a function set on it goes with it: then its own picker
+    // ("Share a Window or Entire Screen") came up over the song. The class keeps it, and the object is held as well
+    if (PLATFORM === 'darwin') {
+      window.__hibiqMedia = md
+      if (window.MediaDevices) Object.defineProperty(MediaDevices.prototype, 'getDisplayMedia', { value: loopback, configurable: true, writable: true })
+    }
+    md.getDisplayMedia = loopback
   }
 
   // style packages (src/state/packs.ts), in builds that leave styles out of the exe

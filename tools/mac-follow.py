@@ -342,6 +342,11 @@ def follow():
         r = h.wait(line_shown, 15)
         check(r, "the page shows the line for this moment (see following.jpg)" + ("" if r else f". Last seen: {h.last()}"))
         picture("following")
+        # the beat comes from the shell's own capture; WebKit's sharing picker would lie over the lyrics
+        r = h.wait(lambda r: r["page"].get("audio") not in (None, "off"), 30, asks=True)
+        check(r, "the beat hears the Mac's sound" + ("" if r else f". Last seen: {h.last()}"))
+        seen = " ".join(w["w"] for line in words_on_screen() for w in line)
+        check(seen and "Share a Window" not in seen and "Share This Window" not in seen, "no screen sharing picker lies over it" + ("" if seen else ": the screen could not be read"))
 
         music("pause")
         r = h.wait(lambda r: not r["page"].get("playing"), 10)
