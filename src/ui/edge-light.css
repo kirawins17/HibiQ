@@ -1,0 +1,16 @@
+/* edge light extras: the bloom's effect flash (a colour wash and a hot spot near the burst) */
+.edge-bloom > s { position: absolute; inset: 0; opacity: 0; will-change: opacity; }
+.edge-bloom > u { position: absolute; left: -45vmax; top: -45vmax; width: 90vmax; height: 90vmax; opacity: 0; will-change: transform, opacity; }
+.edge-depth { mix-blend-mode: screen; opacity: 0; }
+/* the album and artist round the edge (animation: Words) */
+.edge-words { font-family: Chillax, "Instrument Sans Variable", sans-serif; font-weight: 600; letter-spacing: .16em; }
+/* the desktop app's window buttons (138 x 36 px, top right): the words fade out before them and come
+   back on the right edge below, so the two never print over each other (3.16 round 3) */
+body:has(#hibiq-caption) .edge-words {
+  -webkit-mask: linear-gradient(to left, transparent 150px, #000 210px) 0 0 / 100% 40px no-repeat, linear-gradient(#000, #000) 0 40px / 100% 100% no-repeat;
+  mask: linear-gradient(to left, transparent 150px, #000 210px) 0 0 / 100% 40px no-repeat, linear-gradient(#000, #000) 0 40px / 100% 100% no-repeat;
+}
+.edge-words .ew-glow { fill: none; stroke: var(--ew-a); stroke-width: .42em; stroke-linejoin: round; stroke-opacity: .32; }
+.edge-words .ew-ink { fill: color-mix(in oklab, var(--ew-a) 42%, white); }
+/* the start page: the whole edge glows faintly under the running light */
+.edge-light > .edge-under { opacity: .2; }

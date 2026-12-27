@@ -1,0 +1,79 @@
+/* ---------- the records in the Vinyl room ----------
+   On the table it is seen from above and lit by the same lamp (shadow down and right). Opened, it is
+   seen from the front. Nothing moves until it is touched: every motion is a transition. */
+.vt-near { pointer-events: none; }
+.vc-box { --w: min(21vw, 34vh); position: absolute; right: 9vw; bottom: calc(var(--bar-safe) + 4vh); width: var(--w); height: calc(var(--w) * .628); padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; pointer-events: auto; transition: translate 200ms cubic-bezier(.22, 1, .36, 1); }
+/* the box itself is a modelled one (tools/vinyl-scene.mjs crate), its name burned into the front ledge; the picture holds its shadow too */
+.vc-box::before { content: ''; position: absolute; left: -8.8%; top: -14.3%; width: 135.3%; aspect-ratio: 46 / 34; background: url('/scenes/vinyl/crate.webp') 0 0 / 100% 100%; pointer-events: none; }
+/* the sleeves stand in its opening, and the back and left boards throw their shadow over them */
+.vc-in { position: absolute; left: 3.8%; top: 5.8%; width: 92.2%; height: 60%; display: flex; flex-direction: column; gap: 1px; box-sizing: border-box; padding: 2.4% 2.6% 0 4.4%; overflow: hidden; }
+.vc-in::after { content: ''; position: absolute; inset: 0; box-shadow: inset 12px 14px 16px -4px rgba(6,2,0,.92), inset -3px 0 6px rgba(6,2,0,.6); }
+.vc-in i { flex: 0 0 calc((100% - 15px) / 16); background: center / cover; border-radius: 1px; box-shadow: inset 0 1px 0 rgba(255,240,215,.42), 0 1px 1px #000; }
+.vc-box:hover { translate: 0 -4px; }
+.vc-box:focus-visible, .vc button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.vc-dim { position: fixed; inset: 0; z-index: 70; background: radial-gradient(90% 90% at 50% 45%, rgba(20,10,5,.86), rgba(6,3,1,.97)); animation: vc-fade 220ms ease-out; }
+.vc { position: fixed; inset: 0; z-index: 71; display: grid; place-content: center; justify-items: center; color: #f8e9d2; font-family: var(--ui, system-ui); outline: none; animation: vc-up 420ms cubic-bezier(.22, 1, .36, 1); }
+@keyframes vc-fade { from { opacity: 0; } }
+@keyframes vc-up { from { opacity: 0; transform: translateY(36px) scale(.94); } }
+.vc-title { position: absolute; left: 50%; top: max(5vh, 48px); translate: -50% 0; margin: 0; font-size: 18px; font-weight: 700; }
+.vc-x { position: absolute; right: 20px; top: max(4vh, 44px); }
+.vc button { display: grid; place-items: center; min-width: 48px; height: 48px; padding: 0; border: 0; border-radius: 10px; color: #f8e9d2; background: rgba(255,226,186,.13); font: 700 15px/1 var(--ui, system-ui); cursor: pointer; transition: background 140ms; }
+.vc button:hover { background: rgba(255,226,186,.24); }
+.vc button:disabled { opacity: .35; cursor: default; }
+.vc button.vc-play { padding: 0 24px; background: #c8141f; color: #fff; }
+.vc button.vc-play:hover { background: #a90f19; }
+
+.vc { --c: min(38vh, 58vw, 400px); }
+.vc-dig { display: grid; justify-items: center; width: 100vw; }
+.vc-stage { position: relative; width: 100%; height: calc(var(--c) * 1.5); overflow: hidden; touch-action: none; cursor: grab; user-select: none; }
+.vc-stage:active { cursor: grabbing; }
+/* the lamp over the middle */
+.vc-stage::before { content: ''; position: absolute; left: 50%; top: calc(var(--c) * -.3); width: calc(var(--c) * 3.4); height: calc(var(--c) * 2); translate: -50% 0; background: radial-gradient(50% 50% at 50% 50%, rgba(255,202,132,.26), transparent); }
+.vc-row { position: absolute; left: 50%; bottom: calc(var(--c) * .22); width: 0; height: var(--c); perspective: calc(var(--c) * 3); perspective-origin: 50% 22%; }
+.vc-rec { position: absolute; left: calc(var(--c) * -.5); bottom: 0; width: var(--c); height: var(--c); transform-style: preserve-3d; will-change: transform; }
+.vc-lift { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 420ms cubic-bezier(.3, 1.15, .5, 1); }
+.vc-face { position: absolute; inset: 0; border-radius: 2px; background: #2b1d15 center / cover; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), inset 0 1px 0 rgba(255,235,205,.35); }
+.vc-face::after, .vc-edge::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #0d0603; opacity: var(--shade, 0); }
+/* card sleeves have thickness, and a spine you can read when they stand side on */
+.vc-edge { --t: calc(var(--c) * .04); position: absolute; top: 0; bottom: 0; width: var(--t); overflow: hidden; background: linear-gradient(90deg, #cdbfa6, #f3e9d6 45%, #c2b394); color: #2a1a10; }
+.vc-edge.r { right: 0; transform-origin: 100% 50%; transform: rotateY(90deg); }
+.vc-edge.l { left: 0; transform-origin: 0 50%; transform: rotateY(-90deg); }
+.vc-edge em { position: absolute; left: 50%; top: 6%; writing-mode: vertical-rl; translate: -50% 0; max-height: 88%; overflow: hidden; white-space: nowrap; font: 650 calc(var(--t) * .72)/1 var(--ui, system-ui); }
+.vc-mirror { position: absolute; left: 0; top: 100%; width: 100%; height: 34%; background: center bottom / 100% auto; transform: scaleY(-1); opacity: .2; -webkit-mask: linear-gradient(transparent, #000); mask: linear-gradient(transparent, #000); }
+.vc-disc { position: absolute; inset: 2.5%; border-radius: 50%; background: url('/scenes/vinyl/record.webp') center / 100% 100%; transform: translateZ(-2px); visibility: hidden; transition: transform 620ms cubic-bezier(.3, 1.1, .5, 1); }
+.vc-rec.mid:not(.out) .vc-disc { visibility: visible; transform: translate3d(5%, 0, -2px); }
+.vc-rec.mid:hover .vc-disc { transform: translate3d(13%, 0, -2px) rotate(14deg); }
+.vc-rec.mid.out .vc-disc { visibility: visible; transform: translate3d(56%, 0, -2px) rotate(120deg); }
+.vc-rec.out .vc-lift { transform: translate3d(-18%, -7%, calc(var(--c) * .34)); }
+.vc-rec.in-set .vc-lift { transform: translateY(-9%); }
+.vc-rec.in-set.out .vc-lift { transform: translate3d(-18%, -7%, calc(var(--c) * .34)); }
+.vc-n { position: absolute; left: 8px; top: 8px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #c8141f; color: #fff; font: 750 15px/1 var(--ui, system-ui); }
+.vc-shelf { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--c) * .3); pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,214,160,.28), rgba(40,20,8,.15) 12%, rgba(0,0,0,.72)), radial-gradient(50% 120% at 50% 0, rgba(255,196,120,.3), transparent), url('/scenes/vinyl/walnut.webp') 0 0 / 420px, #8a5a3c; background-blend-mode: normal, normal, multiply; box-shadow: inset 0 2px 0 rgba(255,226,186,.25); }
+.vc-card { display: grid; gap: 5px; width: min(560px, 88vw); margin: 18px 0 0; text-align: center; }
+.vc-card > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vc-card b { font-size: 24px; line-height: 1.25; letter-spacing: -.015em; }
+.vc-card span { font-size: 15px; line-height: 1.3; color: #e6cfae; }
+.vc-card small { font-size: 13px; line-height: 1.3; color: #bfa585; }
+.vc-keys { display: flex; gap: 10px; margin-top: 18px; }
+.vc button.vc-add { display: flex; align-items: center; gap: 8px; padding: 0 18px 0 14px; }
+.vc button.vc-add[aria-pressed='true'] { background: #eadfc9; color: #2a1a10; }
+/* the set, laid out beside the row in the order it will play */
+.vc-set { position: absolute; left: max(24px, 4vw); bottom: max(30px, 5vh); display: flex; align-items: center; gap: 14px; }
+.vc-set ol { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.vc .vc-set li button { position: relative; min-width: 0; width: 56px; height: 56px; border-radius: 4px; background: #2b1d15 center / cover; box-shadow: 0 6px 14px rgba(0,0,0,.5); }
+.vc-set li b { position: absolute; right: -6px; top: -6px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #c8141f; color: #fff; font-size: 12px; }
+.vc button.vc-go { padding: 0 18px; background: #eadfc9; color: #2a1a10; }
+.vc button.vc-go:hover { background: #fff6e4; }
+.vc-note { max-width: min(460px, 86vw); min-height: 2.8em; margin: 12px 0 0; text-align: center; font-size: 14px; line-height: 1.4; }
+.vc-none { display: grid; justify-items: center; }
+.vc-none .vc-shelf { position: relative; width: min(560px, 80vw); border-radius: 4px; }
+.vc-none p { max-width: 340px; margin: 34px 0 0; text-align: center; font-size: 16px; line-height: 1.5; text-wrap: balance; }
+@media (max-width: 1100px) { .vc-set { position: static; margin-top: 16px; } }
+
+.vc[data-still], .vc[data-still] * { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { .vc, .vc *, .vc-dim, .vc-box { animation: none !important; transition: none !important; } }
+@media (max-width: 900px) and (min-aspect-ratio: 1/1) { .vc-box { --w: 17vw; right: 6vw; bottom: auto; top: calc(var(--top-safe) + 9vh); } }
+@media (max-width: 900px) and (max-aspect-ratio: 1/1) { .vc-box { --w: min(30vw, 22vh); right: 9vw; bottom: auto; top: calc(var(--top-safe) + 4vh + var(--S) * .78 + 18px); } }
+@media (max-height: 640px) { .vc { --c: min(34vh, 58vw); } .vc-title { top: 16px; } .vc-x { top: 12px; } .vc-keys, .vc-card { margin-top: 10px; } .vc-card small { display: none; } }

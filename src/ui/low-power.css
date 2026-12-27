@@ -1,0 +1,9 @@
+/* low power mode (src/core/calm.ts): solid surfaces in place of glass, and nothing decorative moves. Words, timing and controls stay as they are */
+html[data-lite] *, html[data-lite] *::before, html[data-lite] *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-lite] :is(.glass, .transport, .lq, .cp, .sp-sheet, .dock-nav, .sp-queue) { background: #1a1516 !important; }
+html[data-lite] .lm.glassy .lm-skin { background: #1a1516 !important; }
+html[data-lite] .cap { background: #0b0a0d !important; }
+html[data-lite] :is(.edge-bloom, .edge-depth) { display: none !important; }
+html[data-lite] :is(.ks-run, .av-water.drift) { animation: none !important; }
+html[data-lite] .ks-run { filter: none; }
+html[data-lite] .drive-melt::before { background: rgb(12 10 12 / .8); }

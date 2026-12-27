@@ -1,0 +1,35 @@
+/* The caption for songs in another language: how the line sounds (italic) over what it means (upright).
+   --cap-b is measured from the player on screen (Romanised.tsx); the fallback is the shared inset. */
+.romanised {
+  position: fixed; z-index: 5; left: 5vw; right: 5vw; bottom: var(--cap-b, var(--bar-safe));
+  display: grid; justify-items: center; align-items: end; text-align: center; pointer-events: none;
+}
+.cap {
+  display: grid; gap: 2px; max-width: min(1000px, 100%); box-sizing: border-box; padding: 7px 16px; border-radius: 12px;
+  color: #fff; background: rgba(8, 8, 12, .62); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.cap p { margin: 0; font: 500 clamp(15px, 1.35vw, 30px) / 1.3 var(--ui); letter-spacing: .01em; overflow-wrap: anywhere; text-wrap: balance; }
+.cap .cap-sound { font-style: italic; }
+.cap .cap-sound:not(:only-child) { font-size: clamp(13px, 1.1vw, 24px); color: rgba(255, 255, 255, .82); }
+.cap .cap-wait { font-size: 13px; color: rgba(255, 255, 255, .82); }
+@media (prefers-reduced-transparency: reduce) { .cap { background: rgb(8, 8, 12); backdrop-filter: none; } }
+
+/* a real length, so scripts that read it (Karaoke's scroll) get pixels, not a calc() */
+@property --bar-safe { syntax: '<length>'; inherits: true; initial-value: 132px; }
+/* while a caption is up, every style's bottom inset grows by its height (--cap-room, Romanised.tsx) */
+.stage { --bar-base: var(--bar-safe); }
+.stage .style-wrap { --bar-safe: calc(var(--bar-base) + var(--cap-room, 0px)); }
+
+/* styles that place their words without --bar-safe make the same room */
+.drive-subs { translate: -50% calc(var(--cap-room, 0px) * -1) !important; }
+@media (max-width: 760px) { .drive .drive-credit.drive-credit.drive-credit { bottom: calc(var(--bar-safe) + 10px); } .stage .drive-subs { bottom: calc(var(--bar-base) + 48px); } }
+.stage .editorial { padding-bottom: calc(clamp(28px, 8vh, 120px) + var(--cap-room, 0px) * 1.7); }
+.stage .nf-cover { margin-top: calc(var(--cap-room, 0px) * -1); }
+.stage .pass { padding-bottom: calc(24px + var(--cap-room, 0px) * 1.6); }
+/* a short window: the pass sits between the top bar and the player, without its row of small print */
+@media (max-height: 700px) {
+  .stage .style-wrap .pass { box-sizing: border-box; padding: calc(var(--top-safe) - 8px) 24px calc(var(--bar-safe) + 4px); }
+  .pass .pass-grid { display: none; }
+}
+/* the spiral's coming lines fill the space over the bar, so its caption goes under the nav */
+.romanised[data-style='depth'] { bottom: auto; top: calc(var(--top-safe) + 4px); }

@@ -1,0 +1,17 @@
+/* Achievements panel: earned ones are black glass, locked ones are hairline outlines */
+.ach { display: grid; gap: 16px; }
+.ach .panel-note { margin: 0; }
+.ach-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; }
+.ach-item { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 2px 14px; padding: 12px 16px 12px 12px; border-radius: 22px; border: 1.5px solid var(--hair); }
+.ach-item.on { background: linear-gradient(160deg, rgb(255 255 255 / .13), transparent 38%), rgb(8 4 5 / .68); border-color: rgb(255 255 255 / .16); color: #f8f1e8; box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), 0 12px 26px -14px rgb(0 0 0 / .7); }
+.ach-item.off { border-style: dashed; opacity: .88; }
+.ach-ic { grid-row: 1 / span 2; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--hair-2); }
+.ach-item.on .ach-ic { background: var(--red); color: var(--paper); border-color: var(--red); }
+.ach-tx { display: grid; gap: 2px; min-width: 0; }
+.ach-tx b { font: 700 15px/1.2 var(--sans); }
+.ach-tx i { font: italic 400 15px/1.2 var(--serif); }
+.ach-when { grid-column: 2; font: 500 10px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.ach-when:empty { display: none; }
+.ach-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ach-item { position: relative; }
+@media (max-height: 700px) { .ach-item { padding: 8px 14px 8px 8px; } .ach-ic { width: 38px; height: 38px; } .ach-item { grid-template-columns: 38px minmax(0, 1fr); } }

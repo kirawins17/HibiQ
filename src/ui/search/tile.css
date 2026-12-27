@@ -1,0 +1,52 @@
+/* The YouTube mini player's window (tile.ts, YtTile.tsx). Colours come from the song's cover. */
+@property --yt-tint { syntax: '<color>'; inherits: true; initial-value: #ff4654; }
+@property --yt-tint2 { syntax: '<color>'; inherits: true; initial-value: #ff8a4c; }
+.yt-win { position: fixed; left: 0; top: 0; z-index: 95; width: var(--w, 356px); visibility: hidden; transform-origin: 50% 50%; transition: --yt-tint 900ms ease, --yt-tint2 900ms ease; }
+body[data-yt-on] .yt-win { visibility: visible; }
+.yt-win[data-glide] { transition: --yt-tint 900ms ease, --yt-tint2 900ms ease, transform 460ms cubic-bezier(.3, 1.35, .5, 1), width 320ms cubic-bezier(.22, 1, .36, 1); }
+/* tucked into the bar: out of sight and out of the way, still playing (never display: none) */
+.yt-win[data-tucked] { opacity: 0; pointer-events: none; }
+.yt-win[data-tucked] .yt-head { visibility: hidden; }
+
+.yt-frame {
+  position: relative; padding: 0 8px 8px; border-radius: 20px; color: #f6efe6;
+  background:
+    linear-gradient(155deg, color-mix(in oklab, var(--yt-tint) 30%, transparent), transparent 55%),
+    linear-gradient(335deg, color-mix(in oklab, var(--yt-tint2) 20%, transparent), transparent 50%),
+    rgb(24 20 22);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--yt-tint) 24%, rgb(255 255 255 / .1)), inset 0 1px 0 rgb(255 255 255 / .16), 0 14px 30px -14px rgb(0 0 0 / .55), 0 18px 46px -26px var(--yt-tint);
+}
+.yt-head { display: flex; align-items: center; gap: 2px; height: 38px; padding: 0 0 0 6px; cursor: grab; touch-action: none; user-select: none; }
+body[data-yt-drag='move'] .yt-head { cursor: grabbing; }
+.yt-name { flex: 1; min-width: 0; font: 600 12.5px/1.3 var(--ui, system-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .86; }
+.yt-head button { flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 10px; background: none; color: inherit; opacity: .74; cursor: pointer; transition: background 140ms, opacity 140ms, scale 260ms cubic-bezier(.34, 1.56, .64, 1); }
+.yt-head button:hover:not(:disabled) { opacity: 1; background: rgb(255 255 255 / .13); }
+.yt-head button:active:not(:disabled) { scale: .86; }
+.yt-head button:disabled { opacity: .28; cursor: default; }
+.yt-head button:focus-visible, .yt-stray:focus-visible { outline: 2px solid color-mix(in oklab, var(--yt-tint) 60%, white); outline-offset: 1px; }
+.yt-screen { position: relative; aspect-ratio: 16 / 9; border-radius: 13px; overflow: hidden; background: color-mix(in oklab, var(--yt-tint) 16%, #0c0a0b); }
+.sp-yt { position: absolute; inset: 0; opacity: 0; z-index: 1; transition: opacity 1400ms ease; }
+.sp-yt[data-live] { opacity: 1; z-index: 2; }
+.sp-yt iframe { display: block; width: 100%; height: 100%; border: 0; }
+body[data-yt-drag] iframe { pointer-events: none; }
+body[data-yt-drag] { user-select: none; }
+
+.yt-grip { position: absolute; width: 18px; height: 18px; z-index: 3; touch-action: none; }
+.yt-grip.nw { left: -5px; top: -5px; cursor: nwse-resize; }
+.yt-grip.se { right: -5px; bottom: -5px; cursor: nwse-resize; }
+.yt-grip.ne { right: -5px; top: -5px; cursor: nesw-resize; }
+.yt-grip.sw { left: -5px; bottom: -5px; cursor: nesw-resize; }
+
+/* floating: a slow drift while the music plays; it holds still under the pointer */
+.yt-win[data-playing] .yt-float { animation: yt-drift 9s ease-in-out infinite; }
+.yt-win:hover .yt-float, body[data-yt-drag] .yt-float { animation-play-state: paused; }
+@keyframes yt-drift { 0%, 100% { transform: translate3d(0, 0, 0); } 30% { transform: translate3d(2px, -5px, 0); } 65% { transform: translate3d(-2px, -2px, 0); } }
+/* two songs at once: a light travels around the frame */
+.yt-frame::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 2px; opacity: 0; pointer-events: none; transition: opacity 600ms; background: conic-gradient(from var(--yt-turn, 0deg), transparent 0 55%, var(--yt-tint2) 75%, var(--yt-tint) 90%, transparent); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0); }
+@property --yt-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.yt-win[data-blending] .yt-frame::after { opacity: 1; animation: yt-turn 2.4s linear infinite; }
+@keyframes yt-turn { to { --yt-turn: 360deg; } }
+
+.yt-stray { position: fixed; right: 16px; bottom: 16px; z-index: 12; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 14px; color: #f6efe6; background: rgb(24 20 22 / .9); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14), 0 10px 24px -8px rgb(0 0 0 / .6); cursor: pointer; }
+.app.idle .yt-stray { opacity: 0; transition: opacity 500ms; }
+@media (prefers-reduced-motion: reduce) { .yt-win[data-playing] .yt-float, .yt-win[data-blending] .yt-frame::after { animation: none; } .sp-yt { transition-duration: 300ms; } }

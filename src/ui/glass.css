@@ -1,0 +1,71 @@
+/*
+ * One glass for every button. The body lets its own colour through (background-color stays whatever the button
+ * had), lit from above, a bright rim, a darker lip below, and a light that follows the pointer (glass.ts).
+ * --glass marks a button as done: tests/glass.mjs walks the app and lists any that lack it.
+ * The player bar, the top bar and the panels are one joint piece of glass: their buttons are signs on it, not discs.
+ * Only buttons that lie straight on a picture blur what is behind them. Inside a panel that is glass already a
+ * second blur shows nothing and costs a layer each.
+ */
+:root:root :is(
+  .gl-btn, .sp-btn, .tp-chip, .start-small, .start-more, .q-back, .island-stop, .island-undo, .welcome-back, .welcome-next,
+  .vc-play, .vc-go, .vc-add, .un-red, .un-keep, .un-close, .room-react, .preset-load, .mash-yes, .mash-no, .intro-skip, .gi-btn, .dp-x, .dp-random,
+  .df-retry, .ce-refresh, .yt-stray, .look, .egg-x, .egg-go,
+  .film-keys button, .egg-note button, .ce-chip button, .yt-head button, .toast button, .game-head button, .vc-x, .start-credits, .metal-face
+) {
+  --glass: 1; --gb-hi: .3; --gb-rim: .2; --gb-glow: 0;
+  border-color: transparent;
+  background-image:
+    radial-gradient(64px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / var(--gb-glow)), rgb(255 255 255 / 0) 72%),
+    linear-gradient(180deg, rgb(255 255 255 / var(--gb-hi)), rgb(255 255 255 / .05) 48%, rgb(255 255 255 / 0) 62%, rgb(255 255 255 / .12));
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .5), inset 0 0 0 1px rgb(255 255 255 / var(--gb-rim)), inset 0 -2px 4px rgb(0 0 0 / .28), 0 6px 16px -8px rgb(0 0 0 / .6);
+}
+:root:root :is(
+  .gl-btn, .sp-btn, .tp-chip, .start-small, .start-more, .q-back, .island-stop, .island-undo, .welcome-back, .welcome-next,
+  .vc-play, .vc-go, .vc-add, .un-red, .un-keep, .un-close, .room-react, .preset-load, .mash-yes, .mash-no, .intro-skip, .gi-btn, .dp-x, .dp-random,
+  .df-retry, .ce-refresh, .yt-stray, .look, .egg-x, .egg-go,
+  .film-keys button, .egg-note button, .ce-chip button, .yt-head button, .toast button, .game-head button, .vc-x, .start-credits, .metal-face
+):hover:not(:disabled) { --gb-hi: .4; --gb-rim: .34; --gb-glow: .4; }
+
+/* straight on a picture: these bend what is behind them, with a dark body so a white frame can not hide the sign */
+:root:root :is(.film-keys button, .egg-x, .egg-go, .intro-skip, .yt-stray, .gi-btn) {
+  background-color: rgb(14 14 20 / .42); color: #fff;
+  -webkit-backdrop-filter: blur(9px) saturate(1.7) brightness(.86); backdrop-filter: blur(9px) saturate(1.7) brightness(.86);
+}
+:root:root :is(.film-keys button, .egg-x) { border-radius: 50%; }
+:root:root .film-keys button svg { filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .6)); }
+
+@media (prefers-reduced-transparency: reduce) {
+  :root:root :is(.film-keys button, .egg-x, .egg-go, .intro-skip, .yt-stray, .gi-btn) { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgb(18 16 18 / .96); }
+}
+
+/* the menu's glass lies on red paper, so its rim is ink: the ones that were still flat outlines join it */
+:root:root .menu-reveal :is(.gl-btn, .mn-now, .mn-tool, .mn-close) { --glass: 1; background-image: linear-gradient(180deg, rgb(255 236 232 / .34), rgb(255 255 255 / .05) 55%, rgb(120 0 10 / .1)); box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .55), inset 0 0 0 1.5px rgb(10 9 9 / .4), inset 0 -2px 3px rgb(110 0 8 / .22), 0 6px 16px -8px rgb(110 0 8 / .7); }
+:root:root .menu-reveal :is(.sp-more, .sp-chip, .sp-fav, .pest-x, .pest-copy, .preset-load, .look, .gl-select) {
+  --glass: 1; border-color: transparent;
+  background-image: radial-gradient(64px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / var(--gb-glow, 0)), rgb(255 255 255 / 0) 72%), linear-gradient(180deg, rgb(255 236 232 / .34), rgb(255 255 255 / .05) 55%, rgb(120 0 10 / .1));
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .55), inset 0 0 0 1.5px rgb(10 9 9 / .4), inset 0 -2px 3px rgb(110 0 8 / .22), 0 6px 16px -8px rgb(110 0 8 / .7);
+}
+:root:root .menu-reveal :is(.sp-more, .sp-chip, .sp-fav, .pest-x, .pest-copy, .preset-load, .look, .gl-select):hover:not(:disabled) { --gb-glow: .5; }
+
+/* small ones in the sheets */
+:root:root :is(.sp-link, .imsg-compose button) {
+  --glass: 1; border-color: transparent;
+  background-image: linear-gradient(180deg, rgb(255 255 255 / .22), rgb(255 255 255 / .03) 55%, rgb(255 255 255 / .1));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .42), inset 0 0 0 1px rgb(255 255 255 / .14), inset 0 -1.5px 3px rgb(0 0 0 / .25);
+}
+:root:root .sp-link { min-height: 32px; padding: 0 14px; border-radius: 99px; background-color: rgb(255 255 255 / .06); }
+/* the arrows in the menu's lists */
+:root:root .menu-reveal .fx-order-btns button { --glass: 1; border-color: transparent; background-image: linear-gradient(180deg, rgb(255 236 232 / .34), rgb(255 255 255 / .05) 55%, rgb(120 0 10 / .1)); box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .55), inset 0 0 0 1.5px rgb(10 9 9 / .4), inset 0 -2px 3px rgb(110 0 8 / .22); }
+/* choices side by side: the track is one piece of glass, the drop on it marks the chosen one */
+:root:root .menu-reveal :is(.gl-seg, .mn-jump) {
+  border-color: transparent; background-image: linear-gradient(180deg, rgb(120 0 10 / .16), rgb(255 255 255 / .04) 45%, rgb(255 236 232 / .22));
+  box-shadow: inset 0 2px 4px rgb(110 0 8 / .3), inset 0 0 0 1.5px rgb(10 9 9 / .4), inset 0 -1.5px 0 rgb(255 255 255 / .34);
+}
+:root:root .menu-reveal .gl-switch { --glass: 1; border-color: transparent; box-shadow: inset 0 2px 4px rgb(110 0 8 / .34), inset 0 0 0 1.5px rgb(10 9 9 / .4), inset 0 -1.5px 0 rgb(255 255 255 / .4); }
+/* glass already: by their own rules, or because the bar or panel they lie flush in is one piece of glass */
+:root:root :is(.tbtn, .dock-btn, .tp-lyr, .tp-src, .vpill-cap, .sp-icon, .lm-x, .metal, .lq button, button.lq, .cp-btn, .gl-seg-item, .mn-jump button, .ach-badge) { --glass: 1; }
+:root:root :is(.start-credits, .start-more) { border-radius: 99px; padding: 0 18px; background-color: rgb(255 255 255 / .05); }
+:root:root .metal-face { background-color: #c4112b; } /* its red was a gradient, which the light above replaces */
+:root:root .metal:hover .metal-face { background-color: #d01830; }
+/* working on it: the running red (uninstall.css) lies under the light */
+:root:root :is(.un-red[data-hit], .un-close[aria-busy='true']) { background-image: linear-gradient(180deg, rgb(255 255 255 / .3), rgb(255 255 255 / 0) 55%), linear-gradient(100deg, #cf0f1a 30%, #ff6a66 50%, #cf0f1a 70%); background-size: 100% 100%, 220% 100%; }

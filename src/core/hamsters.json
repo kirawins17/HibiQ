@@ -1,0 +1,194 @@
+[
+ {
+  "id": "hearts",
+  "name": "Hearts"
+ },
+ {
+  "id": "blank",
+  "name": "Blank"
+ },
+ {
+  "id": "crying",
+  "name": "Crying"
+ },
+ {
+  "id": "yum",
+  "name": "Yum"
+ },
+ {
+  "id": "smug",
+  "name": "Smug"
+ },
+ {
+  "id": "blep",
+  "name": "Blep"
+ },
+ {
+  "id": "blush",
+  "name": "Blush"
+ },
+ {
+  "id": "gasp",
+  "name": "Gasp"
+ },
+ {
+  "id": "sweaty",
+  "name": "Sweaty"
+ },
+ {
+  "id": "lips",
+  "name": "Lips"
+ },
+ {
+  "id": "laptop",
+  "name": "Laptop"
+ },
+ {
+  "id": "mwah",
+  "name": "Mwah"
+ },
+ {
+  "id": "oxygen",
+  "name": "Oxygen"
+ },
+ {
+  "id": "scream",
+  "name": "Scream"
+ },
+ {
+  "id": "grumpy",
+  "name": "Grumpy"
+ },
+ {
+  "id": "flowers",
+  "name": "Flowers"
+ },
+ {
+  "id": "smirk",
+  "name": "Smirk"
+ },
+ {
+  "id": "clown",
+  "name": "Clown"
+ },
+ {
+  "id": "sulk",
+  "name": "Sulk"
+ },
+ {
+  "id": "wobbly",
+  "name": "Wobbly"
+ },
+ {
+  "id": "shy",
+  "name": "Shy"
+ },
+ {
+  "id": "fuming",
+  "name": "Fuming"
+ },
+ {
+  "id": "content",
+  "name": "Content"
+ },
+ {
+  "id": "nope",
+  "name": "Nope"
+ },
+ {
+  "id": "pout",
+  "name": "Pout"
+ },
+ {
+  "id": "curls",
+  "name": "Curls"
+ },
+ {
+  "id": "grin",
+  "name": "Grin"
+ },
+ {
+  "id": "laugh",
+  "name": "Laugh"
+ },
+ {
+  "id": "brows",
+  "name": "Brows"
+ },
+ {
+  "id": "specs",
+  "name": "Specs"
+ },
+ {
+  "id": "shadow",
+  "name": "Shadow"
+ },
+ {
+  "id": "propeller",
+  "name": "Propeller"
+ },
+ {
+  "id": "firedup",
+  "name": "Fired up"
+ },
+ {
+  "id": "meltdown",
+  "name": "Meltdown"
+ },
+ {
+  "id": "ballerina",
+  "name": "Ballerina"
+ },
+ {
+  "id": "goggles",
+  "name": "Goggles"
+ },
+ {
+  "id": "caped",
+  "name": "Caped"
+ },
+ {
+  "id": "starstruck",
+  "name": "Starstruck"
+ },
+ {
+  "id": "fluffy",
+  "name": "Fluffy"
+ },
+ {
+  "id": "bubbles",
+  "name": "Bubbles"
+ },
+ {
+  "id": "yawn",
+  "name": "Yawn"
+ },
+ {
+  "id": "sly",
+  "name": "Sly"
+ },
+ {
+  "id": "popcorn",
+  "name": "Popcorn"
+ },
+ {
+  "id": "drool",
+  "name": "Drool"
+ },
+ {
+  "id": "sideeye",
+  "name": "Side-eye"
+ },
+ {
+  "id": "shh",
+  "name": "Shh"
+ },
+ {
+  "id": "unicorn",
+  "name": "Unicorn"
+ },
+ {
+  "id": "bashful",
+  "name": "Bashful"
+ }
+]

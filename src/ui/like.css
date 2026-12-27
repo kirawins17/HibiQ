@@ -1,0 +1,15 @@
+.lk { position: relative; display: grid; place-items: center; }
+.lk-on > svg { animation: lk-pop 620ms cubic-bezier(.3, 1.5, .5, 1); }
+.lk-off > svg { animation: lk-drop 320ms ease-out; }
+@keyframes lk-pop { 0% { transform: scale(.3) rotate(-14deg); } 45% { transform: scale(1.36) rotate(6deg); } 70% { transform: scale(.92) rotate(0); } 100% { transform: scale(1); } }
+@keyframes lk-drop { 0% { transform: scale(1); } 45% { transform: scale(.78) translateY(2px); } 100% { transform: scale(1); } }
+.lk-burst { position: absolute; left: 50%; top: 50%; pointer-events: none; }
+.lk-burst b { position: absolute; width: 38px; height: 38px; margin: -19px; border-radius: 50%; box-shadow: inset 0 0 0 3px #ff5c86; animation: lk-ring 520ms ease-out forwards; }
+@keyframes lk-ring { 0% { transform: scale(.2); opacity: .9; } 100% { transform: scale(1.25); opacity: 0; box-shadow: inset 0 0 0 0 #ff5c86; } }
+.lk-burst i { position: absolute; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: var(--tp-tint, #ff5c86); animation: lk-spark 640ms cubic-bezier(.15, .8, .4, 1) forwards; }
+.lk-burst i:nth-of-type(3n) { background: #ff5c86; width: 4px; height: 4px; }
+.lk-burst i:nth-of-type(3n + 1) { background: var(--tp-tint2, #ffd1dc); }
+@keyframes lk-spark { 0% { transform: rotate(var(--a)) translateY(-6px) scale(0); } 35% { transform: rotate(var(--a)) translateY(calc(var(--d) * -.8)) scale(1.2); opacity: 1; } 100% { transform: rotate(var(--a)) translateY(calc(var(--d) * -1.1)) scale(0); opacity: .5; } }
+.reduced .lk > svg, .reduced .lk-burst { animation: none; }
+.reduced .lk-burst { display: none; }
+@media (prefers-reduced-motion: reduce) { .lk > svg { animation: none; } .lk-burst { display: none; } }

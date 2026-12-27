@@ -1,0 +1,229 @@
+/* Lyric styles added in v2. Each style root fills the stage; colour comes from --gl-* (album look). */
+.lock, .notify, .maps, .pass, .aurora, .constellation, .branches, .code, .paint, .particles {
+  position: absolute; inset: 0; color: var(--gl-text);
+}
+
+/* ---------- Lock screen ---------- */
+.lock { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: max(var(--top-safe), 7vh) 24px max(var(--bar-safe), 14vh); text-align: center; }
+.lock-wall { position: absolute; inset: -8%; background-size: cover; background-position: center; filter: blur(60px) saturate(1.3) brightness(0.42); z-index: -1; }
+.lock-top { display: flex; flex-direction: column; align-items: center; gap: clamp(6px, 1.2vh, 16px); }
+.lock-date { margin: 0; font-size: clamp(16px, 1.6vw, 30px); font-weight: 600; opacity: 0.9; }
+.lock-time { margin: 0; font-size: clamp(96px, 16vw, 360px); font-weight: 700; letter-spacing: -0.05em; line-height: 0.95; font-variant-numeric: tabular-nums; }
+.lock-lyric { max-width: min(92vw, 22em); font-size: calc(clamp(22px, 2.6vw, 64px) * var(--gl-size)); }
+.lock-line { margin: 0; font-weight: 650; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
+.lock-next { margin: 0.6em 0 0; font-size: 0.55em; opacity: 0.6; min-height: 1.3em; }
+.lock-player { display: flex; align-items: center; gap: 14px; padding: 12px 18px 12px 12px; border-radius: 22px; min-width: min(420px, 90vw); text-align: left; }
+.lock-player img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; }
+/* short windows: the secondary line and the card drop out so nothing runs into the bar */
+@media (max-height: 599px) { .lock-next, .lock-player { display: none; } .lock-time { font-size: clamp(56px, 18vh, 200px); } }
+.lock-title, .lock-artist { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lock-title { font-weight: 650; font-size: 15px; }
+.lock-artist { font-size: 13px; opacity: 0.75; }
+
+/* ---------- Notifications ---------- */
+.notify { display: flex; justify-content: center; padding-top: max(56px, 9vh); }
+.notify-more { margin: 4px 0 0; text-align: center; font-size: 13px; opacity: 0.6; }
+
+/* ---------- Maps ---------- */
+
+/* ---------- Boarding pass ---------- */
+
+/* ---------- Aurora ---------- */
+.aurora { overflow: hidden; }
+.aurora-text { position: absolute; left: 0; right: 0; bottom: 20vh; text-align: center; padding: 0 8vw; }
+.aurora-line { margin: 0; font-size: calc(clamp(30px, 3.8vw, 110px) * var(--gl-size)); line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
+.aw { color: var(--gl-dim); transition: color 500ms; }
+.aw.on { color: var(--gl-text); }
+
+/* ---------- Constellation ---------- */
+.const-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.const-words { position: absolute; inset: 0; pointer-events: none; }
+.cw { position: absolute; white-space: nowrap; font-size: calc(clamp(16px, 1.7vw, 42px) * var(--gl-size)); letter-spacing: -0.01em; opacity: 0; filter: blur(6px); transition: opacity 380ms ease-out, filter 380ms ease-out, scale 500ms cubic-bezier(.22,1,.36,1); scale: 0.85; text-shadow: 0 0 calc(0.7em * var(--gl-glow)) color-mix(in oklab, var(--gl-accent) 55%, transparent); }
+.cw.on { opacity: 1; filter: none; scale: 1; }
+.cw.hero { font-size: calc(clamp(22px, 2.6vw, 60px) * var(--gl-size)); color: var(--gl-accent); }
+@media (prefers-reduced-motion: reduce) { .cw { filter: none; scale: 1; } }
+
+/* ---------- Branches ---------- */
+.branches svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
+/* a real tree: bark-textured bodies (CC0 bark photo, ambientCG) with a dark edge for roundness */
+/* the bush: hidden until the line is sung, then it swells over the words */
+/* opacity only: an animated blur on SVG text repaints the whole tree */
+
+/* ---------- Code ---------- */
+.code { display: grid; place-items: center; padding: var(--top-safe) 2.5vw var(--bar-safe); }
+.ide { --ide-bg: #1e1e22; --ide-side: #18181b; --ide-line: rgba(255,255,255,.07);
+  width: min(1380px, 96vw); height: min(820px, 86vh, calc(100vh - var(--top-safe) - var(--bar-safe))); display: flex; flex-direction: column; border-radius: 12px; overflow: hidden;
+  background: var(--ide-bg); border: 1px solid rgba(255,255,255,.09); box-shadow: 0 40px 90px -20px rgba(0,0,0,.7), 0 0 0 1px rgba(0,0,0,.4);
+  font-family: var(--ui); font-size: 12.5px; color: #c9c9cf; }
+.ide-title { flex: none; height: 34px; display: flex; align-items: center; background: #141417; border-bottom: 1px solid var(--ide-line); position: relative; }
+.ide-dots { display: flex; gap: 8px; padding: 0 14px; }
+.ide-dots i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; } .ide-dots i:nth-child(2) { background: #febc2e; } .ide-dots i:nth-child(3) { background: #28c840; }
+.ide-name { position: absolute; left: 50%; translate: -50% 0; opacity: .6; font-size: 12px; }
+.ide-main { flex: 1; display: grid; grid-template-columns: 48px 230px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-height: 0; overflow: hidden; }
+.ide-activity { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 14px 0; background: #141417; color: #6d6d76; }
+.ide-activity .on { color: #e6e6ea; } .ide-activity .grow { flex: 1; }
+.ide-side { background: var(--ide-side); border-right: 1px solid var(--ide-line); overflow: hidden; }
+.ide-side-h { padding: 10px 18px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .65; }
+.ide-tree div { display: flex; align-items: center; gap: 6px; height: 23px; padding-left: 10px; white-space: nowrap; }
+.ide-tree .d1 { padding-left: 20px; } .ide-tree .d2 { padding-left: 30px; } .ide-tree .d3 { padding-left: 42px; }
+.ide-tree .dir { font-weight: 600; opacity: .85; }
+.ide-tree .on { background: rgba(255,255,255,.07); color: #fff; box-shadow: inset 2px 0 0 var(--gl-accent); }
+.ide-tree em { margin-left: auto; margin-right: 14px; font-style: normal; color: #73c991; }
+.tsx { color: #4fc1ff; } .ts { color: #3b8eea; } .json { color: #e5c07b; }
+.ide-editor { display: grid; grid-template-rows: 36px 24px minmax(0, 1fr); min-width: 0; min-height: 0; overflow: hidden; }
+.ide-tabs { display: flex; background: var(--ide-side); border-bottom: 1px solid var(--ide-line); }
+.ide-tab { display: flex; align-items: center; gap: 7px; padding: 0 16px; border-right: 1px solid var(--ide-line); opacity: .55; }
+.ide-tab.on { opacity: 1; background: var(--ide-bg); box-shadow: inset 0 1px 0 var(--gl-accent); }
+.ide-tab b { font-size: 10px; opacity: .8; }
+.ide-crumbs { display: flex; align-items: center; gap: 5px; padding: 0 18px; line-height: 24px; height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .6; font-size: 12px; }
+.ide-crumbs > * { flex: none; line-height: 24px; }
+.ide-crumbs svg { width: 12px; height: 12px; display: block; }
+.ide-crumbs .ide-crumb-last { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 700px) { .ide-crumbs { display: none; } .ide-editor { grid-template-rows: 36px minmax(0, 1fr); } }
+.ide-code { position: relative; min-height: 0; overflow: hidden; font-family: var(--code-font, var(--font-mono)); font-size: calc(clamp(13px, 1.06vw, 22px) * var(--gl-size)); line-height: 1.7; }
+.ide-scroll { position: absolute; left: 0; right: 110px; top: 12px; transition: transform 520ms cubic-bezier(.22,1,.36,1); }
+.code-row { display: flex; white-space: pre; position: relative; }
+.code-row.added::before { content: ''; position: absolute; left: 3.6em; top: 0; bottom: 0; width: 3px; background: #2ea04370; }
+.code-row.cur { background: rgba(255,255,255,.045); box-shadow: inset 0 1px 0 rgba(255,255,255,.04), inset 0 -1px 0 rgba(255,255,255,.04); }
+.code-ln { flex: none; width: 3.4em; padding-right: 1.6em; text-align: right; color: #5a5a63; user-select: none; }
+.code-row.cur .code-ln { color: #c6c6cc; }
+.code-src { min-width: 0; overflow: hidden; }
+.c-ctl { color: #c586c0; } .c-st { color: #569cd6; } .c-fn { color: #dcdcaa; } .c-str { color: #ce9178; } .c-com { color: #6a9955; font-style: italic; }
+.c-num { color: #b5cea8; } .c-var { color: #9cdcfe; } .c-prop { color: #9cdcfe; } .c-ty { color: #4ec9b0; } .c-pun { color: #d4d4d4; }
+.c-b1 { color: #ffd700; } .c-b2 { color: #da70d6; } .c-b3 { color: #179fff; }
+.code-row.cur .typed { text-shadow: 0 0 calc(0.5em * var(--gl-glow)) currentColor; }
+.code-ghost { color: #6b6b74; font-style: italic; }
+.code-caret { display: inline-block; width: 2px; height: 1.2em; vertical-align: -0.22em; background: #aeafad; animation: caret 1s steps(1) infinite; }
+.ide-minimap { position: absolute; top: 12px; right: 14px; width: 84px; display: flex; flex-direction: column; gap: 2px; opacity: .55; overflow: hidden; bottom: 0; }
+.ide-minimap div { display: flex; gap: 1px; height: 2px; padding-left: 2px; }
+.ide-minimap div.cur { background: rgba(255,255,255,.18); }
+.ide-minimap i { display: block; height: 2px; background: currentColor; flex: none; }
+.ide-status { flex: none; height: 24px; display: flex; align-items: center; gap: 14px; padding: 0 12px; font-size: 11.5px; color: #fff; background: color-mix(in oklab, var(--gl-accent) 55%, #0b0b10); }
+.ide-status span { display: inline-flex; align-items: center; gap: 4px; } .ide-status .grow { flex: 1; }
+/* the explorer goes at 900 px and under; the grid drops its column too, so the editor takes the width */
+@media (max-width: 900px) { .ide-main { grid-template-columns: 48px minmax(0, 1fr); } .ide-side { display: none; } }
+@media (min-width: 901px) and (max-width: 1000px) { .ide-main { grid-template-columns: 48px 180px minmax(0, 1fr); } }
+@keyframes caret { 50% { opacity: 0; } }
+
+/* ---------- Particles / Koi / 3D ---------- */
+.particles-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ---------- CapCut edit extras ---------- */
+
+/* ---------- Poster layouts ---------- */
+.ew.hero { font-style: italic; }
+.poster-stack .editorial-line { font-size: calc(clamp(42px, min(8vw, 11vh), 230px) * var(--gl-size) * var(--fit, 1)); line-height: 0.9; text-transform: uppercase; letter-spacing: -0.03em; max-width: 9em; }
+.full .poster-stack .editorial-line { line-height: 1.1; }
+.poster-number .editorial-body { padding-left: 0; }
+.poster-num { position: absolute; left: -0.06em; top: 50%; translate: 0 -55%; font-size: clamp(160px, 30vw, 760px); font-weight: 800; line-height: 1; color: color-mix(in oklab, var(--gl-accent) 22%, transparent); z-index: -1; font-variant-numeric: tabular-nums; }
+.poster-quote { align-items: center; text-align: center; }
+.poster-quote .editorial-line { font-style: italic; max-width: 16em; }
+.poster-quote .editorial-line::before { content: '\201C'; display: block; font-size: 1.4em; line-height: 0.6; color: var(--gl-accent); }
+.poster-quote .editorial-rule { margin-inline: auto; }
+
+/* ---------- fisheye lens (any style) ---------- */
+.stage.fisheye { filter: url(#gl-fisheye); }
+/* supersampled lens: the stage is laid out at normal size but drawn at twice the resolution
+   inside the filter, then scaled back down, so the bent text stays crisp instead of grainy */
+.stage.fisheye.ss { --ss: 2; inset: auto; left: 0; top: 0; width: calc(100% * var(--ss)); height: calc(100% * var(--ss)); transform: scale(calc(1 / var(--ss))); transform-origin: 0 0; }
+.stage.fisheye.ss > * { zoom: var(--ss); }
+
+
+/* ---------- rain on the screen glass (above the lyrics, below the controls) ---------- */
+.rain-glass { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+.rain-bead {
+  position: absolute; border-radius: 50% 50% 48% 52% / 55% 55% 45% 45%; translate: -50% -50%;
+  background-color: rgba(255,255,255,.05);
+  background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.75) 0 7%, rgba(255,255,255,.14) 16%, transparent 46%),
+              radial-gradient(circle at 60% 78%, rgba(255,255,255,.16), transparent 55%);
+  box-shadow: inset 0 -1.5px 2px rgba(255,255,255,.28), inset 0 2px 3px rgba(0,0,0,.42), 0 1px 1.5px rgba(0,0,0,.35);
+  animation: bead-life linear infinite;
+}
+@keyframes bead-life {
+  0% { opacity: 0; scale: 0.4; }
+  8% { opacity: 1; scale: 1; }
+  82% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: 0.85; }
+}
+/* tinted with the cover's colour, not a live lens: a backdrop-filter on each of 30 drops was three quarters of the Lock screen's graphics work */
+.rain-bead.big { background-color: color-mix(in srgb, var(--accent, #fff) 26%, transparent); }
+.rain-runs { position: absolute; inset: 0; }
+.rain-run {
+  position: absolute; left: 0; top: 0; border-radius: 50% 50% 45% 45% / 40% 40% 60% 60%;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.8) 0 9%, transparent 45%), color-mix(in srgb, var(--accent, #fff) 26%, transparent);
+  box-shadow: inset 0 -1.5px 2px rgba(255,255,255,.3), inset 0 2px 3px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.35);
+  will-change: transform;
+}
+.rain-run b {
+  position: absolute; left: 50%; bottom: 60%; width: 2px; translate: -50% 0; border-radius: 2px;
+  background: linear-gradient(to top, rgba(255,255,255,.28), rgba(255,255,255,0));
+}
+.rain-glass.flat .rain-bead, .rain-glass.flat .rain-run { background-color: rgba(255,255,255,.06); }
+
+
+/* ---------- Notifications v2: island, typing banner, living pile ---------- */
+.notify.v2 { display: grid; justify-items: center; align-content: start; padding-top: max(18px, 2.4vh); gap: 3vh; }
+.ni-island.open { height: 58px; padding: 7px 16px 7px 7px; min-width: min(420px, 80vw); border-radius: 30px; }
+.ni-island img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; transition: width 300ms, height 300ms; }
+.ni-island.open img { width: 44px; height: 44px; border-radius: 12px; }
+.ni-island-text { flex: 1; color: #fff; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ni-bars { display: flex; align-items: flex-end; gap: 2px; height: 14px; padding-right: 6px; }
+.ni-bars i { width: 3px; height: 14px; transform-origin: 50% 100%; border-radius: 2px; background: var(--gl-accent); animation: island-eq .8s ease-in-out infinite alternate; }
+.ni-bars i:nth-child(2) { animation-delay: -.3s; } .ni-bars i:nth-child(3) { animation-delay: -.55s; }
+.ni-stack { position: relative; width: min(42em, 92vw, 100%); font-size: calc(clamp(16px, 1.45vw, 34px) * var(--gl-size)); }
+.ni-card { display: grid; grid-template-columns: auto 1fr; gap: .8em; align-items: center; padding: .85em 1.05em; border-radius: 1.4em; transform-origin: top center; }
+.ni-card.fresh { position: relative; z-index: 5; }
+.ni-pile { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 1; }
+/* tucked banners are solid: five panes of live blur in a pile cost a lot and show almost nothing */
+.ni-pile .ni-card { position: absolute; left: 0; right: 0; top: 0; background: #1b1716; color: #cfc7bf; }
+.ni-pile .ni-art img { filter: saturate(.8) brightness(.85); }
+.ni-art { position: relative; width: 2.7em; height: 2.7em; flex: none; }
+.ni-art img { width: 100%; height: 100%; border-radius: .65em; object-fit: cover; position: relative; z-index: 1; }
+/* the fresh banner's cover glows in its own colour */
+.ni-card.fresh .ni-art::before { content: ''; position: absolute; inset: -30%; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--glow) 75%, transparent), transparent 65%); filter: blur(6px); animation: ni-glow 2.4s ease-in-out infinite; }
+@keyframes ni-glow { 50% { opacity: .55; scale: .9; } }
+.ni-head { display: flex; justify-content: space-between; gap: 1em; margin: 0 0 .15em; font-size: .7em; opacity: .72; }
+.ni-head span:first-child { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ni-time { flex: none; }
+.ni-text { margin: 0; font-weight: 600; line-height: 1.25; text-align: left; overflow-wrap: anywhere; }
+.ni-card, .ni-head { text-align: left; }
+.ni-card.fresh .ni-text { font-size: 1.15em; }
+.ni-text .ntw { opacity: 0; transition: opacity 120ms; }
+.ni-text .ntw.on { opacity: 1; }
+.ni-caret { display: inline-block; width: 2px; height: 1em; margin-left: 1px; vertical-align: -.12em; background: var(--gl-accent); animation: ni-blink .9s steps(1) infinite; }
+@keyframes ni-blink { 50% { opacity: 0; } }
+.notify.v2 .notify-more { position: absolute; left: 0; right: 0; top: calc(100% + 80px); }
+@media (prefers-reduced-motion: reduce) { .ni-card.fresh .ni-art::before, .ni-caret, .ni-bars i { animation: none; } }
+
+
+/* Code: the Zoom camera films the whole editor window (codeCamera.ts sets its matrix3d each frame), so
+   the tabs and status bar crop in and out at the screen edges. The minimap would sit over the close
+   shots, so it steps aside. */
+.code.zoom { overflow: hidden;
+  /* the band behind the title area and the nav, and behind the player bar, fades to dark, as Karaoke's
+     edges do. Fully clear from --top-safe, which is also the top of the camera's safe box, so readable
+     code never sits under the window buttons or the nav */
+  -webkit-mask-image: linear-gradient(to bottom, transparent var(--nav-bottom), #000 var(--top-safe), #000 calc(100% - var(--bar-safe)), transparent calc(100% - var(--bar-safe) + 24px));
+  mask-image: linear-gradient(to bottom, transparent var(--nav-bottom), #000 var(--top-safe), #000 calc(100% - var(--bar-safe)), transparent calc(100% - var(--bar-safe) + 24px)); }
+/* filmed in a dark room, as in the reference: a near-black screen, so the tokens carry the light,
+   and a solid block caret in the accent, the one bright mark the eye follows from shot to shot */
+.code.zoom .ide { box-shadow: none; --ide-bg: #0c0c0f; --ide-side: #09090b; border-color: rgba(255,255,255,.05); }
+.code.zoom .ide-title, .code.zoom .ide-activity { background: #08080a; }
+.code.zoom .code-row.cur { background: rgba(255,255,255,.03); }
+.code.zoom .code-caret { width: .56em; height: 1.15em; vertical-align: -.2em; background: var(--gl-accent); animation: none; }
+.code.zoom .ide-minimap { opacity: 0; transition: opacity 300ms ease-out; }
+.code.zoom .ide-scroll { right: 0; }
+.code-fx { position: absolute; width: 0; height: 0; }
+/* depth of field: one blur layer with a sharp ellipse round the caret's anchor, moved once per shot.
+   The edge darkening is the lens falling off, so the eye goes to the line being typed. */
+.code-dof { --fx: 50%; --fy: 50%; --rw: 40vw; --rh: 10vh; --dof: 0px;
+  position: absolute; inset: 0; pointer-events: none;
+  backdrop-filter: blur(var(--dof));
+  background: radial-gradient(ellipse calc(var(--rw) * 1.8) calc(var(--rh) * 5) at var(--fx) var(--fy), transparent 40%, rgba(0, 0, 0, .38) 100%);
+  mask-image: radial-gradient(ellipse var(--rw) var(--rh) at var(--fx) var(--fy), transparent 0, transparent 55%, #000 100%); }
+
+/* Code's Regular / Zoom switch: level with the nav, left of it, so it clears the editor, the bar and the menu tab */
+.code-cam { position: absolute; left: max(16px, env(safe-area-inset-left)); top: calc(var(--nav-bottom) - 50px); z-index: 6; display: flex; gap: 2px; padding: 3px; border-radius: 99px; transition: opacity 500ms, translate 500ms; }
+.idle .code-cam:not(:hover, :has(:focus-visible)) { opacity: 0; translate: 0 -6px; pointer-events: none; }
+.code-cam button { min-height: 42px; padding: 0 14px; border: 0; border-radius: 99px; font: 600 13px/1.1 var(--ui); cursor: pointer; }
+.code-cam button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-ytm-list"
+description = "Enables the ytm_list command without any pre-configured scope."
+commands.allow = ["ytm_list"]
+
+[[permission]]
+identifier = "deny-ytm-list"
+description = "Denies the ytm_list command without any pre-configured scope."
+commands.deny = ["ytm_list"]

@@ -1,0 +1,59 @@
+/* CapCut edit, "Press Run": paper, ink and one spot colour. Only transform and opacity animate. */
+.press-root { position: absolute; inset: 0; overflow: hidden; --paper: #e9e4d8; --ink: #12100e; color: var(--ink); }
+.press-stock { position: absolute; inset: 0; background: var(--paper); }
+.press-stock::after { content: ''; position: absolute; inset: 0; background: var(--spot); opacity: 0; transition: opacity 120ms linear; }
+.press-root.chorus .press-stock::after { opacity: 1; }
+
+/* halftone: one static bitmap, moved as a whole */
+.press-dots { position: absolute; width: 70vmax; height: 70vmax; pointer-events: none; will-change: transform;
+  background: radial-gradient(circle, var(--spot) 36%, transparent 40%) 0 0 / 1.5vmax 1.5vmax;
+  -webkit-mask: radial-gradient(circle, #000 0, transparent 68%); mask: radial-gradient(circle, #000 0, transparent 68%); }
+.press-root.chorus .press-dots { background-image: radial-gradient(circle, #12100e 30%, transparent 34%); opacity: .22; }
+
+/* paper tooth: a small repeating speck tile, no blending */
+.press-tooth { position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .06 0 0 0 0 .05 0 0 0 .5 -.16'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+.press-sheet { position: absolute; inset: 0; will-change: transform; }
+.press-line { position: absolute; left: 4vw; right: 4vw; margin: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: .1em .3em;
+  font-family: var(--font-wide); font-weight: 900; font-stretch: 75%; line-height: .86; letter-spacing: -.03em; text-transform: uppercase; overflow-wrap: anywhere; }
+/* the lines live inside the band between the nav and the bar; the style fits the type to .press-band */
+.press-band { position: absolute; left: 0; right: 0; top: var(--top-safe); bottom: var(--bar-safe); pointer-events: none; visibility: hidden; }
+.press-line.bl, .press-line.br { bottom: calc(var(--bar-safe) + 4px); }
+.press-line.br { justify-content: flex-end; text-align: right; }
+.press-line.tl { top: calc(var(--top-safe) + 4px); }
+.press-line.mid { top: calc(var(--top-safe) + (100% - var(--top-safe) - var(--bar-safe)) / 2); translate: 0 -50%; }
+
+.pw { display: inline-block; opacity: 0; padding: .06em .1em .08em; margin: -.06em -.1em -.08em; }
+/* no space after this word: pulled in on its right, so the first letter of a row stays at the margin */
+.pw.tight { margin-right: -.3em; }
+.pw.on { opacity: 1; animation: press-in calc(200ms * var(--gl-motion, 1)) cubic-bezier(.1,.9,.2,1); }
+@keyframes press-in { from { transform: translateY(.35em) scaleY(1.4); } }
+.pw.now:not(.hero) { background: var(--ink); color: var(--paper); }
+.pw.hero { font-stretch: 62%; letter-spacing: -.045em; line-height: .78; }
+.full :is(.press-line, .pw.hero) { line-height: 1.06; }
+.tall .press-line { line-height: 1.2; }
+.tall .pw.hero { line-height: 1.2; }
+.pw.hero.on { text-shadow: .017em .013em 0 var(--spot); }
+.press-root.chorus .pw.hero.on { text-shadow: .017em .013em 0 var(--paper); }
+.press-root.reduced .pw.on { animation: none; }
+
+/* die-cut sticker: the art's tones are classes (tools/stickers.mjs), so the album's spot colour reaches it */
+.press-sticker { position: absolute; width: 26vmin; height: 26vmin; display: grid; place-items: center;
+  --k: var(--ink); --pa: var(--paper); --sp: var(--spot);
+  --sh: color-mix(in srgb, var(--spot) 58%, var(--ink)); --ti: color-mix(in srgb, var(--spot) 30%, var(--paper));
+  animation: press-slap 260ms cubic-bezier(.2,1.4,.4,1), press-off 160ms ease-in 2040ms forwards; }
+.press-art { width: 100%; height: 100%; overflow: visible; user-select: none; }
+.press-art .a { fill: var(--k); } .press-art .b { fill: var(--sh); } .press-art .c { fill: var(--sp); } .press-art .d { fill: var(--ti); } .press-art .e { fill: var(--pa); }
+.press-art .sa { stroke: var(--k); } .press-art .sb { stroke: var(--sh); } .press-art .sc { stroke: var(--sp); } .press-art .sd { stroke: var(--ti); } .press-art .se { stroke: var(--pa); }
+.press-art .art .ln * { stroke-width: 2.4; }
+/* the three silhouettes under the art: each is the art with every part flooded one colour and fattened */
+.press-art .halo * { fill: var(--halo) !important; stroke: var(--halo) !important; stroke-width: var(--w) !important; stroke-linejoin: round; stroke-linecap: round; }
+.press-art .halo .ln * { fill: none !important; }
+.press-art .shadow { --halo: var(--spot); --w: 17; }
+.press-art .cut { --halo: var(--ink); --w: 17; }
+.press-art .edge { --halo: var(--paper); --w: 12; }
+.press-root.chorus .press-art .shadow { --halo: var(--paper); }
+@keyframes press-slap { from { transform: scale(1.7) rotate(-8deg); opacity: 0; } }
+@keyframes press-off { to { transform: translateY(6vmin); opacity: 0; } }
+.press-root.reduced .press-sticker { animation: none; }

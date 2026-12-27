@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-deezer"
+description = "Enables the deezer command without any pre-configured scope."
+commands.allow = ["deezer"]
+
+[[permission]]
+identifier = "deny-deezer"
+description = "Denies the deezer command without any pre-configured scope."
+commands.deny = ["deezer"]

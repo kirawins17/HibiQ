@@ -1,0 +1,81 @@
+/* In-app song search and player. All colours come from HibiQ's tokens (--ink, --ink-2, --accent, --line). */
+.sp-scrim { position: fixed; inset: 0; z-index: 70; display: grid; justify-items: center; align-items: start; padding: clamp(56px, 12vh, 140px) 16px 16px; background: rgba(4, 3, 3, .5); }
+.sp-sheet:focus { outline: none; }
+.sp-sheet {
+  width: min(680px, 100%); max-height: min(640px, 78vh); display: flex; flex-direction: column; border-radius: 22px; color: var(--ink);
+  background: rgba(16, 14, 13, .86); overflow: hidden; animation: spIn .32s cubic-bezier(.22, 1, .36, 1);
+}
+@keyframes spIn { from { opacity: 0; transform: translateY(-10px) scale(.985); } }
+.sp-field { display: flex; align-items: center; gap: 12px; padding: 16px 16px 14px 20px; border-bottom: 1px solid var(--line); }
+.sp-field > svg { color: var(--ink-2); flex: none; }
+.sp-field input { flex: 1; min-width: 0; height: 36px; border: 0; background: none; color: var(--ink); font: 500 19px/1 var(--ui); letter-spacing: -.01em; outline: none; }
+.sp-field input::placeholder { color: var(--ink-2); opacity: .7; }
+.sp-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: spSpin .7s linear infinite; }
+@keyframes spSpin { to { rotate: 1turn; } }
+.sp-body { overflow-y: auto; scrollbar-width: thin; min-height: 0; }
+.sp-msg { margin: 0; padding: 28px 24px; color: var(--ink-2); font-size: 14px; line-height: 1.5; text-wrap: balance; }
+.sp-list { list-style: none; margin: 0; padding: 8px; display: grid; gap: 2px; }
+
+.sp-row { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 7px 10px; border-radius: 12px; cursor: pointer; }
+.sp-row.sel { background: color-mix(in oklab, var(--accent) 16%, rgba(255, 255, 255, .06)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 38%, transparent); }
+.sp-art { display: block; width: 52px; height: 52px; border-radius: 9px; overflow: hidden; background: rgba(255, 255, 255, .08); flex: none; }
+.sp-art.lg { width: 48px; height: 48px; }
+.sp-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sp-meta { display: grid; gap: 4px; min-width: 0; text-align: left; }
+.sp-meta b { font: 600 14px/1.2 var(--ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-meta span { color: var(--ink-2); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-dur { color: var(--ink-2); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.sp-acts { display: flex; gap: 2px; opacity: 0; transition: opacity .15s; }
+.sp-row.sel .sp-acts, .sp-row:hover .sp-acts, .sp-acts.show { opacity: 1; }
+
+.sp-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; transition: background .15s, color .15s; }
+.sp-icon:hover:not(:disabled) { background: rgba(255, 255, 255, .12); }
+.sp-icon:disabled { opacity: .3; cursor: default; }
+.sp-icon.play, .sp-icon.on { background: var(--accent); color: #fff; }
+.sp-icon.big { width: 44px; height: 44px; background: var(--ink); color: #111; }
+.sp-icon.big:hover:not(:disabled) { background: #fff; }
+.sp-link { display: inline-flex; align-items: center; gap: 5px; border: 0; color: var(--ink); font: 600 12.5px/1 var(--ui); cursor: pointer; text-decoration: none; }
+.sp-link:hover { background-color: rgb(255 255 255 / .14); }
+.sp-foot { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 12px; }
+.sp-keys { display: flex; gap: 16px; }
+.sp-keys kbd { margin-right: 6px; }
+.sp-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .12); color: var(--ink); font: 600 13px/1 var(--ui); cursor: pointer; }
+.sp-btn.primary { background: #e3121c; color: #fff; }
+.sp-btn:disabled { opacity: .4; cursor: default; }
+
+.sp-setup { display: grid; gap: 10px; padding: 22px 24px 20px; }
+.sp-setup.compact { padding: 6px 20px 16px; }
+.sp-setup h3 { margin: 0; font: 650 18px/1.2 var(--ui); letter-spacing: -.02em; }
+.sp-setup ol { margin: 0; padding-left: 20px; color: var(--ink-2); font-size: 13.5px; line-height: 1.6; }
+.sp-setup ol b { color: var(--ink); font-weight: 600; }
+.sp-setup label { font: 600 12px/1 var(--ui); color: var(--ink-2); }
+.sp-setup-row { display: flex; gap: 8px; }
+.sp-setup-row input { flex: 1; min-width: 0; height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0, 0, 0, .3); color: var(--ink); font: 13px 'JetBrains Mono Variable', monospace; }
+.sp-fine { margin: 0; color: var(--ink-2); font-size: 12px; line-height: 1.5; }
+
+.sp-qnote { margin: 0; padding: 4px 20px 12px; color: var(--ink-2); font-size: 13.5px; line-height: 1.45; }
+.sp-qempty { padding: 10px; color: var(--ink-2); font-size: 13px; }
+.sp-icon { min-width: 44px; min-height: 44px; }
+@media (max-width: 760px) {
+  .sp-row { grid-template-columns: 52px minmax(0, 1fr) auto; }
+  .sp-row .sp-acts { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .sp-sheet { animation: none; } .sp-spin { animation-duration: 2s; } }
+
+/* the panels' glass (liquid.css) */
+.sp-sheet.glass { background: var(--pane-lit), var(--pane); backdrop-filter: var(--pane-blur); box-shadow: var(--pane-rim), 0 30px 80px rgba(0, 0, 0, .5); }
+.sp-scrim { background: rgba(4, 3, 3, .32); }
+.sp-section { margin: 0; padding: 14px 20px 2px; font: 600 11px/1 var(--mono, ui-monospace, monospace); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.sp-art-letter, .sp-art-icon { display: grid; place-items: center; width: 100%; height: 100%; font: 700 20px/1 var(--ui); color: var(--ink-2); }
+.sp-more-row { grid-template-columns: 52px minmax(0, 1fr); }
+.sp-more-row .sp-art-icon { color: #ff3b3b; }
+.sp-section + .sp-list { padding-top: 4px; }
+.sp-section { padding-bottom: 0; }
+
+
+/* with your own playlist or album in the queue: search only in it, or all of YouTube */
+.sp-where { display: flex; flex: none; padding: 3px; border-radius: 10px; background: rgb(255 255 255 / .08); }
+.sp-where button { min-height: 30px; padding: 0 11px; border: 0; border-radius: 7px; background: none; color: var(--ink-2); font: 600 12px/1 var(--ui); cursor: pointer; transition: background 140ms, color 140ms; }
+.sp-where button:hover { color: var(--ink); }
+.sp-where button[aria-checked="true"] { background: var(--ink); color: #17130f; }
+.sp-where button:focus-visible { outline: 2px solid color-mix(in oklab, var(--accent) 55%, white); outline-offset: 1px; }

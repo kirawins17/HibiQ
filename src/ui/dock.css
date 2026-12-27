@@ -1,0 +1,66 @@
+/* The dock's function buttons (src/ui/Dock.tsx), the compact top bar used by the Circle and Retro
+   looks, and the press feel shared by every `.press` button. */
+.dock-btn {
+  position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 56px; height: 60px; padding: 0 6px; border: 0; border-radius: 16px;
+  background: none; color: rgba(246, 239, 230, .78); font: 600 11px/1 var(--ui, system-ui); letter-spacing: .01em; cursor: pointer; transition: color 160ms, background 160ms;
+}
+.dock-btn:hover { color: #fff; background: rgba(255, 255, 255, .07); }
+.dock-btn.on, .dock-btn[aria-expanded='true'] { color: #ff4a52; }
+.dock-lbl { white-space: nowrap; }
+.dock-badge { position: absolute; top: 4px; right: 8px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #e3121c; color: #fff; font: 700 10.5px/17px var(--ui, system-ui); }
+/* More: the menu's equaliser icon, laid out like the others */
+.dock-btn.menu-btn { position: relative; left: auto; bottom: auto; width: auto; height: 60px; border-radius: 16px; transform: none; }
+.dock-btn.menu-btn .hb { margin-bottom: 1px; }
+.compact .dock-lbl { display: none; }
+.compact .dock-btn { min-width: 44px; height: 52px; padding: 0; }
+@media (max-width: 400px) { .compact .dock-btn { min-width: 44px; } }
+
+/* The top bar, every look: six icons, glass, one sliding tooltip */
+.dock-nav {
+  position: absolute; top: max(12px, env(safe-area-inset-top)); left: 50%; translate: -50% 0; z-index: 8; display: flex; gap: 0; padding: 4px; border-radius: 26px; isolation: isolate;
+  background: rgba(17, 13, 18, .5); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 12px 28px rgba(0, 0, 0, .34);
+  transform-origin: 50% 0; transition: opacity 500ms, translate 600ms cubic-bezier(.22, 1, .36, 1);
+}
+.shell .dock-nav { top: 40px; }
+.dock-water { position: absolute; left: -14px; top: -14px; z-index: -1; pointer-events: none; }
+.dock-nav .dock-btn { height: 44px; min-width: 52px; padding: 0; border-radius: 22px; gap: 0; }
+@media (max-width: 400px) { .dock-nav .dock-btn { min-width: 46px; } }
+/* the water marks the open section, so its icon only has to read on top of it */
+.dock-nav.wet .dock-btn:hover { background: none; }
+.dock-nav .dock-btn:is(.on, [aria-expanded='true']) { color: #fff; }
+.dock-nav .dock-btn svg, .dock-nav .dock-btn .hb { transition: transform 420ms cubic-bezier(.3, 1.6, .5, 1); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .45)); }
+.dock-nav .dock-btn:is(.on, [aria-expanded='true']) :is(svg, .hb) { transform: translateY(-1px) scale(1.07); }
+.reduced .dock-nav .dock-btn :is(svg, .hb) { transition: none; }
+/* no WebGL: a plain lit pill behind the open section */
+.dock-nav:not(.wet) .dock-btn:is(.on, [aria-expanded='true']) { background: color-mix(in oklab, var(--accent) 34%, rgba(255, 255, 255, .08)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3); }
+.dock-nav .dock-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.dock-nav .dock-badge { top: 2px; right: 2px; }
+.idle .dock-nav { opacity: 0; translate: -50% -10px; pointer-events: none; }
+.dock-tip {
+  position: absolute; top: calc(100% + 8px); left: 0; padding: 6px 10px; border-radius: 9px; white-space: pre; pointer-events: none;
+  background: rgba(246, 239, 230, .96); color: #17130f; font: 600 12px/1 var(--ui, system-ui); box-shadow: 0 8px 20px rgba(0, 0, 0, .35);
+  opacity: 0; transform: translateX(-50%) translateY(-4px) scale(.94); transform-origin: 50% 0;
+  transition: opacity 140ms, transform 220ms cubic-bezier(.34, 1.56, .64, 1), translate 260ms cubic-bezier(.22, 1, .36, 1);
+}
+.dock-tip.on { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+.dock-tip:not(.on) { transition: opacity 120ms, transform 160ms; }
+/* the Messages look's contact photo sits below the bar instead of under it */
+.app.has-nav .imsg-contact2 { padding-top: 64px; }
+@media (prefers-reduced-motion: reduce) { .dock-tip { transition: opacity 120ms; transform: translateX(-50%); } .dock-tip.on { transform: translateX(-50%); } }
+.reduced .dock-tip { transition: opacity 120ms; transform: translateX(-50%); }
+
+/* press feel: instant scale-down, a spring back, a ripple from the press point */
+.press { position: relative; overflow: hidden; transition: transform 420ms cubic-bezier(.34, 1.56, .64, 1), background 160ms, color 160ms, filter 160ms; -webkit-tap-highlight-color: transparent; }
+.press:active:not(:disabled) { transform: scale(.9); transition-duration: 60ms; }
+.press::after {
+  content: ''; position: absolute; left: var(--rx, 50%); top: var(--ry, 50%); width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
+  background: currentColor; opacity: 0; pointer-events: none; scale: 0;
+}
+.press.rippling::after { animation: press-ripple 520ms cubic-bezier(.22, 1, .36, 1); }
+@keyframes press-ripple { from { opacity: .28; scale: 0; } to { opacity: 0; scale: 14; } }
+.press:focus-visible { outline: 2px solid #ff6a70; outline-offset: 2px; }
+.press:disabled { cursor: default; }
+.reduced .press, .reduced .press:active { transform: none; transition: background 160ms, color 160ms; }
+.reduced .press.rippling::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { .press, .press:active { transform: none; transition: background 160ms, color 160ms; } .press.rippling::after { animation: none; } }

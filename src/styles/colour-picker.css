@@ -1,0 +1,16 @@
+/* A style's colour sets: one pill level with the nav, left of it, that opens into a two-column list */
+.sets { position: absolute; left: max(16px, env(safe-area-inset-left)); top: calc(var(--nav-bottom) - 50px); z-index: 7; font: 600 13px/1.1 var(--ui); color: #f5f1ea; transition: opacity 500ms, translate 500ms; }
+.idle .sets:not(.open, :hover, :has(:focus-visible)) { opacity: 0; translate: 0 -6px; pointer-events: none; }
+.sets button:not(.lm-x) { display: flex; align-items: center; gap: 9px; min-height: 42px; border: 0; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.sets-open { position: relative; padding: 0 14px 0 10px; border-radius: 99px; }
+.sets-sw { width: 22px; height: 22px; flex: none; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .35); }
+.sets .sets-list { left: 0; top: 0; width: 300px; } /* it opens over its own button: the button becomes it */
+.sets-list [role='radiogroup'] { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.sets-list [role='radio'] { padding: 0 10px; border-radius: 11px; background: transparent; }
+.sets-list [role='radio']:hover { background: rgba(255, 255, 255, .1); }
+.sets-list [role='radio'][aria-checked='true'] { background: #f5f1ea; color: #171315; }
+.sets-list [role='radio'][aria-checked='true'] .sets-sw { box-shadow: 0 0 0 1px rgba(0, 0, 0, .4); }
+.sets button:focus-visible, .sets-list a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 11px; }
+.sets-list p { margin: 6px 10px 8px; font-weight: 500; line-height: 1.4; color: #cfc8c4; }
+.sets-list a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .sets { transition: none; } }

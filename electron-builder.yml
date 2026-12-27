@@ -1,0 +1,33 @@
+# npm run dist            -> release/HibiQ-Setup-<version>.exe on Windows (dmg on macOS, AppImage on Linux)
+# Nothing is published.
+appId: app.glowlyrics.desktop
+productName: HibiQ
+directories: { output: release, buildResources: build }
+files:
+  - dist/**
+  - electron/**
+  - tools/bridge.mjs
+  - tools/smtc-bridge.ps1
+  - package.json
+asarUnpack: [tools/smtc-bridge.ps1]
+compression: maximum
+electronLanguages: [en-US]
+afterPack: build/after-pack.cjs
+publish: null
+win:
+  target: [{ target: nsis, arch: [x64] }]
+  icon: build/icon.ico
+nsis:
+  oneClick: true
+  perMachine: false
+  artifactName: HibiQ-Setup-${version}.${ext}
+  deleteAppDataOnUninstall: false # build/installer.nsh asks, and only ever touches its own folder (%APPDATA%\glow-lyrics)
+  include: build/installer.nsh
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+mac:
+  target: [dmg]
+  category: public.app-category.music
+linux:
+  target: [AppImage]
+  category: AudioVideo

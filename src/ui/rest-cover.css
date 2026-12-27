@@ -1,0 +1,9 @@
+/* minimised: the venom over everything, still liquid silver, the Q in the middle (RestCover.tsx) */
+.rest-cover { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; }
+.rest-cover[data-phase='rest'] { pointer-events: auto;
+  /* the same stops as chromeAt() in RestCover.tsx (grey values 233 185 92 43 141 215 154, a touch cooler in blue) */
+  background: linear-gradient(180deg, rgb(233 235 240) 0%, rgb(185 187 192) 22%, rgb(92 94 99) 46%, rgb(43 45 50) 50%, rgb(141 143 148) 58%, rgb(215 217 222) 78%, rgb(154 156 161) 100%); }
+.rest-venom { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rest-q { position: absolute; left: 50%; top: 50%; margin: -84px 0 0 -84px; will-change: transform, opacity; user-select: none; }
+/* the YouTube player stays visible above the cover, resting or draining */
+html[data-rest] .yt-win { z-index: 2147483001; }

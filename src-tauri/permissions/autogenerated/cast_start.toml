@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-cast-start"
+description = "Enables the cast_start command without any pre-configured scope."
+commands.allow = ["cast_start"]
+
+[[permission]]
+identifier = "deny-cast-start"
+description = "Denies the cast_start command without any pre-configured scope."
+commands.deny = ["cast_start"]

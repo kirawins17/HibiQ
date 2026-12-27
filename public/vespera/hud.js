@@ -1,0 +1,2 @@
+/* the menu button dims after 3 s without the mouse or a key near it; walking and looking never wake it */
+(()=>{let t=0;const b=document.body,wake=()=>{b.classList.remove("idle");clearTimeout(t);t=setTimeout(()=>b.classList.add("idle"),3000)};const near=e=>e.clientX<130&&e.clientY>innerHeight-130;addEventListener("pointermove",e=>{if(near(e))wake()},{passive:true});addEventListener("keydown",e=>{if(!/^(Key[WASDE]|Arrow|Space|Shift)/.test(e.code))wake()});wake();})();

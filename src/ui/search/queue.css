@@ -1,0 +1,102 @@
+/* The queue panel (NowPlaying.tsx): sits over the bar's right end, under the button that opens it. */
+.sp-queue {
+  position: absolute; right: max(16px, calc((100vw - 1120px) / 2)); bottom: calc(max(20px, env(safe-area-inset-bottom)) + 122px); z-index: 9;
+  width: min(460px, calc(100% - 32px)); max-height: min(660px, calc(100vh - 250px)); color: var(--ink);
+}
+.app:not(.player-bar) .sp-queue { top: calc(max(14px, env(safe-area-inset-top)) + 72px); bottom: auto; right: 16px; max-height: min(660px, calc(100vh - 230px)); }
+.shell.app:not(.player-bar) .sp-queue { top: 104px; }
+.sp-queue.fresh :is(.q-row, .q-label, .q-plain > li) { animation: q-come 400ms calc(400ms + 80ms * var(--n, 0)) cubic-bezier(.22, 1, .36, 1) backwards; }
+.sp-queue.fresh :is(.sp-qfoot, .q-join, .sp-qnote, .q-note) { animation: q-come 400ms 560ms cubic-bezier(.22, 1, .36, 1) backwards; }
+@keyframes q-come { from { opacity: 0; } }
+.sp-queue .lm-acts { gap: 6px; }
+.q-mix.on svg { color: color-mix(in oklab, var(--accent) 55%, white); }
+.q-wrap { position: relative; display: flex; min-height: 0; flex: 1; }
+.q-list { position: relative; flex: 1; overflow-y: auto; overflow-x: hidden; padding: 12px 10px 16px; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .2) transparent; outline: none; overscroll-behavior: contain; -webkit-mask: linear-gradient(transparent 0, #000 12px calc(100% - 22px), transparent); mask: linear-gradient(transparent 0, #000 12px calc(100% - 22px), transparent); }
+.q-next { margin: 0; padding: 0; }
+
+.sp-qrow { position: relative; border-radius: 12px; }
+.sp-qrow.past { opacity: .5; }
+.q-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 5px 12px 5px 8px; border-radius: 14px; transition: background 160ms, opacity 300ms; }
+.q-row.next { grid-template-columns: 18px minmax(0, 1fr) auto; gap: 6px; padding-left: 4px; }
+.q-row:hover { background: rgb(255 255 255 / .06); }
+.q-row.past { opacity: .46; }
+.q-row.past:hover, .q-row.past:focus-within { opacity: .9; }
+.q-play { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; min-height: 46px; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; border-radius: 10px; }
+.q-art { position: relative; display: block; width: 42px; height: 42px; border-radius: 10px; overflow: hidden; background: rgb(255 255 255 / .08); transition: width 360ms cubic-bezier(.22, 1, .36, 1), height 360ms cubic-bezier(.22, 1, .36, 1); }
+.q-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.q-time { color: var(--ink-2); font: 500 12px/1 var(--ui); font-variant-numeric: tabular-nums; text-align: right; min-width: 34px; }
+
+/* on now: bigger, in the cover's colour, with its own progress */
+.q-row.now { position: relative; margin: 6px 0 2px; padding: 11px 16px 17px 11px; border-radius: 18px; overflow: hidden; background: linear-gradient(120deg, color-mix(in oklab, var(--accent) 36%, transparent), color-mix(in oklab, var(--accent) 12%, transparent)), rgb(255 255 255 / .04); }
+.q-row.now .q-art { width: 60px; height: 60px; border-radius: 13px; }
+.q-row.now .sp-meta b { font-size: 15.5px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.q-row.now .q-time { color: var(--ink); opacity: .8; }
+.q-bar { position: absolute; left: 12px; right: 12px; bottom: 8px; height: 3px; border-radius: 2px; overflow: hidden; background: rgb(255 255 255 / .16); }
+.q-bar i { display: block; height: 100%; border-radius: 2px; background: color-mix(in oklab, var(--accent) 45%, white); transform-origin: 0 50%; transition: transform 250ms linear; }
+.q-eq { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; gap: 3px; padding-bottom: 18px; background: rgb(0 0 0 / .38); }
+.q-eq i { width: 4px; height: 24px; border-radius: 2px; background: #fff; transform-origin: 50% 100%; animation: q-eq 720ms ease-in-out infinite alternate; }
+.q-eq i:nth-child(2) { animation-duration: 530ms; animation-delay: -300ms; }
+.q-eq i:nth-child(3) { animation-duration: 840ms; animation-delay: -150ms; }
+.q-eq.still i { animation-play-state: paused; }
+@keyframes q-eq { from { transform: scaleY(.22); } to { transform: scaleY(1); } }
+
+/* the joint between two songs */
+.q-join { display: flex; align-items: center; gap: 9px; margin: 0; padding: 6px 12px 6px 20px; color: var(--ink-2); font: 500 12px/1.3 var(--ui); font-variant-numeric: tabular-nums; }
+.q-join i { width: 2px; height: 18px; margin: 0 9px 0 7px; border-radius: 1px; background: color-mix(in oklab, var(--accent) 60%, white); opacity: .7; }
+.q-join.finding i, .q-join.blending i { animation: q-join 800ms ease-in-out infinite alternate; }
+.q-join.blending { color: var(--ink); }
+@keyframes q-join { from { transform: scaleY(.35); opacity: .35; } }
+
+.q-item { position: relative; list-style: none; }
+.q-label { margin: 0; padding: 14px 12px 5px; color: var(--ink-2); font: 600 12.5px/1 var(--ui); }
+.q-grip { display: grid; place-items: center; width: 18px; height: 44px; color: var(--ink-2); opacity: .35; cursor: grab; touch-action: none; transition: opacity 140ms; }
+.q-row:hover .q-grip { opacity: .9; }
+.q-grip:active { cursor: grabbing; }
+/* the actions slide over the length, so rows stay calm until the pointer is on them */
+.q-row.next .sp-acts { position: absolute; right: 6px; gap: 0; border-radius: 12px; opacity: 0; translate: 8px 0; background: color-mix(in oklab, var(--accent) 26%, rgb(34 27 31)); transition: opacity 140ms, translate 220ms cubic-bezier(.22, 1, .36, 1); }
+.q-item:hover .sp-acts, .q-item:focus-within:has(:focus-visible) .sp-acts { opacity: 1; translate: 0 0; }
+.q-row .sp-icon { min-width: 36px; width: 36px; height: 40px; min-height: 40px; border-radius: 11px; }
+.q-row.mash .q-art { box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 60%, white); }
+.q-note { margin: 0; padding: 12px 14px; color: var(--ink-2); font: 500 13px/1.45 var(--ui); }
+.q-back { position: absolute; left: 50%; translate: -50% 0; bottom: 14px; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 15px; border: 0; border-radius: 12px; background: #f1e9dd; color: #17130f; font: 620 12.5px/1 var(--ui); cursor: pointer; box-shadow: 0 10px 24px -8px rgb(0 0 0 / .7); }
+
+.sp-queue .sp-qfoot { display: grid; gap: 10px; padding: 13px 18px 16px; border-top: 1px solid var(--line); }
+.q-plain { list-style: none; margin: 0; padding: 4px 8px 10px; overflow-y: auto; scrollbar-width: thin; }
+.sp-queue .sp-qrow .sp-meta { padding: 5px 4px; }
+.sp-queue button:focus-visible { outline: 2px solid color-mix(in oklab, var(--accent) 55%, white); outline-offset: 1px; }
+@media (max-height: 700px) { .sp-queue { max-height: calc(100vh - 200px); } }
+.reduced .q-eq i, .reduced .q-join i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .q-eq i, .q-join i { animation: none !important; } }
+/* the mix options: a pane of the same glass, out of the Mix button */
+.mix-pop { z-index: 30; display: grid; gap: 14px; width: min(380px, calc(100vw - 32px)); max-height: min(560px, var(--radix-popover-content-available-height)); overflow-y: auto; padding: 18px; border-radius: 26px; color: var(--ink); scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .2) transparent;
+  background: var(--pane-lit), var(--pane); backdrop-filter: var(--pane-blur); box-shadow: var(--pane-rim), 0 26px 60px -16px rgb(0 0 0 / .75);
+  transform-origin: var(--radix-popover-content-transform-origin); animation: mix-drop 460ms linear(0, .5 20%, 1.05 46%, .985 70%, 1); }
+.mix-pop:focus { outline: none; }
+.mix-pop .gl-switch-row { font-size: 14px; }
+.mix-pop :is(.gl-switch-row small, .q-own) { font-size: 12.5px; color: var(--ink); opacity: .82; }
+.mix-pop button:focus-visible { outline: 2px solid color-mix(in oklab, var(--accent) 55%, white); outline-offset: 1px; }
+@keyframes mix-drop { from { opacity: 0; scale: .5; translate: 0 18px; } }
+.reduced .mix-pop { animation: none; }
+@media (prefers-reduced-motion: reduce) { .mix-pop { animation: none; } }
+.q-sets { display: flex; flex-wrap: wrap; gap: 8px; }
+.q-own { margin: 0; font-size: 12px; line-height: 1.5; opacity: .85; }
+.q-moves { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0; padding: 0; border: 0; }
+.q-moves legend { padding: 0 0 4px; font: 650 13px/1.3 var(--ui); color: var(--ink); }
+
+/* a playlist or album of your own: its name, shuffle, and where to paste a link */
+.q-list-box { display: grid; gap: 8px; padding: 16px 18px 10px; }
+.sp-qnote + .q-list-box { padding-top: 2px; }
+.q-own-list { display: flex; align-items: center; gap: 4px; }
+.q-own-list .sp-meta { flex: 1; min-width: 0; }
+.q-own-list .sp-icon.on { background: var(--ink); color: #17130f; }
+.q-link { display: flex; gap: 8px; }
+.q-link input { flex: 1; min-width: 0; height: 40px; padding: 0 13px; border: 1px solid var(--line); border-radius: 11px; background: rgb(0 0 0 / .26); color: var(--ink); font: 500 13.5px/1 var(--ui); }
+.q-link input::placeholder { color: var(--ink-2); }
+.q-link input:focus-visible { outline: 2px solid color-mix(in oklab, var(--accent) 55%, white); outline-offset: 1px; }
+.q-link .sp-btn { min-height: 40px; height: 40px; padding: 0 15px; }
+.q-msg { margin: 0; color: var(--ink-2); font: 500 12.5px/1.45 var(--ui); }
+.q-msg[role="alert"] { color: #ffc2b8; }
+.q-rest { margin: 8px 4px; }
+/* nothing queued: the note and the songs before it keep the panel's margins */
+.sp-queue .sp-qnote { padding: 20px 22px 8px; }
+.sp-queue .q-plain .sp-qrow { padding-left: 18px; }

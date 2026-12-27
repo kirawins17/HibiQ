@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-test-tray"
+description = "Enables the test_tray command without any pre-configured scope."
+commands.allow = ["test_tray"]
+
+[[permission]]
+identifier = "deny-test-tray"
+description = "Denies the test_tray command without any pre-configured scope."
+commands.deny = ["test_tray"]

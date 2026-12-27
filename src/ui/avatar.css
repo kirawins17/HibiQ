@@ -1,0 +1,25 @@
+.av { position: relative; display: inline-block; flex: none; width: var(--av); height: var(--av); border-radius: calc(var(--av) * .28); overflow: hidden; isolation: isolate; box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 2px 8px rgba(0, 0, 0, .28); }
+.av > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.av > img { position: absolute; left: 6%; bottom: 0; width: 88%; height: 88%; object-fit: contain; object-position: bottom; image-rendering: auto; }
+.av-neon > img { filter: drop-shadow(0 0 3px rgba(255, 61, 129, .5)); }
+
+/* live backdrops (the chooser and the big preview): slow, cheap loops of transform and opacity.
+   They run only while .av-live is on screen (the chooser unmounts when closed) and stop with
+   reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .av-live .bd-rays { transform-origin: 100px 0; animation: bd-turn 24s linear infinite; }
+  .av-live .bd-cloud { animation: bd-drift 9s ease-in-out infinite alternate; }
+  .av-live .bd-star { animation: bd-twinkle 3.2s ease-in-out infinite; }
+  .av-live .bd-arc { transform-origin: 50px 104px; animation: bd-breathe 6s ease-in-out infinite alternate; }
+  .av-live .bd-glow { animation: bd-pulse 2.8s ease-in-out infinite alternate; }
+  .av-live .bd-glow.b { animation-delay: -1.4s; }
+  .av-live .bd-heart { animation: bd-float 7s ease-in-out infinite; }
+}
+.reduced .av-live * { animation: none !important; }
+@keyframes bd-turn { to { transform: rotate(-360deg); } }
+@keyframes bd-drift { to { transform: translateX(14px); } }
+@keyframes bd-twinkle { 50% { opacity: .25; } }
+@keyframes bd-breathe { to { transform: scale(1.04); } }
+@keyframes bd-pulse { to { opacity: .45; } }
+@keyframes bd-float { 50% { transform: translateY(-5px); opacity: .45; } }
+.av-none { background: rgba(255, 255, 255, .1); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12) inset; }

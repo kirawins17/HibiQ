@@ -1,0 +1,2 @@
+/* Branches draws on one canvas; every look (bark, leaves, glow) is painted in branches-draw.ts */
+.branches .br-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }

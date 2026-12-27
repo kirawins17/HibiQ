@@ -1,0 +1,32 @@
+/* One column of notices under the top bar (src/ui/Notices.tsx). Everything drops in from the top
+   (3.12). The DOM keeps the old order (radio first, pop-ups last) and the column is reversed, so the
+   newest kind, the pop-ups, sits nearest the nav pill it drops out of. */
+.notices {
+  position: absolute; left: 0; right: 0; top: var(--top-safe, calc(max(12px, env(safe-area-inset-top)) + 60px)); z-index: 35; translate: 0 var(--drop, 0px);
+  display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: center; gap: 8px; padding: 0 20px; box-sizing: border-box; pointer-events: none;
+}
+/* with the nav hidden (idle, or bare with a hint) the column moves up into its place */
+.app.idle .notices { top: calc(max(12px, env(safe-area-inset-top)) + var(--shell-top, 0px)); }
+.app.shell { --shell-top: 36px; }
+.app .notices { transition: top 560ms cubic-bezier(.22, 1, .36, 1), translate 420ms cubic-bezier(.22, 1, .36, 1); }
+.app.reduced .notices { transition: none; }
+.notices > * { max-width: 100%; }
+.notices > :empty { margin-bottom: -8px; }
+
+/* the strands the menu bubble takes a notice with: the pill's own near-black, with a thin lit edge */
+.swallow { position: fixed; z-index: 36; pointer-events: none; }
+
+/* ---------- H: everything hidden ---------- */
+.app.bare, .app.bare * { cursor: none !important; }
+.app.bare .stage { pointer-events: none; }
+.app.bare :is(.dock-nav, .qdial, .transport, .retro-deck, .circle-player, .room-chip, .room-banner, .reactions, .notices:not(.hinting), #hibiq-menu, .cp-weather) {
+  opacity: 0 !important; visibility: hidden; pointer-events: none !important; transition: opacity 320ms ease, visibility 0s 320ms;
+}
+/* the window's own buttons, which the desktop shell draws outside the app (src-tauri/src/shim.js) */
+#hibiq-caption { transition: opacity 220ms; }
+body:has(.app.bare) #hibiq-caption { opacity: 0; pointer-events: none; }
+.app.bare .notices.hinting { z-index: 60; }
+.app.bare .notices.hinting > :not(.toast-slot) { display: none; }
+
+/* looking at the cover, "lyrics found" says nothing and would sit on the title */
+.app:has(.album-view) .lyrics-pill:is(.finding, .found) { display: none; }

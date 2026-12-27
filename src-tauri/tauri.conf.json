@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "HibiQ",
+  "version": "0.2.7",
+  "identifier": "app.hibiq.desktop",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://127.0.0.1:5173",
+    "beforeBuildCommand": "npm run build",
+    "beforeDevCommand": "npm run dev"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self' https://www.youtube.com https://s.ytimg.com",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data: blob: https:",
+        "media-src": "'self' data: blob: https:",
+        "font-src": "'self' data:",
+        "connect-src": "'self' ipc: http://ipc.localhost data: blob: https: wss:",
+        "frame-src": "'self' https://www.youtube.com https://www.youtube-nocookie.com",
+        "worker-src": "'self' blob:",
+        "object-src": "'none'",
+        "base-uri": "'none'",
+        "form-action": "'none'"
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "HibiQ",
+    "shortDescription": "Synced lyrics for whatever is playing",
+    "longDescription": "Synced lyrics for whatever is playing, in twenty-nine styles",
+    "category": "Music",
+    "icon": ["../build/icons/q-32.png", "../build/icons/q-128.png", "../build/icons/q-256.png", "../build/icon.ico"],
+    "resources": { "target/release/WebView2Loader.dll": "WebView2Loader.dll" },
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "../build/icon.ico",
+        "displayLanguageSelector": false,
+        "installerHooks": "nsis-hooks.nsh"
+      }
+    }
+  },
+  "plugins": {}
+}

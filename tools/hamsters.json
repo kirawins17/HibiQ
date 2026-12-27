@@ -1,0 +1,537 @@
+{
+ "note": "One box per sticker in the original sheet pixels: [x, y, width, height]. Remove an entry and re-run tools/hamsters.mjs to drop a sticker. Skipped as duplicates or fragments: sheet 1 row 6 col 1 (Hearts again), row 8 col 1 (cut by a fragment); sheet 2 kiss, small tongue, lips, big tongue, fuming, flowers with hearts, hearts, blank, small smile, smirk (all repeat sheet 1).",
+ "sheets": {
+  "1": "reference/user-refs/hamsters-1.jpg",
+  "2": "reference/user-refs/hamsters-2.jpg"
+ },
+ "stickers": [
+  {
+   "id": "hearts",
+   "name": "Hearts",
+   "sheet": 1,
+   "box": [
+    2,
+    22,
+    173,
+    144
+   ]
+  },
+  {
+   "id": "blank",
+   "name": "Blank",
+   "sheet": 1,
+   "box": [
+    178,
+    22,
+    170,
+    144
+   ]
+  },
+  {
+   "id": "crying",
+   "name": "Crying",
+   "sheet": 1,
+   "box": [
+    352,
+    22,
+    168,
+    144
+   ]
+  },
+  {
+   "id": "yum",
+   "name": "Yum",
+   "sheet": 1,
+   "box": [
+    525,
+    22,
+    148,
+    144
+   ]
+  },
+  {
+   "id": "smug",
+   "name": "Smug",
+   "sheet": 1,
+   "box": [
+    2,
+    166,
+    173,
+    148
+   ]
+  },
+  {
+   "id": "blep",
+   "name": "Blep",
+   "sheet": 1,
+   "box": [
+    178,
+    166,
+    170,
+    148
+   ]
+  },
+  {
+   "id": "blush",
+   "name": "Blush",
+   "sheet": 1,
+   "box": [
+    352,
+    166,
+    168,
+    148
+   ]
+  },
+  {
+   "id": "gasp",
+   "name": "Gasp",
+   "sheet": 1,
+   "box": [
+    525,
+    166,
+    148,
+    148
+   ]
+  },
+  {
+   "id": "sweaty",
+   "name": "Sweaty",
+   "sheet": 1,
+   "box": [
+    2,
+    314,
+    173,
+    155
+   ]
+  },
+  {
+   "id": "lips",
+   "name": "Lips",
+   "sheet": 1,
+   "box": [
+    178,
+    314,
+    170,
+    155
+   ]
+  },
+  {
+   "id": "laptop",
+   "name": "Laptop",
+   "sheet": 1,
+   "box": [
+    352,
+    314,
+    168,
+    155
+   ]
+  },
+  {
+   "id": "mwah",
+   "name": "Mwah",
+   "sheet": 1,
+   "box": [
+    525,
+    314,
+    148,
+    155
+   ]
+  },
+  {
+   "id": "oxygen",
+   "name": "Oxygen",
+   "sheet": 1,
+   "box": [
+    2,
+    469,
+    173,
+    162
+   ]
+  },
+  {
+   "id": "scream",
+   "name": "Scream",
+   "sheet": 1,
+   "box": [
+    178,
+    469,
+    170,
+    162
+   ]
+  },
+  {
+   "id": "grumpy",
+   "name": "Grumpy",
+   "sheet": 1,
+   "box": [
+    352,
+    469,
+    168,
+    162
+   ]
+  },
+  {
+   "id": "flowers",
+   "name": "Flowers",
+   "sheet": 1,
+   "box": [
+    525,
+    469,
+    148,
+    162
+   ]
+  },
+  {
+   "id": "smirk",
+   "name": "Smirk",
+   "sheet": 1,
+   "box": [
+    2,
+    631,
+    173,
+    159
+   ]
+  },
+  {
+   "id": "clown",
+   "name": "Clown",
+   "sheet": 1,
+   "box": [
+    178,
+    631,
+    170,
+    159
+   ]
+  },
+  {
+   "id": "sulk",
+   "name": "Sulk",
+   "sheet": 1,
+   "box": [
+    352,
+    631,
+    168,
+    159
+   ]
+  },
+  {
+   "id": "wobbly",
+   "name": "Wobbly",
+   "sheet": 1,
+   "box": [
+    525,
+    631,
+    148,
+    159
+   ]
+  },
+  {
+   "id": "shy",
+   "name": "Shy",
+   "sheet": 1,
+   "box": [
+    178,
+    790,
+    170,
+    146
+   ]
+  },
+  {
+   "id": "fuming",
+   "name": "Fuming",
+   "sheet": 1,
+   "box": [
+    352,
+    790,
+    168,
+    146
+   ]
+  },
+  {
+   "id": "content",
+   "name": "Content",
+   "sheet": 1,
+   "box": [
+    525,
+    790,
+    148,
+    146
+   ]
+  },
+  {
+   "id": "nope",
+   "name": "Nope",
+   "sheet": 1,
+   "box": [
+    2,
+    936,
+    173,
+    147
+   ]
+  },
+  {
+   "id": "pout",
+   "name": "Pout",
+   "sheet": 1,
+   "box": [
+    178,
+    936,
+    170,
+    147
+   ]
+  },
+  {
+   "id": "curls",
+   "name": "Curls",
+   "sheet": 1,
+   "box": [
+    352,
+    936,
+    168,
+    147
+   ]
+  },
+  {
+   "id": "grin",
+   "name": "Grin",
+   "sheet": 1,
+   "box": [
+    525,
+    936,
+    148,
+    147
+   ]
+  },
+  {
+   "id": "laugh",
+   "name": "Laugh",
+   "sheet": 1,
+   "box": [
+    178,
+    1083,
+    170,
+    117
+   ]
+  },
+  {
+   "id": "brows",
+   "name": "Brows",
+   "sheet": 1,
+   "box": [
+    352,
+    1083,
+    168,
+    117
+   ]
+  },
+  {
+   "id": "specs",
+   "name": "Specs",
+   "sheet": 1,
+   "box": [
+    525,
+    1083,
+    148,
+    117
+   ]
+  },
+  {
+   "id": "shadow",
+   "name": "Shadow",
+   "sheet": 2,
+   "box": [
+    183,
+    40,
+    137,
+    130
+   ]
+  },
+  {
+   "id": "propeller",
+   "name": "Propeller",
+   "sheet": 2,
+   "box": [
+    337,
+    34,
+    130,
+    136
+   ]
+  },
+  {
+   "id": "firedup",
+   "name": "Fired up",
+   "sheet": 2,
+   "box": [
+    183,
+    173,
+    129,
+    149
+   ]
+  },
+  {
+   "id": "meltdown",
+   "name": "Meltdown",
+   "sheet": 2,
+   "box": [
+    30,
+    320,
+    155,
+    147
+   ]
+  },
+  {
+   "id": "ballerina",
+   "name": "Ballerina",
+   "sheet": 2,
+   "box": [
+    185,
+    320,
+    142,
+    147
+   ]
+  },
+  {
+   "id": "goggles",
+   "name": "Goggles",
+   "sheet": 2,
+   "box": [
+    340,
+    355,
+    118,
+    103
+   ]
+  },
+  {
+   "id": "caped",
+   "name": "Caped",
+   "sheet": 2,
+   "box": [
+    180,
+    467,
+    150,
+    138
+   ]
+  },
+  {
+   "id": "starstruck",
+   "name": "Starstruck",
+   "sheet": 2,
+   "box": [
+    343,
+    467,
+    132,
+    133
+   ]
+  },
+  {
+   "id": "fluffy",
+   "name": "Fluffy",
+   "sheet": 2,
+   "box": [
+    477,
+    467,
+    155,
+    133
+   ]
+  },
+  {
+   "id": "bubbles",
+   "name": "Bubbles",
+   "sheet": 2,
+   "box": [
+    183,
+    603,
+    157,
+    155
+   ]
+  },
+  {
+   "id": "yawn",
+   "name": "Yawn",
+   "sheet": 2,
+   "box": [
+    347,
+    640,
+    145,
+    120
+   ]
+  },
+  {
+   "id": "sly",
+   "name": "Sly",
+   "sheet": 2,
+   "box": [
+    500,
+    640,
+    145,
+    122
+   ]
+  },
+  {
+   "id": "popcorn",
+   "name": "Popcorn",
+   "sheet": 2,
+   "box": [
+    45,
+    790,
+    138,
+    127
+   ]
+  },
+  {
+   "id": "drool",
+   "name": "Drool",
+   "sheet": 2,
+   "box": [
+    198,
+    795,
+    147,
+    122
+   ]
+  },
+  {
+   "id": "sideeye",
+   "name": "Side-eye",
+   "sheet": 2,
+   "box": [
+    365,
+    795,
+    135,
+    117
+   ]
+  },
+  {
+   "id": "shh",
+   "name": "Shh",
+   "sheet": 2,
+   "box": [
+    505,
+    795,
+    143,
+    120
+   ]
+  },
+  {
+   "id": "unicorn",
+   "name": "Unicorn",
+   "sheet": 2,
+   "box": [
+    181,
+    915,
+    167,
+    168
+   ]
+  },
+  {
+   "id": "bashful",
+   "name": "Bashful",
+   "sheet": 2,
+   "box": [
+    365,
+    955,
+    140,
+    120
+   ]
+  }
+ ]
+}

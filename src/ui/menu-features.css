@@ -1,0 +1,55 @@
+/* 3.4 additions to the menu: shortcut list, lyric source order, .lrc save, share link.
+   Same language as menu.css: ink hairlines on the red, mono micro-labels, paper fills when active. */
+
+/* system-wide shortcuts */
+.fx-keys { list-style: none; margin: 4px 0 0; padding: 0; display: grid; }
+.fx-keys li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 12px;
+  padding: 10px 0; border-top: 1.5px solid var(--hair, rgba(255, 255, 255, .12));
+}
+.fx-keys li:last-child { border-bottom: 1.5px solid var(--hair, rgba(255, 255, 255, .12)); }
+.fx-keys-label { font: 600 14px/1.2 var(--sans, inherit); }
+.fx-keys-combo { grid-column: 3; display: inline-flex; gap: 4px; }
+.fx-keys-combo kbd { min-width: 26px; }
+.fx-keys li.taken .fx-keys-label, .fx-keys li.taken .fx-keys-combo { opacity: .55; }
+.fx-keys li.taken .fx-keys-combo { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.fx-keys-state {
+  grid-column: 2; padding: 5px 10px; border-radius: 999px;
+  background: var(--ink, #0a0909); color: var(--paper, #fbf6f1);
+  font: 600 12.5px/1 var(--sans, inherit); letter-spacing: 0; text-transform: none;
+}
+
+/* lyric source order: numbered rows like the menu's own, nudged with round buttons */
+.fx-order { list-style: none; margin: 4px 0 0; padding: 0; display: grid; }
+.fx-order li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px;
+  padding: 10px 0; border-top: 1.5px solid var(--hair, rgba(255, 255, 255, .12));
+  animation: fx-in .5s var(--spring, ease-out) both;
+}
+.fx-order li:last-child { border-bottom: 1.5px solid var(--hair, rgba(255, 255, 255, .12)); }
+.fx-order-n { font: 600 26px/1 var(--head, inherit); min-width: 1.6em; }
+.fx-order-text { display: grid; gap: 4px; font: 600 14px/1.2 var(--sans, inherit); }
+.fx-order-text small { font: 450 14px/1.45 var(--sans, inherit); }
+.fx-order-btns { display: inline-flex; gap: 6px; }
+.fx-order-btns button {
+  width: 34px; height: 34px; border-radius: 999px; border: 1.5px solid var(--hair-2, rgba(255, 255, 255, .3)); background: transparent;
+  color: var(--ink, inherit); font: 600 15px/1 var(--sans, inherit); cursor: pointer;
+  transition: background .2s, border-color .2s, transform .4s var(--spring, ease-out);
+}
+.fx-order-btns button:hover:not(:disabled) { background: var(--paper, #fff); border-color: var(--paper, #fff); }
+.fx-order-btns button:active:not(:disabled) { transform: scale(.92); }
+.fx-order-btns button:disabled { opacity: .3; cursor: default; }
+.fx-order-btns button:focus-visible { outline: 2px solid var(--ink, #fff); outline-offset: 2px; }
+@keyframes fx-in { from { opacity: 0; transform: translateY(4px); } }
+.reduced .fx-order li { animation: none; }
+
+/* save .lrc */
+.fx-save { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.fx-save-note { font: 600 12.5px/1.3 var(--sans, inherit); letter-spacing: 0; text-transform: none; }
+
+/* share link: selectable, one line */
+
+/* Language: where the English stands reads as text, not as a label; links look like links */
+.menu-reveal .lang-status { font: 500 14px/1.45 var(--ui); }
+.panel-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+

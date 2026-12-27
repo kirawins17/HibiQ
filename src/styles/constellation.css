@@ -1,0 +1,19 @@
+/* the album cover under water (StarWater.tsx) */
+.const-water { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s ease; }
+.const-water[data-ready] { opacity: 1; }
+.const-water.css { background-size: cover; background-position: center 42%; filter: blur(26px) brightness(.4); scale: 1.12; }
+/* each word takes its star's own shade (--c); size is set inline from the sky layout */
+.constellation .cw { color: color-mix(in oklab, var(--c, var(--gl-text)) 30%, #fff);
+  text-shadow: 0 0 calc(0.55em * var(--gl-glow)) color-mix(in oklab, var(--c, var(--gl-accent)) 60%, transparent); }
+.constellation .cw.hero { color: color-mix(in oklab, var(--c, var(--gl-accent)) 70%, #fff); }
+/* over a picture the words carry their own shade with them */
+.constellation[data-water] .cw { text-shadow: 0 0 .1em rgb(0 0 0 / .75), 0 .04em .5em rgb(0 0 0 / .7), 0 0 calc(0.6em * var(--gl-glow)) color-mix(in oklab, var(--c, var(--gl-accent)) 45%, transparent); }
+/* a word comes up through the water: soft and doubled, then it settles */
+.constellation .cw.on { animation: cw-surface 620ms cubic-bezier(.2, .9, .25, 1) both; }
+@keyframes cw-surface {
+  from { opacity: 0; filter: blur(14px); transform: translate3d(0, .32em, 0) scale(1.12, .84) skewX(-7deg); }
+  45% { opacity: 1; filter: blur(3px); transform: translate3d(0, -.05em, 0) scale(.985, 1.05) skewX(2.5deg); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+.reduced .constellation .cw.on { animation: none; }
+@media (prefers-reduced-motion: reduce) { .constellation .cw.on { animation: none; } }

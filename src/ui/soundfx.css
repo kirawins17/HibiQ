@@ -1,0 +1,24 @@
+/* Bass + space: a switch and its pop-up on liquid glass (src/ui/Liquid.tsx) */
+.sfx { position: absolute; left: max(20px, env(safe-area-inset-left)); top: max(20px, env(safe-area-inset-top)); z-index: 6; transition: opacity 500ms, translate 500ms; }
+.shell .sfx { top: 46px; }
+/* once the window is too narrow for the chip to sit beside the centred nav, it drops below it */
+@media (max-width: 760px) { .shell .sfx { top: var(--top-safe); } }
+.idle .sfx:not(.open, :hover, :has(:focus-visible)) { opacity: 0; translate: 0 -6px; pointer-events: none; }
+.sfx-bar { position: relative; display: flex; gap: 2px; width: max-content; padding: 4px; border-radius: 99px; }
+.sfx-btn, .sfx-more { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 99px; background: none; font: 600 13px/1.1 var(--ui, system-ui); cursor: pointer; }
+.sfx-more { padding: 0 11px; }
+.sfx :is(button, input):focus-visible { outline: 2px solid var(--gl-accent, #fff); outline-offset: 1px; }
+.sfx-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(238,241,245,.35); transition: background 200ms, box-shadow 200ms; }
+.sfx-btn[aria-pressed='true'] .sfx-dot { background: color-mix(in oklab, var(--gl-accent, #c33) 70%, #000); box-shadow: 0 0 0 3px color-mix(in oklab, var(--gl-accent, #c33) 35%, transparent); }
+.sfx[data-state="error"] .sfx-dot { background: #ff8a7a; }
+.sfx .sfx-card { left: 0; top: calc(100% + 8px); width: 312px; }
+.sfx-row { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 10px; font: 600 13px/1 var(--ui, system-ui); }
+.sfx-row span { width: 44px; }
+.sfx-row input { flex: 1; min-width: 0; height: 28px; margin: 0; accent-color: var(--gl-accent, #fff); cursor: pointer; }
+.sfx-row output { width: 3ch; text-align: right; font-variant-numeric: tabular-nums; }
+.sfx-note { margin: 0; padding: 6px 10px 8px; font: 500 12px/1.35 var(--ui, system-ui); color: rgba(238,241,245,.7); }
+.sfx[data-state="error"] .sfx-note { color: #ffb4a8; }
+@media (prefers-reduced-motion: reduce) { .sfx { transition: none; translate: none; } }
+.sfx-rooms { display: grid; grid-template-columns: repeat(4, auto); gap: 2px; }
+.sfx-rooms button { min-height: 40px; padding: 0 6px; border: 0; border-radius: 99px; font: 600 12.5px/1 var(--ui, system-ui); cursor: pointer; }
+.sfx-rooms button:focus-visible { outline: 2px solid var(--gl-accent, #fff); outline-offset: 1px; }

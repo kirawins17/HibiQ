@@ -1,0 +1,87 @@
+/* Car edit: YouTube creator edits with a cinematic lyric. */
+.caredit { position: absolute; inset: 0; overflow: hidden; background: #050506; color: #fff; }
+
+/* ---- Edits: each player is sized to its video's own frame and covers the screen, no bars */
+.ed-stage { position: absolute; inset: 0; container-type: size; pointer-events: none; }
+.ed-slot { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; }
+.ed-slot.on { opacity: 1; }
+/* a refresh click: the change starts at once, and a photo may be holding the screen under it */
+.ed-slot.quick { transition-duration: .18s; }
+/* YouTube picks the stream from the player's size, so the iframe is laid out 1.5x larger and scaled
+   back down: a 1080p screen gets a 1440p or 4K stream instead of 720p */
+.ed-slot iframe, .ed-slot video {
+  --k: 1; position: absolute; left: 50%; top: 50%; border: 0; object-fit: cover; transform-origin: 50% 50%;
+  width: calc(var(--k) * max(100cqw, calc(100cqh * var(--a, 1.7778)))); height: calc(var(--k) * max(100cqh, calc(100cqw / var(--a, 1.7778))));
+  transform: translate(-50%, -50%) scale(calc(1 / var(--k)));
+}
+.ed-slot iframe { --k: 1.5; }
+/* weaker machines: a screen-sized stream, so decoding stays cheap */
+.caredit.low .ed-slot iframe { --k: 1; }
+/* a touch of grade and vignette so the lyric reads on any shot */
+.ed-grade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(200deg, rgba(0,0,0,.6), transparent 30%), radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.55)), linear-gradient(180deg, transparent 60%, rgba(0,0,0,.55)); }
+
+/* the lyric: upright, wide and heavy but refined, in the lower third. Words emerge as sung and a
+   slim light crosses each once. A soft local shade (not a box) keeps it readable over any shot. */
+.ed-lyrics { position: absolute; left: 0; right: 0; bottom: max(110px, 13vh, var(--bar-safe)); display: grid; place-items: center; padding: 0 7vw; pointer-events: none; z-index: 3; }
+.ed-lyrics::before { content: ''; position: absolute; left: 50%; bottom: -8%; width: min(100%, 1100px); height: 190%; translate: -50% 0; z-index: -1;
+  background: radial-gradient(50% 50% at 50% 55%, rgba(0,0,0,.5), rgba(0,0,0,.22) 55%, transparent 100%); filter: blur(10px); }
+.ed-line {
+  grid-area: 1 / 1; position: relative; margin: 0; max-width: 22ch; text-align: center; text-wrap: balance;
+  font: 700 clamp(28px, 4.4vw, 78px)/1.12 'Archivo Variable', 'Bricolage Grotesque Variable', system-ui, sans-serif; font-stretch: 118%; letter-spacing: -.012em;
+  color: #fff; animation: ed-line-in .5s ease both;
+}
+.ed-line span {
+  display: inline-block; max-width: 100%; overflow-wrap: break-word; opacity: 0; filter: blur(9px); transform: translateY(.22em);
+  transition: opacity .35s cubic-bezier(.2,.7,.2,1), filter .35s cubic-bezier(.2,.7,.2,1), transform .35s cubic-bezier(.2,.7,.2,1);
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(100deg, transparent 38%, rgba(255,255,255,.95) 50%, transparent 62%), linear-gradient(#e9ecef, #e9ecef);
+  background-size: 260% 100%, 100% 100%; background-repeat: no-repeat; background-position: 130% 0, 0 0;
+}
+.ed-line span.sung { opacity: 1; filter: blur(0); transform: none; animation: ed-sweep .85s .08s cubic-bezier(.4,.1,.3,1) both; }
+.ed-line.out { z-index: -1; animation: ed-line-out .6s ease both; }
+.ed-line.out span { opacity: 1; filter: none; transform: none; animation: none; background-position: 130% 0, 0 0; }
+@keyframes ed-sweep { from { background-position: 130% 0, 0 0; } to { background-position: -30% 0, 0 0; } }
+@keyframes ed-line-in { from { opacity: 0; } }
+@keyframes ed-line-out { to { opacity: 0; filter: blur(8px); } }
+
+/* ---- the creator and car tag: small, top right, a link to the video on YouTube */
+.ce-tag { position: absolute; top: max(22px, env(safe-area-inset-top)); right: max(76px, env(safe-area-inset-right)); z-index: 4; margin: 0;
+  display: grid; justify-items: end; gap: 2px; color: rgba(255,255,255,.88); text-decoration: none; text-shadow: 0 1px 8px rgba(0,0,0,.6);
+  font: 500 12px/1.3 var(--ui, system-ui); animation: ce-tag-in .6s cubic-bezier(.2,.8,.2,1) both; }
+.ce-tag b { font-weight: 700; font-size: 12.5px; }
+.ce-tag span { color: rgba(255,255,255,.65); }
+a.ce-tag:hover b { text-decoration: underline; }
+.shell .ce-tag { top: 46px; }
+@media (max-width: 1000px) { .shell .ce-tag { top: calc(var(--top-safe) + 56px); right: 20px; } }
+@keyframes ce-tag-in { from { opacity: 0; translate: 0 -6px; } }
+
+.caredit.reduced .ed-line, .caredit.reduced .ed-line span, .caredit.reduced .ed-line.out { animation: none; filter: none; transform: none; transition: opacity .3s; background-image: linear-gradient(#e9ecef, #e9ecef); }
+@media (prefers-reduced-motion: reduce) { .ed-line, .ed-line span, .ed-line.out { animation: none !important; filter: none !important; transform: none !important; transition: opacity .3s !important; background-image: linear-gradient(#e9ecef, #e9ecef) !important; } }
+
+/* ---- Still: a photo drawn by the layer-split shader (caredit/sift.ts) onto one canvas */
+.still { position: absolute; inset: 0; padding: 0; border: 0; background: #050506; cursor: pointer; overflow: hidden; }
+.still.behind { visibility: hidden; }
+.still:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+.still-gl, .still-flat { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; user-select: none; }
+.still-flat { animation: still-in .5s ease both; }
+@keyframes still-in { from { opacity: 0; } }
+.ce-wait { align-self: center; padding: 0 10px; font-size: 13px; }
+
+/* ---- the translation and romanisation: their own small caption under the lyric, never on it.
+   The grid row below the line is reserved for the song's tallest caption, so the lyric holds still. */
+.ed-caps { grid-area: 2 / 1; position: relative; display: grid; justify-items: center; align-content: start; gap: .2em; width: min(46ch, 86vw);
+  margin-top: clamp(12px, 2vh, 26px); min-height: calc(var(--caps, 1) * 1.4em + (var(--caps, 1) - 1) * .2em); text-align: center;
+  font: 500 clamp(14px, 1.45vw, 26px)/1.4 var(--ui, system-ui); letter-spacing: .01em; animation: ed-cap-in .5s .08s ease both; }
+.ed-cap { margin: 0; text-wrap: balance; color: rgba(255,255,255,.86); text-shadow: 0 1px 10px rgba(0,0,0,.7), 0 0 2px rgba(0,0,0,.5);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.ed-cap.rom { color: rgba(255,255,255,.62); font-style: italic; }
+@keyframes ed-cap-in { from { opacity: 0; translate: 0 4px; } }
+.caredit.reduced .ed-caps { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ed-caps { animation: none; } }
+
+/* ---- the refresh button beside the active mode */
+.ce-chip .ce-refresh { justify-content: center; width: 34px; min-height: 34px; padding: 0; margin-left: -2px; border-radius: 50%; }
+.ce-refresh svg.go { animation: ce-spin .6s cubic-bezier(.3,.7,.2,1); }
+@keyframes ce-spin { to { rotate: 360deg; } }
+.caredit.reduced .ce-refresh svg.go { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ce-refresh svg.go { animation: none; } }

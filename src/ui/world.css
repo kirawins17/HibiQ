@@ -1,0 +1,17 @@
+/* Vespera fills the stage under the window's title strip (25) and the YouTube window (95) */
+.world { position: absolute; inset: 0; z-index: 24; overflow: hidden; background: #1a1330; transform-origin: 0 0; will-change: transform; }
+/* the last light behind three ridges: the same measures as #start in the game's index.html, so the two join up unseen */
+.world-cover { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; background: #1a1330 linear-gradient(#17112c 0%, #3b2350 34%, #8c3f5c 58%, #e08a5c 74%, #f6c07c 82%, #2a1a38 82.1%); font: 16px/1.5 var(--font-serif); }
+.world-cover svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 46%; }
+.world-card { position: relative; box-sizing: border-box; max-width: 640px; padding: 34px 38px; border-radius: 26px; text-align: center; background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 45%), rgba(24, 20, 34, 0.42); backdrop-filter: blur(14px) saturate(1.35); border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 30px rgba(6, 4, 14, 0.35); }
+.world-cover.low .world-card { backdrop-filter: none; background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 45%), rgba(24, 20, 34, 0.8); }
+.world-name { margin: 0 0 4px; font: 400 clamp(64px, 13vw, 118px)/1.05 Sail, var(--font-serif); color: #fff4e2; text-shadow: 0 3px 26px rgba(255, 170, 110, 0.55); }
+.world-name span { display: inline-block; animation: world-wave 4.6s ease-in-out infinite; }
+@keyframes world-wave { 50% { transform: translateY(-0.07em) rotate(-1.5deg); } }
+.world-sub { margin: 0; font-size: 19px; font-style: italic; color: rgba(247, 242, 234, 0.72); }
+.world-prog { margin: 20px 0 0; font-size: 14px; color: rgba(247, 242, 234, 0.72); }
+.world iframe { position: relative; display: block; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity 0.25s; }
+.world iframe.shown { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .world-name span { animation: none; } }
+/* what cannot be seen is not drawn; the YouTube window sets its own visibility and stays */
+.app.in-world > :not(.world, .drag-strip, .notices, .group-icon) { visibility: hidden; }

@@ -1,0 +1,134 @@
+/* ---------- Vinyl: a turntable on a walnut table, from straight above ----------
+   --S is the deck's width. The pictures in /scenes/vinyl come from tools/vinyl-scene.mjs, where --S is
+   45 cm: every left, top and width of a picture below is its crop there divided by 45. One lamp at the
+   top left (--lx, --ly) lights everything, so every shadow falls down and to the right. */
+.vinyl-top { --px: 0; --py: 0; --lx: 8%; --ly: 9%; --S: min(78vh, 54vw); position: absolute; inset: 0; overflow: hidden; background: #1b120d; }
+/* one frame for the whole room: 6% larger than the window, panning at most about 2%, so no edge shows */
+.vt-pan { position: absolute; inset: -3%; will-change: transform; transform: translate3d(calc(var(--px) * -1.6%), calc(var(--py) * -1.1%), 0); }
+
+/* the table: walnut boards, the lamp's pool of light on them, and the room falling dark away from it */
+.vt-table { position: absolute; inset: 0; background:
+    radial-gradient(64% 88% at var(--lx) var(--ly), rgba(255,196,118,.5), rgba(255,150,70,.2) 48%, transparent),
+    radial-gradient(150% 130% at var(--lx) var(--ly), transparent 20%, rgba(10,4,1,.36) 56%, rgba(4,1,0,.7)),
+    repeating-linear-gradient(180deg, rgba(12,5,2,.55) 0 2px, rgba(255,214,170,.07) 2px 3px, transparent 3px 34vmin),
+    url('/scenes/vinyl/walnut.webp') 0 0 / 70vmin auto repeat, #7d5237;
+  background-blend-mode: normal, normal, normal, multiply, normal; }
+/* a breath more light with the music */
+.vt-lamp { position: absolute; inset: 0; pointer-events: none; will-change: opacity; background: radial-gradient(46% 62% at var(--lx) var(--ly), rgba(255,190,110,.2), transparent); }
+.vt-lampfix { position: absolute; z-index: 4; left: calc(var(--lx) - var(--S) * .1778); top: calc(var(--ly) - var(--S) * .1778); width: calc(var(--S) * .6667); aspect-ratio: 1; pointer-events: none;
+  background: radial-gradient(circle at 26.67% 26.67%, rgba(255,232,180,.5) 0 5%, rgba(255,186,104,.2) 15%, transparent 32%), url('/scenes/vinyl/lamp.webp') 0 0 / 100% 100%; }
+/* the corners, over the things on the table too */
+.vinyl-top::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(140% 125% at var(--lx) var(--ly), transparent 34%, rgba(6,2,1,.14) 62%, rgba(4,1,0,.42)); }
+
+.vt-stage { position: absolute; left: 5vw; top: max(calc(50% - 30px), calc(var(--top-safe) + var(--S) * 0.39)); translate: 0 -50%; width: var(--S); height: calc(var(--S) * 0.78); }
+/* the sleeve of the record that is playing, half under the stand */
+.vt-sleeve { position: absolute; left: calc(var(--S) * -0.14); top: calc(var(--S) * 0.42); width: calc(var(--S) * 0.6); aspect-ratio: 1; rotate: -11deg; border-radius: 2px;
+  background: linear-gradient(115deg, rgba(255,226,186,.16), transparent 45%, rgba(0,0,0,.28)), var(--art) center / cover, #333;
+  box-shadow: 0 1px 3px rgba(0,0,0,.7), calc(var(--S) * .012) calc(var(--S) * .018) calc(var(--S) * .022) rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.08), inset calc(var(--S) * .006) 0 0 rgba(0,0,0,.22); }
+
+/* ---------- the turntable ---------- */
+.vt-deck { position: absolute; inset: 0; }
+.vt-deck::before { content: ''; position: absolute; left: -12%; top: calc(var(--S) * -.12); width: 148%; height: calc(var(--S) * 1.28); pointer-events: none; background: url('/scenes/vinyl/deck.webp') 0 0 / 100% 100%; }
+.vt-platter { position: absolute; left: calc(var(--S) * 0.055); top: calc(var(--S) * 0.035); width: calc(var(--S) * 0.71); aspect-ratio: 1; border-radius: 50%; }
+/* the strobe dots on the rim, turning with it */
+.vt-dots { position: absolute; inset: 0; border-radius: 50%; will-change: rotate; background: repeating-conic-gradient(rgba(16,12,10,.85) 0 1.1deg, transparent 1.1deg 2.25deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 97.4%, #000 97.7% 98.9%, transparent 99.2%); mask: radial-gradient(closest-side, transparent 97.4%, #000 97.7% 98.9%, transparent 99.2%); }
+/* the record lifts off the platter; --raise (0 to 1) is how high it is */
+.vt-rwrap { position: absolute; inset: 2.2%; border-radius: 50%; cursor: grab; touch-action: none; z-index: 1; will-change: translate, scale; }
+.vt-rwrap::before { content: ''; position: absolute; inset: 0; border-radius: 50%; z-index: -1; pointer-events: none;
+  translate: calc(var(--S) * (.003 + var(--raise, 0) * .05)) calc(var(--S) * (.005 + var(--raise, 0) * .075));
+  background: rgba(0,0,0,.6); filter: blur(calc(2px + var(--raise, 0) * var(--S) * .02)); opacity: calc(.6 + var(--raise, 0) * .2); }
+.vt-record, .vt-sheen { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
+.vt-record { will-change: rotate; background: url('/scenes/vinyl/record.webp') 0 0 / 100% 100%; }
+.vt-label { position: absolute; left: 50%; top: 50%; width: 33%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(closest-side, transparent 27%, rgba(0,0,0,.28) 27.6% 28.4%, rgba(255,255,255,.12) 29%, transparent 30% 95%, rgba(0,0,0,.4) 99%), var(--art) center / cover, #7a5a44; box-shadow: 0 0 0 1px #060506; }
+/* what is printed on it: a dark band round the picture with the title over the top and the artist underneath */
+.vt-print { position: absolute; left: 50%; top: 50%; width: 33%; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, transparent 66%, rgb(16 10 8 / .82) 68%); }
+.vt-print text { fill: #f1e3cb; font: 700 8.4px/1 var(--ui); text-anchor: middle; letter-spacing: .04em; }
+.vt-print text + text { font-weight: 550; font-size: 7px; fill: #d9c4a4; }
+/* the light on the grooves: worked out for the lamp, so it stays still while the record turns under it */
+.vt-sheen { background: radial-gradient(circle at 43% 42%, rgba(255,232,196,.2), transparent 13%), url('/scenes/vinyl/sheen.webp') 0 0 / 100% 100%; }
+.vt-spindle { position: absolute; left: 50%; top: 50%; width: 2.2%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; z-index: 1; pointer-events: none;
+  background: radial-gradient(circle at 36% 34%, #fff, #b9b2aa 45%, #5c564f); box-shadow: 0 0 0 1px rgba(0,0,0,.55), calc(var(--S) * .006) calc(var(--S) * .009) calc(var(--S) * .006) rgba(0,0,0,.6); }
+.vinyl-top[data-rec="held"] .vt-rwrap { cursor: grabbing; }
+.vinyl-top:not([data-rec="home"]) .vt-platter { z-index: 5; }
+.vinyl-top:not([data-rec="home"]) .vt-spindle { z-index: 0; }
+.vt-led { position: absolute; left: calc(var(--S) * .2318); top: calc(var(--S) * .7366); width: calc(var(--S) * .0134); aspect-ratio: 1; border-radius: 50%; background: #3a1d12; transition: background 400ms, box-shadow 400ms; }
+.vinyl-top[data-playing="1"] .vt-led { background: #ff8a3c; box-shadow: 0 0 8px #ff8a3c; }
+/* the tonearm turns about its pivot by --arm; --lift raises it, and its shadow slides away down the lamp's light */
+.vt-arm { --lift: 1; --arm: -4deg; position: absolute; left: calc(var(--S) * .85); top: calc(var(--S) * .12); width: 0; height: 0; z-index: 2; pointer-events: none; }
+.vt-arm i { position: absolute; left: calc(var(--S) * -.08); top: calc(var(--S) * -.18); width: calc(var(--S) * .16); height: calc(var(--S) * .74); transform-origin: 50% 24.3243%; rotate: var(--arm); scale: calc(1 + var(--lift) * .02); will-change: rotate;
+  background: url('/scenes/vinyl/arm.webp') 0 0 / 100% 100%; }
+.vt-arm .a-shadow { translate: calc(var(--S) * (.013 + var(--lift) * .012)) calc(var(--S) * (.019 + var(--lift) * .017)); filter: brightness(0) blur(calc(var(--S) * .0055)); opacity: calc(.62 - var(--lift) * .16); }
+
+/* ---------- things on the table ---------- */
+/* pick them up: they rise towards you and their shadow falls away */
+.vt-prop { pointer-events: auto; cursor: grab; touch-action: none; transition: scale 160ms ease; }
+.vt-prop.lifted { cursor: grabbing; scale: 1.08; z-index: 6; }
+.vt-prop img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.vt-prop .p-shadow { position: absolute; pointer-events: none; opacity: .86; transition: translate 160ms ease, opacity 160ms ease; width: calc(var(--S) * .6222); aspect-ratio: 1; background: 0 0 / 100% 100%; }
+.vt-prop.lifted .p-shadow { translate: calc(var(--S) * .035) calc(var(--S) * .048); opacity: .55; }
+.vt-can { position: absolute; left: calc(var(--S) * 1.02); top: calc(var(--S) * .2511); width: calc(var(--S) * .3022); height: calc(var(--S) * .2089); z-index: 2; }
+.vt-can .p-shadow { left: calc(var(--S) * -.0756); top: calc(var(--S) * -.0467); background-image: url('/scenes/vinyl/can-shadow.webp'); }
+.vt-candle { position: absolute; left: calc(var(--S) * 1.0217); top: calc(var(--S) * .5367); width: calc(var(--S) * .2911); height: calc(var(--S) * .2333); z-index: 1; }
+.vt-candle .p-shadow { left: calc(var(--S) * -.0622); top: calc(var(--S) * -.0622); background-image: url('/scenes/vinyl/candle-shadow.webp'); }
+/* the flame, its halo and the light it throws on the table are moved by the noise in Vinyl.tsx: transform and opacity only */
+.vt-candle .c-pool, .vt-candle .c-halo { position: absolute; left: 56%; top: 52%; translate: -50% -50%; border-radius: 50%; pointer-events: none; will-change: opacity; }
+.vt-candle .c-pool { width: calc(var(--S) * .95); height: calc(var(--S) * .8); background: radial-gradient(closest-side, rgba(255,190,108,.36), rgba(255,150,64,.17) 40%, rgba(255,120,40,.05) 70%, transparent); }
+.vt-candle .c-halo { width: calc(var(--S) * .24); height: calc(var(--S) * .24); background: radial-gradient(closest-side, rgba(255,238,190,.85) 0 10%, rgba(255,200,110,.42) 32%, rgba(255,150,60,.13) 62%, transparent); }
+.vt-candle .c-flame { position: absolute; left: 55.5%; top: 51.5%; width: calc(var(--S) * .027); height: calc(var(--S) * .078); transform-origin: 50% 100%; transform: translate(-50%, -100%) rotate(111deg); will-change: transform; pointer-events: none; border-radius: 50% 50% 46% 46% / 78% 78% 22% 22%;
+  background: radial-gradient(ellipse 50% 46% at 50% 70%, #fffef6 0 50%, rgba(255,244,200,.9) 72%, transparent), linear-gradient(to top, #ffe9ae, #ffc65e 45%, #ff9b34); box-shadow: 0 0 calc(var(--S) * .016) calc(var(--S) * .006) rgba(255,190,96,.75); }
+/* the sleeves of the last songs you played */
+.vt-stack { position: absolute; left: calc(var(--S) * 1.0); top: calc(var(--S) * -0.16); width: calc(var(--S) * 0.3); aspect-ratio: 1; z-index: 1; }
+.vt-stack i { position: absolute; inset: 0; border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.7), calc(var(--S) * .009) calc(var(--S) * .013) calc(var(--S) * .014) rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.07), inset calc(var(--S) * .004) 0 0 rgba(0,0,0,.25); }
+.vt-stack i::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(120deg, rgba(255,228,190,.16), rgba(0,0,0,.12) 40%, rgba(0,0,0,.36)); }
+.vt-stack .s1 { rotate: 7deg; translate: 6% 4%; }
+.vt-stack .s2 { rotate: -4deg; translate: 2% 1%; }
+.vt-stack .s3 { rotate: 14deg; translate: -4% 3%; }
+/* polaroids */
+.vt-polaroid { position: absolute; width: calc(var(--S) * 0.2); aspect-ratio: 0.86; padding: calc(var(--S) * 0.012) calc(var(--S) * 0.012) calc(var(--S) * 0.045); z-index: 1;
+  background: linear-gradient(125deg, #efe6d6, #c9bda9); box-shadow: 0 1px 2px rgba(0,0,0,.7), calc(var(--S) * .007) calc(var(--S) * .011) calc(var(--S) * .012) rgba(0,0,0,.5); }
+.vt-polaroid i { display: block; width: 100%; height: 100%; background: var(--art) center / cover; filter: sepia(.25) saturate(.9) contrast(.95) brightness(.85); }
+.vt-polaroid.p1 { left: calc(var(--S) * 0.48); top: calc(var(--S) * 0.84); rotate: 9deg; }
+.vt-polaroid.p2 { left: calc(var(--S) * 0.66); top: calc(var(--S) * 0.87); rotate: -6deg; }
+.vt-polaroid.p2 i { background: var(--art) 20% 70% / 260%; filter: grayscale(.6) contrast(1.05) brightness(.85); }
+
+/* ---------- fairy lights along the top of the table ---------- */
+.vt-fairy { position: absolute; left: 0; top: 2%; width: 100%; height: 12%; pointer-events: none; z-index: 3; }
+.vt-fairy svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.vt-fairy path { fill: none; stroke: rgba(30,20,12,.8); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.vt-fairy i { position: absolute; width: 70px; height: 70px; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,214,150,.55) 0 6%, rgba(255,170,80,.22) 18%, rgba(255,150,60,.08) 38%, transparent 62%); animation: vt-flick 3s ease-in-out infinite; }
+/* the bulb itself: a small warm glass teardrop with a bright filament, hanging off the wire */
+.vt-fairy i b { position: absolute; left: 50%; top: 50%; width: 9px; height: 13px; translate: -50% -40%; border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 50% 60%, #fffaf0 0 18%, #ffd27a 35%, #ff9a3c 75%, rgba(255,140,40,.6)); box-shadow: 0 0 6px 2px rgba(255,190,110,.8), 0 0 18px 6px rgba(255,160,70,.35); }
+.vt-fairy i b::before { content: ''; position: absolute; left: 50%; top: -3px; width: 4px; height: 4px; translate: -50% 0; border-radius: 1px; background: #3a2a1c; }
+@keyframes vt-flick { 0%, 100% { opacity: 1; } 47% { opacity: .92; } 50% { opacity: .7; } 53% { opacity: .95; } 80% { opacity: .85; } }
+
+.vt-dust { position: absolute; inset: 0; pointer-events: none; }
+.vt-dust i { position: absolute; border-radius: 50%; background: #ffe2b8; opacity: 0; animation: mote linear infinite; }
+@keyframes mote { 0% { opacity: 0; translate: 0 0; } 20% { opacity: .55; } 80% { opacity: .4; } 100% { opacity: 0; translate: 30px -60px; } }
+
+/* ---------- lyrics ---------- */
+.vt-lyrics { position: absolute; z-index: 1; left: calc(5vw + var(--S) * 1.34); right: 5vw; top: var(--top-safe); bottom: calc(var(--bar-safe) + 4vh + min(21vw, 34vh) * .57 + 14px); display: grid; align-content: center; gap: 1.1em; pointer-events: none; }
+.vt-line { margin: 0; color: #f8e9d2; font-size: calc(clamp(26px, 3.1vw, 76px) * var(--gl-size)); line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance;
+  text-shadow: 0 0 calc(0.6em * var(--gl-glow)) rgba(255,180,100,.45), 0 2px 12px rgba(0,0,0,.5); }
+.tall .vt-line { font-size: calc(clamp(22px, 2.3vw, 58px) * var(--gl-size)); line-height: 1.3; }
+.vt-prev, .vt-next { margin: 0; color: #f8e9d2; opacity: .5; font-size: calc(clamp(14px, 1.15vw, 28px) * var(--gl-size)); line-height: 1.3; min-height: 1.3em; }
+
+/* narrow windows: the deck on its own above the lyrics */
+@media (max-width: 900px) {
+  .vinyl-top { --S: min(84vw, 52vh); --lx: 14%; --ly: 3%; }
+  /* the pan layer is 3% larger than the window each way and drifts with the pointer, so the deck can
+     sit up to about 4vh above its stage box */
+  .vt-stage { left: 50%; top: calc(var(--top-safe) + 4vh); translate: -50% 0; }
+  .vt-lyrics { left: 6vw; right: 6vw; top: auto; bottom: max(16vh, var(--bar-safe)); translate: none; text-align: center; }
+  .vt-prev, .vt-stack, .vt-polaroid, .vt-lampfix { display: none; }
+}
+/* small but wide: room for the can and the candle beside a slightly smaller deck. Tall: only the deck */
+@media (max-width: 900px) and (min-aspect-ratio: 1/1) { .vinyl-top { --S: 38vh; } .vt-lyrics { gap: .5em; } }
+@media (max-width: 900px) and (max-aspect-ratio: 1/1) { .vt-can, .vt-candle { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .vt-pan { transform: none; }
+  .vt-fairy i, .vt-dust i { animation: none; }
+}

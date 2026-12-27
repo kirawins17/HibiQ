@@ -1,0 +1,7 @@
+Footage in the Dooron Dooron film, from Pexels (https://www.pexels.com/license/).
+Changed by HibiQ: cut out, relit, recoloured, slowed, shortened, made smaller, sound removed. Not for resale on its own.
+Every clip is at https://www.pexels.com/video/<number>/
+
+dd-*.mp4 (Dooron Dooron), made with tools/dooron-film.py, which names the clip and the seconds behind each picture:
+4297698, 4297706, 4298597, 4298598, 4298600, 4298602 (these six by Naveen G), 4297705,
+4538212, 4596414, 7292659, 37554586, 10507433, 8680224, 8679951, 8679945, 8679949, 35897922

@@ -1,0 +1,63 @@
+/* ---------- Messages: the screen effects reach into the conversation ----------
+   The effect engine (msgfx/kit.ts Stage) writes, per frame and without React:
+   on each bubble   translate / rotate / scale, --fx-fl (flash), --fx-la (light amount),
+                    --fx-lc (light colour, "r g b"), --fx-lx / --fx-ly (where the light comes from)
+   on .imsg         --fx-wet, --fx-frost, --fx-glit (coats that build up and wear off)
+   The hooks below only exist while [data-fx] is on the root, so a quiet thread costs nothing. */
+.imsg[data-fx] .imsg-bubble {
+  --la: var(--fx-la, 0);
+  --lc: var(--fx-lc, 255 255 255);
+  --wet: var(--fx-wet, 0);
+  --frost: var(--fx-frost, 0);
+  --glit: var(--fx-glit, 0);
+  /* light spill: the bubble glows in the colour that hits it; frost settles as a white cap */
+  box-shadow:
+    0 8px 26px rgba(0,0,0,calc(.28 * (1 - var(--la)))),
+    0 0 calc(var(--la) * 38px) calc(var(--la) * 3px) rgb(var(--lc) / calc(var(--la) * .55)),
+    inset 0 0 0 1px rgb(var(--lc) / calc(var(--la) * .55)),
+    inset 0 calc(var(--frost) * 5px) calc(var(--frost) * 3px) -1px rgba(255,255,255,calc(var(--frost) * .85)),
+    inset 0 calc(var(--wet) * -6px) calc(var(--wet) * 10px) -4px rgba(150,200,255,calc(var(--wet) * .35));
+}
+/* additive layer: a flash, the coloured light itself, a wet sheen and moving glitter */
+.imsg[data-fx] .imsg-bubble::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: screen;
+  background:
+    linear-gradient(rgba(255,255,255,calc(var(--fx-fl, 0) * .55)), rgba(255,255,255,calc(var(--fx-fl, 0) * .55))),
+    radial-gradient(130% 150% at var(--fx-lx, 50%) var(--fx-ly, 50%), rgb(var(--lc) / calc(var(--la) * .78)), rgb(var(--lc) / calc(var(--la) * .2)) 46%, transparent 78%),
+    radial-gradient(circle, rgba(255,250,235,calc(var(--glit) * .95)) 0 1px, transparent 1.8px) 5px 4px / 31px 23px,
+    radial-gradient(circle, rgba(255,226,160,calc(var(--glit) * .8)) 0 .8px, transparent 1.5px) 14px 9px / 47px 37px,
+    radial-gradient(circle, rgba(255,255,255,calc(var(--glit) * .9)) 0 1.3px, transparent 2.2px) 22px 15px / 67px 41px,
+    linear-gradient(180deg, rgba(255,255,255,calc(var(--wet) * .26)), transparent 42%),
+    linear-gradient(180deg, rgba(225,240,255,calc(var(--frost) * .32)), transparent 60%);
+  animation: imsg-glint 1.1s steps(5) infinite;
+}
+@keyframes imsg-glint {
+  0% { background-position: 0 0, 0 0, 5px 4px, 14px 9px, 22px 15px, 0 0, 0 0; }
+  100% { background-position: 0 0, 0 0, 36px -19px, -33px 46px, 89px -26px, 0 0, 0 0; }
+}
+/* surface layer: rain beads and frost crystals sitting on the glass of the bubble */
+.imsg[data-fx] .imsg-bubble:not(.fx-ink)::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background:
+    radial-gradient(circle at 38% 34%, rgba(255,255,255,calc(var(--wet) * .85)) 0 1.1px, rgba(220,236,255,calc(var(--wet) * .2)) 2.2px, rgba(0,18,48,calc(var(--wet) * .22)) 3.6px, transparent 4.3px) 11px 7px / 41px 31px,
+    radial-gradient(circle at 38% 34%, rgba(255,255,255,calc(var(--wet) * .75)) 0 .8px, rgba(0,18,48,calc(var(--wet) * .18)) 2.4px, transparent 3px) 27px 19px / 59px 43px,
+    radial-gradient(circle, rgba(240,248,255,calc(var(--frost) * .6)) 0 .9px, transparent 1.6px) 3px 2px / 19px 14px,
+    radial-gradient(circle, rgba(240,248,255,calc(var(--frost) * .45)) 0 1.4px, transparent 2.3px) 9px 6px / 37px 27px,
+    linear-gradient(180deg, transparent 50%, rgba(235,245,255,calc(var(--frost) * .22)));
+}
+/* the words take the light too: a coloured halo, a frosty breath, a glitter glow, a wet sheen */
+.imsg[data-fx] .imsg-bubble .rw.on {
+  text-shadow:
+    0 0 calc(var(--la) * 14px) rgb(var(--lc) / calc(var(--la) * .95)),
+    0 0 calc(var(--glit) * 9px) rgba(255,232,170,calc(var(--glit) * .85)),
+    0 1px calc(var(--frost) * 6px) rgba(200,230,255,calc(var(--frost) * .9)),
+    0 0 calc(var(--wet) * 6px) rgba(170,210,255,calc(var(--wet) * .45));
+}
+.imsg[data-fx] .imsg-bubble .imsg-tail { filter: drop-shadow(0 0 calc(var(--la) * 10px) rgb(var(--lc) / calc(var(--la) * .6))); }
+.imsg[data-fx='lite'] .imsg-bubble::before { display: none; }
+/* low power: light, flash and the frost cap stay; the patterned beads and glitter go */
+.imsg[data-fx='lite'] .imsg-bubble::after { animation: none;
+  background:
+    linear-gradient(rgba(255,255,255,calc(var(--fx-fl, 0) * .55)), rgba(255,255,255,calc(var(--fx-fl, 0) * .55))),
+    radial-gradient(130% 150% at var(--fx-lx, 50%) var(--fx-ly, 50%), rgb(var(--lc) / calc(var(--la) * .78)), rgb(var(--lc) / calc(var(--la) * .2)) 46%, transparent 78%); }
+@media (prefers-reduced-motion: reduce) { .imsg[data-fx] .imsg-bubble::after { animation: none; } }

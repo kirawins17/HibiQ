@@ -1,0 +1,5 @@
+/* Type Garden: one flat ground; the words and the garden are painted on one canvas */
+.typegarden { position: absolute; inset: 0; overflow: hidden; }
+.tg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* the room the garden may use: under the nav, over the player and any caption */
+.tg-room { position: absolute; left: max(12px, 2vw); right: max(12px, 2vw); top: var(--top-safe); bottom: var(--bar-safe); pointer-events: none; visibility: hidden; }

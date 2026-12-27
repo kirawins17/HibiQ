@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>F-67 Sim</title>
+<link rel="icon" href="data:,">
+
+<style>
+@font-face{font-family:'Jersey 10';src:url(fonts/jersey10.woff2) format('woff2')}
+@font-face{font-family:'DM Mono';src:url(fonts/dmmono.woff2) format('woff2')}
+* { box-sizing: border-box; margin: 0 }
+html, body { height: 100%; overflow: hidden; background: #2a2850; color: #ffedbd; font: 500 12px/1 'DM Mono', ui-monospace, Consolas, monospace; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+canvas { position: fixed; left: 0; top: 0; display: block; image-rendering: pixelated }
+#world { opacity: 0; transition: opacity .9s steps(8); touch-action: none; cursor: crosshair }
+.ready #world { opacity: 1 }
+#sheet { pointer-events: none }
+
+.title { position: fixed; inset: 0 0 12%; display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center; pointer-events: none; transition: opacity .7s steps(6), transform .7s steps(6) }
+h1 { font: 400 clamp(76px, 17vmin, 190px)/.74 'Jersey 10', 'DM Mono', ui-monospace, monospace; color: #fffbe6; text-shadow: .035em .035em 0 #c9707b, .07em .07em 0 #4d3f78 }
+.go { display: none; font-size: 14px; color: #fffbe6; background: #2a2850; padding: 8px 12px }
+.ready .go { display: block }
+.ready .go.touch-only, .touch.ready .go:not(.touch-only) { display: none }
+.touch.ready .go.touch-only { display: block }
+.load { width: 260px; display: grid; gap: 12px; font-size: 13px }
+.load b { font-weight: 500 }
+.bar { height: 12px; border: 2px solid #ffedbd; padding: 2px }
+.bar i { display: block; height: 100%; background: #ee9468; transform-origin: left; transform: scaleX(0) }
+.ready .load { display: none }
+.load.bad { width: min(420px, 86vw); line-height: 1.5 }
+.load.bad .bar { display: none }
+.flying .title { opacity: 0; transform: translateY(-14px) }
+
+footer { position: fixed; inset: auto 0 0; height: 26px; display: flex; align-items: center; gap: 18px; padding: 0 12px; background: #14121d; color: #b9a6cc; white-space: nowrap; opacity: 0 }
+.ready footer { opacity: 1 }
+.hints { display: flex; gap: 18px; list-style: none; padding: 0; overflow: hidden; flex: 1 }
+.hints b { color: #ffd98c; font-weight: 500 }
+.pips { display: flex; gap: 4px }
+.pips i { width: 4px; height: 13px; background: #ffd98c; box-shadow: inset 0 3px 0 #dd7f6d }
+.pips i.gone { background: #4d3f78; box-shadow: none }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer }
+.sound { height: 26px; padding: 0 6px; min-width: 84px; text-align: right }
+.sound:hover, .sound[aria-pressed=true] { color: #ffedbd }
+button:focus-visible { outline: 2px solid #ffd98c; outline-offset: -2px }
+
+.pads, .stick { display: none }
+.touch .pads { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: 40px; display: grid; grid-template-columns: 68px 68px; gap: 10px }
+.pads button { height: 60px; background: #2a2850d9; border: 2px solid #b9a6cc; color: #fffbe6; font-size: 14px; touch-action: none }
+.pads .t-burn, .pads .t-fire { border-color: #ee9468 }
+.pads button.down { background: #ee9468; color: #1d1b3c }
+.touch .stick.on { position: fixed; left: -46px; top: -46px; display: grid; place-items: center; width: 92px; height: 92px; border: 2px solid #ffedbd99; pointer-events: none }
+.stick i { width: 26px; height: 26px; background: #ffedbdcc }
+.touch .hints { visibility: hidden }
+@media (orientation: portrait) { .touch .pads { bottom: 36vh; grid-template-columns: repeat(4, 1fr); left: 12px } }
+@media (pointer: coarse) { footer { padding: 0 max(12px, env(safe-area-inset-left)) } .sound { min-height: 26px } }
+@media (max-width: 760px) { .hints { gap: 12px } .hints li:nth-child(1) { display: none } }
+@media (max-width: 560px) { .hints li:not(:last-child) { display: none } }
+@media (prefers-reduced-motion: reduce) { #world, .title { transition: none } }
+
+</style>
+</head>
+<body>
+<canvas id="world" aria-label="A jet flying over lake country at dusk"></canvas>
+<canvas id="sheet" aria-hidden="true"></canvas>
+<header class="title">
+  <h1>F-67 Sim</h1>
+  <p class="go">Move the mouse to take the controls</p>
+  <p class="go touch-only">Touch the sky to take the controls</p>
+  <div class="load"><b>Raising the hills</b><div class="bar" role="progressbar" aria-label="Making the world" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
+</header>
+<div class="stick" aria-hidden="true"><i></i></div>
+<div class="pads">
+  <button type="button" class="t-view">View</button>
+  <button type="button" class="t-roll">Roll</button>
+  <button type="button" class="t-fire">Fire</button>
+  <button type="button" class="t-burn">Burn</button>
+</div>
+<footer>
+  <ul class="hints">
+    <li><b>Mouse</b> steer</li><li><b>Click</b> roll</li><li><b>Hold</b> afterburner</li><li><b>Right click / F</b> missile</li><li><b>Space</b> view</li>
+  </ul>
+  <span class="pips" role="img" aria-label="4 of 4 missiles ready"><i></i><i></i><i></i><i></i></span>
+  <button type="button" class="sound" aria-pressed="false" title="Sound (M)">Sound <span>off</span></button>
+</footer>
+<script src="dusk.js"></script>
+</body>
+</html>

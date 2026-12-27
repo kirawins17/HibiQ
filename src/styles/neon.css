@@ -1,0 +1,51 @@
+/* Neon: glass-tube lyrics and a lit album cover hanging in black space over water (NeonWater.tsx). */
+.neon { overflow: hidden; background: #000; }
+.neon-water { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 600ms ease; }
+
+/* left, top and width come from neonScene.ts, the drift from Neon.tsx; --ns shrinks long lines to fit */
+.neon-stack {
+  position: absolute; z-index: 1; transform: translateY(-50%); will-change: transform;
+  display: flex; flex-direction: column; gap: 0.5em; text-align: inherit;
+  font-size: calc(clamp(26px, 3.4vw + 0.8vh, 120px) * var(--gl-size) * var(--ns, 1));
+}
+.neon-line { margin: 0; line-height: 1.12; letter-spacing: 0.01em; display: flex; flex-wrap: wrap; gap: 0 0.3em; justify-content: center; --tube: var(--gl-accent); }
+.neon-line.off { font-size: 0.62em; --tube: var(--gl-accent2); }
+.neon[style*='left'] .neon-line { justify-content: flex-start; }
+.neon[style*='right'] .neon-line { justify-content: flex-end; }
+
+.nw { position: relative; color: color-mix(in srgb, var(--tube) 42%, #55505f); }
+.nw.alt { --tube: var(--gl-accent2); }
+.neon-line.off .nw.alt { --tube: var(--gl-accent); }
+.nl { font-style: normal; display: inline-block; }
+/* lit tube: a white-hot core inside a saturated halo */
+.nw.lit {
+  color: color-mix(in srgb, #fff 85%, var(--tube));
+  text-shadow:
+    0 0 0.03em #fff,
+    0 0 0.08em color-mix(in srgb, #fff 45%, var(--tube)),
+    0 0 0.24em var(--tube),
+    0 0 calc(0.6em * max(0.6, var(--gl-glow))) var(--tube),
+    0 0 calc(1.1em * max(0.6, var(--gl-glow))) color-mix(in srgb, var(--tube) 70%, transparent);
+}
+.neon-line.off .nw.lit { opacity: 0.85; }
+/* hollow tubes: the gas runs along the outline of each letter */
+.neon[data-tube='outline'] .neon-line.live .nw { -webkit-text-stroke: 0.05em currentColor; }
+.neon[data-tube='outline'] .neon-line.live .nl { -webkit-text-fill-color: color-mix(in srgb, var(--tube) 26%, #000); }
+.neon[data-tube='outline'] .neon-line.live .nw:not(.lit) .nl { -webkit-text-fill-color: #000; }
+
+/* the cover: lit from behind by its own colours, in a bent tube of the second gas */
+.neon-cover { position: absolute; z-index: 1; aspect-ratio: 1; transform: translateY(-50%); will-change: transform; pointer-events: none; }
+.nc-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 5px; }
+.nc-glow { position: absolute; inset: -16%; width: 132%; height: 132%; object-fit: cover; border-radius: 22%; filter: blur(38px) saturate(1.5); opacity: calc(0.45 + 0.35 * var(--gl-glow)); }
+.nc-tube, .nc-tube::after {
+  position: absolute; border-radius: 12px; border: 3px solid color-mix(in srgb, #fff 78%, var(--gl-accent2));
+  box-shadow: 0 0 5px var(--gl-accent2), 0 0 18px var(--gl-accent2), 0 0 44px color-mix(in srgb, var(--gl-accent2) 55%, transparent), inset 0 0 5px var(--gl-accent2), inset 0 0 16px color-mix(in srgb, var(--gl-accent2) 70%, transparent);
+}
+.nc-tube { inset: -6.5%; }
+[data-frame='double'] .nc-tube::after { content: ''; inset: 7px; border-width: 1.5px; border-radius: 6px; --gl-accent2: var(--gl-accent); box-shadow: 0 0 8px var(--gl-accent); }
+/* the tube ends before it meets itself, with a capped end on each side of the gap */
+[data-frame='open'] .nc-tube { -webkit-mask: conic-gradient(from 118deg, transparent 0 26deg, #000 27deg); mask: conic-gradient(from 118deg, transparent 0 26deg, #000 27deg); }
+
+/* the tube's colour in the control's glass */
+.neon .sfx .lq { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), inset 0 0 0 1px color-mix(in srgb, var(--gl-accent) 34%, rgba(255, 255, 255, .06)), 0 0 18px color-mix(in srgb, var(--gl-accent) 18%, transparent); }
+.neon .sfx-row input { accent-color: var(--gl-accent); }

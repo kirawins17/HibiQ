@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-np-subscribe"
+description = "Enables the np_subscribe command without any pre-configured scope."
+commands.allow = ["np_subscribe"]
+
+[[permission]]
+identifier = "deny-np-subscribe"
+description = "Denies the np_subscribe command without any pre-configured scope."
+commands.deny = ["np_subscribe"]

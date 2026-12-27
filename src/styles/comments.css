@@ -1,0 +1,68 @@
+/* ---------- Reel comments: an Instagram comment sheet (dark mode) ---------- */
+.reel.igc { display: grid; place-items: center; padding: var(--top-safe) 0 var(--bar-safe); }
+.igc-sheet { width: min(540px, 94vw); height: min(86vh, 960px, calc(100vh - var(--top-safe) - var(--bar-safe))); display: flex; flex-direction: column; border-radius: 18px; overflow: hidden;
+  background: #121212; color: #f5f5f5; font-family: var(--font-system);
+  box-shadow: 0 40px 100px -20px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.06); }
+.igc-grab { width: 40px; height: 4px; border-radius: 2px; background: #555; margin: 10px auto 6px; flex: none; }
+.igc-title { margin: 0; padding: 4px 0 12px; text-align: center; font-weight: 700; font-size: 15px; border-bottom: 1px solid #262626; flex: none; }
+/* one feed, newest at the bottom: the stack grows upward and older rows scroll off the top (clipped and faded, never scrolled to) */
+.igc-list { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 16px; padding: 14px 16px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 56px); mask-image: linear-gradient(to bottom, transparent 0, #000 56px);
+  font-size: calc(clamp(14px, 1.05vw, 19px) * var(--gl-size)); }
+.igc-item { flex: none; will-change: transform; }
+.igc-comment { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; }
+.igc-av { width: 2.3em; height: 2.3em; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .9em; color: #fff; object-fit: cover; flex: none; }
+.igc-comment.reply .igc-av { width: 1.9em; height: 1.9em; }
+.igc-comment.reply { padding-left: calc(2.3em + 12px); }
+.igc-comment.reaction .igc-text { font-size: 1.9em; line-height: 1.15; }
+.igc-body { min-width: 0; }
+.igc-meta { margin: 0 0 2px; display: flex; align-items: center; gap: 5px; font-size: .82em; color: #a8a8a8; }
+.igc-meta b { color: #f5f5f5; font-weight: 600; }
+.igc-verified { color: #3897f0; }
+.igc-creator { margin-left: 2px; padding: 1px 6px; border-radius: 4px; background: #262626; color: #d0d0d0; font-size: .85em; }
+.igc-text { margin: 0; overflow-wrap: anywhere; line-height: 1.38; text-wrap: pretty; }
+.igc-comment.now .igc-text { color: #fff; }
+.igc-comment.reply.now .igc-text { text-shadow: 0 0 calc(0.6em * var(--gl-glow)) color-mix(in oklab, var(--gl-accent) 45%, transparent); }
+.igc-at { color: #e0f1ff; }
+.igc-actions { margin: 4px 0 0; font-size: .78em; color: #a8a8a8; font-weight: 600; }
+.igc-like { display: grid; justify-items: center; gap: 2px; padding: 4px 4px 2px; font-size: .72em; color: #a8a8a8; background: none; border: 0; border-radius: 6px; cursor: pointer; font-family: inherit; }
+.igc-like:hover { color: #f5f5f5; }
+.igc-like.liked { color: #ff3040; }
+.igc-like:focus-visible, .igc-actions button:focus-visible, .igc-emoji button:focus-visible, .igc-post:focus-visible { outline: 2px solid #3897f0; outline-offset: 2px; }
+.igc-actions button { padding: 0; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.igc-actions button:hover { color: #f5f5f5; }
+.igc-comment.reply.mine .igc-text { color: #fff; }
+.igc-replying { margin: 0; display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; border-radius: 8px; background: #1e1e1e; font-size: 13px; color: #a8a8a8; }
+.igc-replying b { color: #f5f5f5; font-weight: 600; }
+.igc-replying button { background: none; border: 0; color: #a8a8a8; cursor: pointer; display: grid; place-items: center; padding: 2px; }
+.igc-like .on { color: #ff3040; animation: igc-pop 450ms cubic-bezier(.34,1.56,.64,1); }
+@keyframes igc-pop { 0% { scale: .4; } 60% { scale: 1.25; } 100% { scale: 1; } }
+.igc-bar { flex: none; border-top: 1px solid #262626; padding: 10px 16px 14px; display: grid; gap: 10px; }
+.igc-emoji { display: flex; justify-content: space-between; font-size: 22px; }
+.igc-emoji button { background: none; border: 0; padding: 2px 4px; font-size: inherit; cursor: pointer; border-radius: 8px; transition: transform 120ms; }
+.igc-emoji button:hover { transform: scale(1.15); }
+.igc-emoji button:active { transform: scale(.9); }
+.igc-input { display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 8px; border-radius: 999px; border: 1px solid #363636; color: #8e8e8e; font-size: 14px; cursor: text; }
+.igc-input:focus-within { border-color: #5a5a5a; }
+.igc-input input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #f5f5f5; font: inherit; }
+.igc-input input::placeholder { color: #8e8e8e; }
+.igc-post { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 0; background: #0095f6; color: #fff; cursor: pointer; }
+.igc-post:disabled { background: transparent; color: #4a4a4a; cursor: default; }
+.igc-av.me { width: 30px; height: 30px; background: linear-gradient(135deg, #feda75, #d62976 55%, #4f5bd5); font-size: 13px; }
+.igc-comment.reply .igc-av.me { width: 1.9em; height: 1.9em; font-size: .8em; }
+.igc-av.art { background: #1b1b1b; padding: 3px; }
+@media (prefers-reduced-motion: reduce) { .igc-like .on { animation: none; } }
+.igc-sheet, .igc-sheet p { text-align: left; }
+.igc-sheet .igc-title { text-align: center; }
+
+/* the song's poster at the top of the sheet */
+.igc-poster { flex: none; display: flex; align-items: center; gap: 14px; padding: 14px 16px 12px; background: linear-gradient(180deg, color-mix(in oklab, var(--gl-accent) 18%, #121212), #121212); }
+.igc-poster img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; box-shadow: 0 10px 24px rgba(0,0,0,.5); }
+.igc-poster-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.igc-poster-meta b { font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.igc-poster-meta span { font-size: 13px; color: #a8a8a8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.igc-together { flex: none; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: #262626; color: #e6e6e6; }
+.igc-av.pal { background: linear-gradient(135deg, #4cc38a, #3e8fd6); }
+.igc-comment.reply.friend .igc-text { color: #fff; }
+/* a short window: the room goes to the words */
+@media (max-height: 560px) { .igc-poster, .igc-emoji { display: none; } }

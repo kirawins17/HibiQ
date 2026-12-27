@@ -1,0 +1,19 @@
+/* the cache, as liquid in a bar of glass (CacheBar.tsx) */
+.cache-bar { --liquid: #e5121d; --sq: 0; position: relative; display: block; width: 100%; height: 60px; padding: 0; border: 0; border-radius: 30px; overflow: hidden; isolation: isolate; cursor: pointer; color: #fff;
+  background: linear-gradient(180deg, rgb(20 17 17 / .86), rgb(38 33 33 / .72) 60%, rgb(58 50 50 / .72));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2), inset 0 1.5px 1px rgb(255 255 255 / .42), inset 0 -10px 18px -10px rgb(255 255 255 / .22), 0 10px 24px -12px rgb(0 0 0 / .55);
+  transform: scale(calc(1 + var(--sq) * .16), calc(1 - var(--sq) * .5)) skewX(calc(var(--sq) * -9deg)); transition: box-shadow 260ms; }
+.cache-bar:hover, .cache-bar[data-asks] { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .34), inset 0 1.5px 1px rgb(255 255 255 / .6), inset 0 -10px 18px -10px rgb(255 255 255 / .3), 0 12px 30px -10px color-mix(in oklab, var(--liquid) 60%, transparent); }
+.cache-bar:focus-visible { outline: 2px solid var(--ink, #fff); outline-offset: 4px; }
+.cache-bar[aria-disabled='true'] { cursor: progress; }
+.cache-bar canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the round of the glass: a window's reflection along the top, a thin bounce at the foot */
+.cb-gloss { position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgb(255 255 255 / .26), rgb(255 255 255 / .05) 38%, transparent 56%), linear-gradient(0deg, rgb(255 255 255 / .12), transparent 16%); }
+.cb-text { position: absolute; inset: 0; display: grid; place-items: center; font: 650 16px/1 var(--ui); text-shadow: 0 1px 3px rgb(0 0 0 / .6); }
+.cb-text b { grid-area: 1 / 1; font-weight: inherit; transition: opacity 220ms, translate 420ms cubic-bezier(.2, 1.3, .4, 1), filter 220ms; }
+.cb-text b + b, .cache-bar[data-asks] .cb-text b:first-child, .cache-bar[aria-disabled='true'] .cb-text b:first-child { opacity: 0; filter: blur(5px); }
+.cb-text b + b { translate: 0 16px; }
+.cache-bar[data-asks] .cb-text b:first-child, .cache-bar[aria-disabled='true'] .cb-text b:first-child { translate: 0 -16px; }
+.cache-bar[data-asks] .cb-text b + b, .cache-bar[aria-disabled='true'] .cb-text b + b { opacity: 1; filter: none; translate: 0 0; }
+.reduced .cb-text b { transition: opacity 120ms; translate: 0 0 !important; }

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-cast-live"
+description = "Enables the cast_live command without any pre-configured scope."
+commands.allow = ["cast_live"]
+
+[[permission]]
+identifier = "deny-cast-live"
+description = "Denies the cast_live command without any pre-configured scope."
+commands.deny = ["cast_live"]

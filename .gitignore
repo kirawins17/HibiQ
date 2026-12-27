@@ -1,0 +1,40 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+tools/cars/src/
+tools/cars/creators/
+reference/
+release/
+
+
+# pictures the tests take
+tests/shots/
+__pycache__/
+
+# keys and addresses of your own
+.env
+.env.*
+
+# Chillax: its licence does not allow it in a repository (docs/fonts.md)
+public/fonts/chillax/*.woff2

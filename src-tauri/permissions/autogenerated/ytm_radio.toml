@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-ytm-radio"
+description = "Enables the ytm_radio command without any pre-configured scope."
+commands.allow = ["ytm_radio"]
+
+[[permission]]
+identifier = "deny-ytm-radio"
+description = "Denies the ytm_radio command without any pre-configured scope."
+commands.deny = ["ytm_radio"]

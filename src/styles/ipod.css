@@ -1,0 +1,113 @@
+/* Retro iPod: a click-wheel pocket player on a soft desk. Sized in em from the device height. */
+.ipod-stage {
+  --ip-h: min(80vh, 150vw);
+  /* silver: brushed aluminium, white wheel. Black: anodised, black wheel, white print */
+  --ip-face: #fbfbfc, #dcdee2 48%, #b9bdc4; --ip-print: #4a4e55; --ip-label: #868b92; --ip-label-on: #55595f;
+  --ip-wheel: #ffffff, #f1f1f0 70%, #dfdfdd; --ip-rim: rgba(255, 255, 255, 0.9); --ip-button: #f4f5f6, #cfd2d6 75%; --ip-button-down: #dcdee1, #d6d8db 75%;
+  position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden;
+  padding-bottom: 3vh;
+  background:
+    radial-gradient(62% 84% at 50% 42%, color-mix(in oklab, var(--ip-tint) 78%, #fff4e8), color-mix(in oklab, var(--ip-tint) 62%, transparent) 26%, color-mix(in oklab, var(--ip-tint) 26%, transparent) 52%, color-mix(in oklab, var(--ip-tint) 7%, transparent) 78%, transparent),
+    linear-gradient(180deg, color-mix(in oklab, var(--ip-a) 34%, #121015), color-mix(in oklab, var(--ip-b) 26%, #0c0a0e) 78%, #08070a);
+  perspective: 1800px;
+  user-select: none;
+}
+/* window light falling across the desk */
+.ipod-stage::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.35; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* after .ipod-stage's own values */
+.ipod-stage.black { --ip-face: #34363b, #17181b 52%, #0b0c0d; --ip-print: #c9ccd1; --ip-label: #d4d6da; --ip-label-on: #ffffff;
+  --ip-wheel: #2c2d30, #1a1b1d 70%, #111214; --ip-rim: rgba(255, 255, 255, 0.12); --ip-button: #3f4147, #26282b 75%; --ip-button-down: #232427, #2c2e32 75%; }
+.ipod-light { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent 83%, rgb(0 0 0 / .42) 83.2%, rgb(0 0 0 / .1)), radial-gradient(38% 9% at 50% 88%, color-mix(in oklab, var(--ip-tint) 50%, transparent), transparent); }
+
+/* only the player itself takes the pointer: tilted, half of it lies behind this box's own flat plane */
+.ipod-float { pointer-events: none; position: relative; height: var(--ip-h); aspect-ratio: 0.6; font-size: calc(var(--ip-h) / 100); transform-style: preserve-3d; }
+/* well behind the player: level with it, the tilted player dipped through it and lost a corner */
+.ipod-shadow { transform: translateZ(-14em); position: absolute; left: -8%; right: -8%; bottom: -5.5em; height: 13em; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / .8), rgb(0 0 0 / .38) 52%, transparent); }
+.ipod-sway { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+
+/* polished steel back, seen as a rim around the front */
+.ipod { pointer-events: auto; position: absolute; inset: 0; border-radius: 7.6em; padding: 0.75em;
+  background: conic-gradient(from 205deg at 50% 50%, #6d737c, #f7f8fa 9%, #9aa0a9 18%, #fff 30%, #828892 43%, #dfe2e7 55%, #fff 66%, #7b818b 78%, #e9ebef 90%, #6d737c);
+  box-shadow: 0 4em 7em -1.5em rgb(0 0 0 / .7), 0 1.2em 2em -0.8em rgb(0 0 0 / .5), 0 0 9em -1em color-mix(in oklab, var(--ip-tint) 45%, transparent), inset 0 0 0 0.1em rgb(255 255 255 / .75), inset 0 0 0.5em 0.15em rgb(0 0 0 / .28); }
+.ipod-face { position: relative; height: 100%; border-radius: 7em; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 60% at 30% 0%, rgba(255, 255, 255, 0.35), transparent 60%),
+    linear-gradient(170deg, var(--ip-face));
+  box-shadow: inset 0 0.25em 0.4em rgba(255, 255, 255, 0.45), inset 0 -0.4em 0.8em rgba(0, 0, 0, 0.25); }
+
+/* screen under black glass */
+.ipod-bezel { position: relative; margin-top: 4.2em; width: 51.6em; padding: 0.95em; border-radius: 2.1em; container-type: inline-size;
+  background: linear-gradient(160deg, #1b1c20, #050506 60%);
+  box-shadow: inset 0 0 0 0.1em rgb(255 255 255 / .09), inset 0 0.5em 1em rgb(0 0 0 / .9), 0 0.12em 0 rgb(255 255 255 / .5), 0 -0.1em 0 rgb(0 0 0 / .3); }
+.ipod-lcd { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 0.35em; background: #f3f5f8;
+  box-shadow: 0 0 3em rgb(225 236 255 / .3); }
+/* pixel grid only where the pixels are big enough to read as a grid */
+.ipod-grid { position: absolute; inset: 1em; border-radius: 0.35em; pointer-events: none; display: none; }
+@container (min-width: 620px) {
+  .ipod-grid { display: block; opacity: 0.16;
+    background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.5) 1px, transparent 1px), linear-gradient(rgba(0, 0, 0, 0.45) 1px, transparent 1px);
+    background-size: calc(100% / 320) calc(100% / 240); }
+}
+.ipod-glass { position: absolute; inset: 0; border-radius: 1.8em; pointer-events: none;
+  background: linear-gradient(116deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.07) 41%, transparent 41.5%),
+    radial-gradient(90% 40% at 20% 0%, rgba(255, 255, 255, 0.12), transparent 70%); }
+
+/* says what MENU does until it has been used once, and how far the download is */
+.ipod-hint { position: relative; margin: 1.5em 0 -3.9em; white-space: nowrap; font: 600 2em/1.2 var(--font-sans); color: var(--ip-print); }
+
+/* click wheel */
+.ipod-wheel { position: relative; margin-top: 8.4em; width: 39em; aspect-ratio: 1; border-radius: 50%; touch-action: none; cursor: grab;
+  background: radial-gradient(circle at 50% 35%, var(--ip-wheel));
+  box-shadow: inset 0 0.35em 0.5em var(--ip-rim), inset 0 -0.6em 1.4em rgb(0 0 0 / .13), 0 0 0 0.16em rgb(0 0 0 / .22), 0 0.3em 0.05em rgb(255 255 255 / .3); }
+.ipod-wheel.turning { cursor: grabbing; }
+.ipod-ring-glow { position: absolute; inset: -0.5em; border-radius: 50%; pointer-events: none; opacity: 0.08;
+  background: radial-gradient(closest-side, transparent 93.6%, var(--ip-tint) 95.6%, color-mix(in oklab, var(--ip-tint) 50%, white) 97%, var(--ip-tint) 98.2%, transparent 100%); }
+.ipod-ring-spot { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; will-change: transform; opacity: 0.75;
+  background: conic-gradient(from -46deg, transparent 0deg, color-mix(in oklab, var(--ip-tint) 80%, white) 46deg, transparent 58deg);
+  mask: radial-gradient(closest-side, transparent 93%, #000 94.5%, #000 98%, transparent 99.5%); }
+.ipod-wheel.turning .ipod-ring-spot { opacity: 1; }
+.ipod-lbl { position: absolute; display: grid; place-items: center; color: var(--ip-label); background: none; border: 0; padding: 0; cursor: pointer; }
+.ipod-lbl svg { width: 100%; fill: currentColor; }
+/* no transforms on these buttons: inside the tilted player Chromium takes a transformed one to lie behind
+   the wheel, and its clicks go to the wheel instead */
+.ipod-menu { top: 11%; left: 0; right: 0; width: max-content; margin-inline: auto; font: 700 2.6em/1 var(--font-sans); letter-spacing: 0.08em; padding: 0.5em 0.8em; margin-top: -0.5em; }
+.ipod-prev, .ipod-next { top: 50%; width: 5.4em; height: 6em; margin-top: -3em; }
+.ipod-prev { left: 3em; }
+.ipod-next { right: 3em; }
+.ipod-play { bottom: 3.4em; left: 50%; width: 5.4em; height: 5em; margin-left: -2.7em; }
+.ipod-lbl:hover { color: var(--ip-label-on); }
+.ipod-lbl:focus-visible, .ipod-center:focus-visible { outline: 0.35em solid color-mix(in oklab, var(--ip-tint) 70%, white); outline-offset: 0.3em; border-radius: 1em; }
+.ipod-center { position: absolute; left: 50%; top: 50%; width: 14em; height: 14em; margin: -7em 0 0 -7em; border-radius: 50%; border: 0; cursor: pointer;
+  background: radial-gradient(circle at 50% 30%, var(--ip-button));
+  box-shadow: inset 0 0.2em 0.3em var(--ip-rim), inset 0 -0.5em 1.1em rgb(0 0 0 / .16), 0 0 0 0.16em rgb(0 0 0 / .24), 0 0.26em 0.05em rgb(255 255 255 / .22); }
+.ipod-center:active { background: radial-gradient(circle at 50% 30%, var(--ip-button-down));
+  box-shadow: inset 0 0.35em 0.7em rgba(0, 0, 0, 0.22), 0 0 0 0.14em rgba(0, 0, 0, 0.1); }
+
+/* moving reflection over the whole front */
+.ipod-sheen { position: absolute; inset: 0.75em; border-radius: 7em; overflow: hidden; pointer-events: none; }
+.ipod-sheen div { position: absolute; inset: -40%; will-change: transform;
+  background: linear-gradient(122deg, transparent 38%, rgba(255, 255, 255, 0.2) 46%, rgba(255, 255, 255, 0.05) 52%, transparent 58%, transparent 70%, rgba(255, 255, 255, 0.08) 74%, transparent 78%); }
+.ipod-stage.still .ipod-sheen div { transform: none; }
+
+/* earbud cable */
+.ipod-cable { position: absolute; left: -150em; top: -40em; width: 300em; height: 200em; overflow: visible; pointer-events: none; }
+.ipod-cable path { fill: none; stroke-linecap: round; }
+.ipod-cable .c-shadow { stroke: rgba(50, 32, 20, 0.2); stroke-width: 1.6; transform: translate(0.5px, 1.4px); }
+.ipod-cable .c-edge { stroke: #9d9a96; stroke-width: 1.3; }
+.ipod-cable .c-wire { stroke: #f3f2ef; stroke-width: 1.05; }
+.ipod-cable .c-hi { stroke: #ffffff; stroke-width: 0.35; transform: translate(-0.18px, -0.25px); opacity: 0.9; }
+.ipod-cable .c-boot { fill: #f1f1ee; stroke: rgba(0, 0, 0, 0.12); stroke-width: 0.15; }
+.ipod-cable .c-plug { fill: #b9bec5; }
+
+/* the finish: two on one bar of glass, level with the nav, where the other styles keep their colours */
+.ipod-finish { position: absolute; left: max(16px, env(safe-area-inset-left)); top: calc(var(--nav-bottom) - 50px); z-index: 7; gap: 2px; padding: 3px; border-radius: 99px; transition: opacity 500ms, translate 500ms; }
+.ipod-finish button { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 13px 0 9px; border: 0; border-radius: 99px; font: 600 13px/1.1 var(--ui); cursor: pointer; }
+.ipod-finish button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ipod-finish i:not(.lq-drop) { width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(150deg, #fff, #a9adb4); box-shadow: 0 0 0 1px rgba(0, 0, 0, .3), 0 0 0 2px rgba(255, 255, 255, .3); }
+.ipod-finish .black i { background: linear-gradient(150deg, #55585f, #0e0f10); }
+.idle .ipod-finish:not(:hover, :has(:focus-visible)) { opacity: 0; translate: 0 -6px; pointer-events: none; }

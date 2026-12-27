@@ -1,0 +1,45 @@
+/* Cast (src/ui/CastPanel.tsx) */
+.cast .dlg-title { margin-bottom: 8px; }
+.cast-why, .cast-none, .cast-note, .cast-else p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.cast-error { margin: 0 0 16px; padding: 10px 12px; border-radius: 10px; font-size: 14px; line-height: 1.45; color: #ffd9d4; background: rgba(200, 16, 46, .24); }
+.cast-list { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
+.cast-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 16px; border: 0; border-radius: 12px; color: inherit; text-align: left; background: rgba(255, 255, 255, .06); cursor: pointer; transition: background 140ms; }
+.cast-row:hover:not(:disabled) { background: rgba(255, 255, 255, .11); }
+.cast-row:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.cast-row:disabled { cursor: default; color: var(--ink-2); }
+.cast-row.on { color: #fff; background: #a80f29; }
+.cast-row.on:hover { background: #bb1230; }
+.cast-row span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.cast-row b { font-size: 15px; font-weight: 640; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cast-row small { font-size: 13px; color: var(--ink-2); }
+.cast-row.on small { color: rgba(255, 255, 255, .86); }
+.cast-row em { display: inline-flex; align-items: center; gap: 6px; font-style: normal; font-size: 13px; font-weight: 620; }
+.cast-else { display: flex; flex-wrap: wrap; gap: 8px; }
+.cast-else .gl-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; }
+.cast-else p { flex-basis: 100%; margin-top: 6px; font-size: 13px; }
+/* a line that travels while it looks */
+.cast-wait { position: relative; display: block; height: 2px; margin-top: 14px; overflow: hidden; border-radius: 1px; background: rgba(255, 255, 255, .1); }
+.cast-wait::after { content: ''; position: absolute; inset: 0 70% 0 0; border-radius: 1px; background: #e0324a; animation: cast-look 1.3s ease-in-out infinite alternate; }
+@keyframes cast-look { to { translate: 233% 0; } }
+@media (prefers-reduced-motion: reduce) { .cast-wait::after { animation: none; inset: 0; } }
+/* live cast: the PC's mute and the lyrics delay, under the speaker list */
+.cast-live { display: grid; gap: 12px; margin: 0 0 16px; }
+.cast-delay { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2); }
+.cast-delay span { flex: 1; font-variant-numeric: tabular-nums; }
+.cast-delay .gl-btn { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; }
+/* narrow dialog: the label sits above its two buttons, and nothing scrolls sideways */
+.dlg.cast { container-type: inline-size; overflow-x: hidden; }
+@container (max-width: 360px) {
+  .cast-delay { flex-wrap: wrap; }
+  .cast-delay span { flex-basis: 100%; min-width: 0; overflow-wrap: anywhere; }
+}
+
+/* The video window (z-index 95, never hidden or lowered) sits in any of the four corners. It publishes
+   how much room to leave it (--yt-pad-l/r/t/b, src/ui/ytRect.ts), on one side only. The dialog centres
+   itself in what is left, and stays below the window's own buttons (36 px) with a gap above it. */
+.dlg.cast {
+  --cx-l: max(16px, var(--yt-pad-l, 0px)); --cx-r: max(16px, var(--yt-pad-r, 0px));
+  --cx-t: max(48px, var(--yt-pad-t, 0px)); --cx-b: max(16px, var(--yt-pad-b, 0px));
+  left: calc((var(--cx-l) + 100vw - var(--cx-r)) / 2); top: calc((var(--cx-t) + 100vh - var(--cx-b)) / 2);
+  width: min(440px, max(200px, calc(100vw - var(--cx-l) - var(--cx-r)))); max-height: calc(100vh - var(--cx-t) - var(--cx-b));
+}

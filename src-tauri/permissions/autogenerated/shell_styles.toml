@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-shell-styles"
+description = "Enables the shell_styles command without any pre-configured scope."
+commands.allow = ["shell_styles"]
+
+[[permission]]
+identifier = "deny-shell-styles"
+description = "Denies the shell_styles command without any pre-configured scope."
+commands.deny = ["shell_styles"]

@@ -1,0 +1,78 @@
+/* Scrawl: marker words over a posterised two-colour photo. Only transforms and opacity animate,
+   except the short blur on a word while it smears in. */
+.scrawl { position: absolute; inset: 0; overflow: hidden; background: #0d0d10; contain: strict; color: #fff; }
+
+/* the desktop window's own buttons are light glyphs with no backing (src-tauri/src/shim.js): a soft
+   dark corner keeps them readable where the duotone runs to white. Words never reach it (they stay
+   below --top-safe). */
+body:has(#hibiq-caption) .scrawl::after {
+  content: ''; position: absolute; top: 0; right: 0; width: 340px; height: 120px; pointer-events: none;
+  background: radial-gradient(100% 100% at 100% 0, rgb(0 0 0 / .55), rgb(0 0 0 / .45) 45%, transparent 100%);
+}
+/* with everything hidden the buttons fade out (src/ui/notices.css), and the shade goes with them */
+.app.bare .scrawl::after { opacity: 0; transition: opacity 220ms; }
+
+.sc-shot { position: absolute; inset: 0; }
+.sc-shot.fade { animation: sc-fade .45s ease both; }
+@keyframes sc-fade { from { opacity: 0; } }
+
+.sc-half { position: absolute; inset: 0; overflow: hidden; }
+/* the split shot: the right half of the frame in the other colour pair */
+.sc-half.right { clip-path: inset(0 0 0 50%); }
+.sc-crop { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.sc-crop svg { display: block; }
+
+/* the dark mass the words sit on (the reel puts its words on the image's darkest shape): white text
+   keeps its contrast where the duotone runs to white */
+.sc-scrim {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(52% 40% at 50% 52%, color-mix(in srgb, var(--ink) 58%, transparent) 0%, color-mix(in srgb, var(--ink) 42%, transparent) 35%, color-mix(in srgb, var(--ink) 14%, transparent) 70%, transparent 100%);
+}
+
+/* film grain: a static tile, nudged in steps by the compositor */
+.sc-grain {
+  position: absolute; inset: -40px; pointer-events: none; opacity: .2; background-size: 180px 180px;
+  will-change: transform; animation: sc-grain .5s steps(1) infinite;
+}
+@keyframes sc-grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-23px, 11px); }
+  50% { transform: translate(14px, -19px); }
+  75% { transform: translate(-8px, 27px); }
+}
+
+/* the safe box: below the nav and the window buttons, above the player bar */
+.sc-box {
+  position: absolute; left: 5vw; right: 5vw; top: var(--top-safe); bottom: var(--bar-safe);
+  display: grid; place-items: center; pointer-events: none;
+}
+.sc-card {
+  font-family: var(--font-scrawl); font-weight: 400; line-height: .98; letter-spacing: .005em; -webkit-text-stroke: .012em currentColor;
+  white-space: nowrap; will-change: transform; transition: opacity .3s ease;
+}
+/* marks above and below the letters (Hindi, Thai) need a box that holds them, so they count when it is fitted */
+.sc-card.tall { line-height: 1.45; }
+.sc-card.gone { opacity: 0; }
+/* the dark mass the words sit on, as in the reel's "HEY" shot: it travels with the card, so white
+   lettering keeps its contrast wherever the duotone runs to white */
+.sc-card { position: relative; isolation: isolate; }
+.sc-card::before {
+  content: ''; position: absolute; inset: -14% -10%; z-index: -1; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 72%, transparent) 0%, color-mix(in srgb, var(--ink) 62%, transparent) 60%, transparent 100%);
+}
+/* it lands with the first word, never before it */
+.sc-card.lit::before { opacity: 1; }
+.sc-row { display: block; }
+.sc-row + .sc-row { margin-top: .02em; }
+.sc-w {
+  position: relative; display: inline-block; margin: 0 .12em; opacity: 0;
+  /* a hard print shadow in the pair's dark colour, then a soft one, so the white reads on light shapes */
+  text-shadow: .045em .05em 0 var(--ink), 0 0 .3em color-mix(in srgb, var(--ink) 70%, transparent);
+}
+.sc-w.on { opacity: 1; }
+.sc-ghost { position: absolute; left: 0; top: 0; opacity: 0; text-shadow: none; pointer-events: none; transform-origin: 50% 50%; }
+
+.sc-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+
+.scrawl.reduced .sc-card { transition: opacity .3s ease; }
+.scrawl.reduced .sc-w { transition: opacity .25s ease; }

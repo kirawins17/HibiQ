@@ -1,0 +1,47 @@
+/*
+ * Font tokens. Every font in HibiQ is referenced through one of these variables, so changing a
+ * typeface is a one-file job.
+ *
+ * To use your own font:
+ *   1. Drop the files (woff2 preferred, plus the licence) into public/fonts/custom/.
+ *   2. Add an @font-face below, for example:
+ *        @font-face { font-family: 'My Font'; src: url('/fonts/custom/MyFont-Variable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+ *   3. Point the token at it: --font-sans: 'My Font', -apple-system, system-ui, sans-serif;
+ *   Then the styles and the Font menu pick it up. See docs/fonts.md for the token table.
+ */
+
+/* faces come from the @fontsource packages imported in fonts.ts; add your own @font-face rules here */
+/* Chillax (ITF Free Font License 2.0, public/fonts/chillax/FFL.txt): HibiQ's own fixed words only. The
+   licence forbids changing the file or offering it as a choice, so it stays out of the Font menu. */
+/* Michroma by The Michroma Project Authors (SIL OFL 1.1, public/fonts/michroma): the menu's section names */
+@font-face { font-family: 'Michroma'; src: url('/fonts/michroma/michroma-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Chillax'; src: url('/fonts/chillax/Chillax-Variable.woff2') format('woff2'); font-weight: 200 700; font-display: swap; }
+
+:root {
+  /* Geist: default UI and lyric face */
+  --font-sans: "Geist Variable", -apple-system, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  /* the operating system's own UI font */
+  --font-system: -apple-system, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  /* Bricolage Grotesque: display headings */
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  /* Fraunces: the warm serif */
+  --font-serif: "Fraunces Variable", Georgia, serif;
+  /* Playfair Display: the classic high-contrast serif */
+  --font-serif-classic: "Playfair Display Variable", Georgia, serif;
+  /* Instrument Serif: condensed editorial serif */
+  --font-serif-editorial: "Instrument Serif", Georgia, serif;
+  /* Archivo: wide and narrow panel type */
+  --font-wide: "Archivo Variable", system-ui, sans-serif;
+  /* Unbounded: rounded display */
+  --font-round: "Unbounded Variable", system-ui, sans-serif;
+  /* Instrument Sans (OFL): the interface's reading face, labels and help text. Sister of Instrument Serif */
+  --font-text: "Instrument Sans Variable", "Segoe UI Variable Text", system-ui, sans-serif;
+  /* Chillax (ITF FFL, HibiQ's own words only): titles, tabs and buttons, the same soft geometry as the Q */
+  --font-head: "Chillax", "Instrument Sans Variable", system-ui, sans-serif;
+  /* JetBrains Mono: code and numbers */
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  /* Permanent Marker: hand-lettered */
+  --font-marker: "Permanent Marker", "Bricolage Grotesque Variable", sans-serif;
+  /* Covered By Your Grace: the tall felt-tip lettering of the Scrawl reel */
+  --font-scrawl: "Covered By Your Grace", "Permanent Marker", sans-serif;
+}

@@ -1,0 +1,54 @@
+/* Do I Wanna Know?: red on black, after hamza.isht (Wanna.tsx) */
+.wanna { --red: #e3121f; --ink: #0b0b0c; position: absolute; inset: 0; overflow: hidden; background: var(--ink); color: var(--red); container-type: size; font-family: 'Archivo Variable', sans-serif; font-stretch: 62%; font-weight: 900; text-transform: uppercase; }
+.wan-scene { position: absolute; inset: 0; }
+.wan-words { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0; line-height: .86; letter-spacing: -.01em; }
+.wan-w { display: inline-block; margin: 0 .11em; transform-origin: 50% 80%; }
+.wan-center { position: absolute; inset: 18cqh 8cqw; display: grid; place-items: center; text-align: center; }
+.wan-center.small { inset: 36cqh calc(50% - 20cqh); }
+.wan-top { position: absolute; left: 10cqw; right: 10cqw; top: 10cqh; }
+.wan-top.right { left: auto; width: 46cqw; }
+.wan-top.right .wan-words { justify-content: flex-start; }
+.wan-stack { position: absolute; left: 30cqw; right: 30cqw; top: 9cqh; }
+.wan-stack .wan-words { flex-direction: column; align-items: center; }
+.wan-under { position: absolute; left: 24cqw; right: 24cqw; top: 58cqh; }
+.wan-scatter { position: absolute; inset: 52cqh 12cqw 8cqh; }
+.wan-scatter .wan-w:nth-child(odd) { transform: rotate(-6deg); }
+
+/* the red floor the figure crawls on: a slanted slab across the bottom */
+.wan-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 46cqh; background: var(--red); clip-path: polygon(0 16%, 74% 0, 100% 12%, 100% 100%, 0 100%); }
+.wan-cast { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wan-title { position: absolute; left: 0; right: 0; top: 22cqh; margin: 0; text-align: center; font-size: 13cqh; line-height: .9; }
+
+.wan-horizon { position: absolute; left: -5%; right: -5%; top: 74cqh; height: 2px; background: var(--red); transform: rotate(-3deg); }
+.wan-horizon.low { top: 84cqh; opacity: .7; }
+.wan-tilt { position: absolute; left: -10%; right: -10%; top: 30cqh; height: 2px; background: var(--red); transform: rotate(5deg); }
+.wan-spark { position: absolute; left: 62cqw; top: 18cqh; font-size: 6cqh; font-weight: 300; }
+
+.wan-dial { position: absolute; left: calc(50% - 38cqh); top: 12cqh; width: 76cqh; height: 76cqh; transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+.wan-thin { fill: none; stroke: var(--red); stroke-width: .8; opacity: .8; }
+.wan-digit { fill: var(--red); font-size: 15px; text-anchor: middle; dominant-baseline: central; font-weight: 700; }
+
+.wan-echo { position: absolute; inset: 0; display: grid; place-items: start center; padding-top: 14cqh; }
+.wan-echo-w { grid-area: 1 / 1; font-size: 15cqh; line-height: 1; text-shadow: 0 1px 0 rgb(0 0 0 / .5); }
+.wan-echo-rest { position: absolute; bottom: 10cqh; margin: 0; font-size: 6cqh; }
+
+.wan-ring-wrap { position: absolute; left: calc(50% - 40cqw); top: 30cqh; width: 80cqw; height: 46cqw; max-height: 60cqh; }
+.wan-ring-wrap.moving { animation: wan-tilt 5s ease-in-out infinite alternate; }
+@keyframes wan-tilt { to { transform: rotate(-4deg) translateY(-1cqh); } }
+.wan-ring { width: 100%; height: 100%; }
+.wan-ring-side { fill: #9c0b15; }
+.wan-ring-top { fill: var(--red); }
+.wan-ring-hole { fill: var(--ink); }
+.wan-ring-text { fill: var(--ink); font-size: 11px; font-weight: 900; letter-spacing: .08em; }
+
+.wan-slope { position: absolute; left: -10%; right: -10%; top: 66cqh; height: 2px; background: var(--red); transform: rotate(-6deg); }
+.wan-bottle { position: absolute; width: 9cqh; height: 22cqh; left: 24cqw; top: 46cqh; transform: rotate(-24deg); transform-origin: 50% 100%; }
+.wan-bottle.moving { animation: wan-tip 3s ease-in-out infinite alternate; }
+@keyframes wan-tip { to { transform: rotate(-31deg); } }
+.wan-glass { fill: none; stroke: var(--red); stroke-width: 2.2; }
+.wan-wine { fill: var(--red); }
+.wan-ball { position: absolute; width: 7cqh; height: 7cqh; border-radius: 50%; background: #a30d17; left: 58cqw; top: 55cqh; }
+.wan-ball.moving { animation: wan-roll 3s ease-in-out infinite alternate; }
+@keyframes wan-roll { to { transform: translateX(6cqw) translateY(-1.2cqh); } }
+
+.wan-credit { position: absolute; left: 1.2cqw; bottom: 1.2cqh; margin: 0; padding: 4px 8px; border-radius: 6px; background: rgb(11 11 12 / .78); font: 600 11px/1 'Archivo Variable', sans-serif; font-stretch: 100%; letter-spacing: .04em; text-transform: none; color: #e8b3b7; }

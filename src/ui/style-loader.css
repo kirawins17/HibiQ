@@ -1,0 +1,15 @@
+/* between two styles: darker, soft, the Q in the middle. Under the YouTube player (z 95), which is never hidden */
+.sl { position: fixed; inset: 0; z-index: 90; pointer-events: none; display: grid; place-items: center; }
+.sl::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s ease; background: radial-gradient(circle at 50% 50%, rgb(24 20 28 / 0.42), rgb(5 4 8 / 0.74)); -webkit-backdrop-filter: blur(16px) saturate(1.25); backdrop-filter: blur(16px) saturate(1.25); }
+.sl[data-on]::before { opacity: 1; }
+.sl-q { position: relative; display: grid; place-items: center; will-change: transform; }
+.sl-q > * { grid-area: 1 / 1; user-select: none; }
+.sl-q img { filter: drop-shadow(0 0 16px rgb(255 70 84 / 0.55)) drop-shadow(0 0 42px rgb(255 120 120 / 0.28)); }
+.sl p { position: absolute; left: 0; right: 0; top: calc(50% + 128px); margin: 0; text-align: center; font: 600 17px var(--ui); color: #fff; opacity: 0; transition: opacity 0.2s; text-shadow: 0 1px 8px rgb(0 0 0 / 0.6); font-variant-numeric: tabular-nums; }
+.sl[data-on] p { opacity: 0.92; }
+.sl[data-still] .sl-q { opacity: 0; transition: opacity 0.18s; }
+.sl[data-still][data-on] .sl-q { opacity: 1; }
+/* the Q itself is on its way, so its corner is empty meanwhile */
+.qdial { transition: opacity 0.12s; }
+html[data-qload] .qdial { opacity: 0; }
+html[data-lite] .sl::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(5 4 8 / 0.86); }

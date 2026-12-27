@@ -1,0 +1,76 @@
+/* ---------- Messages: iMessage bubbles, no phone, as wide as the player bar ---------- */
+.reel.imsg { display: block; }
+.imsg-col { position: absolute; left: 50%; translate: -50% 0; top: max(4vh, 30px); bottom: calc(var(--bar-safe) + 8px);
+  width: min(760px, calc(100vw - 32px)); display: flex; flex-direction: column;
+  font-family: var(--font-system); color: #fff; }
+.imsg-thread { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; overflow: hidden; padding: 0 14px 8px;
+  font-size: calc(clamp(17px, 1.45vw, 26px) * var(--gl-size)); line-height: 1.3;
+  -webkit-mask: linear-gradient(180deg, transparent, #000 14%); mask: linear-gradient(180deg, transparent, #000 14%); }
+.imsg-row { display: flex; flex-direction: column; max-width: 100%; }
+.imsg-row.sent { align-items: flex-end; }
+.imsg-row.recv { align-items: flex-start; }
+.imsg-row.recv + .imsg-row.sent, .imsg-row.sent + .imsg-row.recv { margin-top: 10px; }
+.imsg-bubble { position: relative; max-width: 72%; padding: .38em .72em; border-radius: 1.05em; word-wrap: break-word; text-align: left; font-weight: 400; letter-spacing: -0.01em;
+  box-shadow: 0 8px 26px rgba(0,0,0,.28); cursor: default; outline-offset: 3px; }
+.imsg-bubble:focus-visible { outline: 2px solid #64a8ff; }
+.imsg-bubble.sent { background: linear-gradient(180deg, #2a8cff, #0a78f0); }
+.imsg-bubble.recv { background: #2c2c30; }
+.imsg-bubble.backing { font-style: italic; opacity: .85; }
+/* tails: a small hook in the bubble's own colour, no background masking needed */
+.imsg-tail { position: absolute; bottom: 0; width: .62em; height: 1.05em; }
+.imsg-bubble.sent .imsg-tail { right: -.34em; fill: #0a78f0; }
+.imsg-bubble.recv .imsg-tail { left: -.34em; fill: #2c2c30; transform: scaleX(-1); }
+.imsg-bubble .rw { opacity: 0; transition: opacity 120ms; margin: 0 !important; padding: 0 !important; }
+.imsg-bubble .rw.on { opacity: 1; }
+.imsg-bubble .rw:not(.tight)::after { content: ' '; }
+.imsg-emoji { margin-left: .25em; display: inline-block; animation: imsg-pop 420ms cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes imsg-pop { from { scale: .2; opacity: 0; } }
+.imsg-from { margin: 0 .7em 2px; font-size: 11px; color: rgba(235,235,245,.6); }
+.imsg-tapback { position: absolute; top: -.85em; right: -.5em; min-width: 1.6em; height: 1.6em; display: grid; place-items: center; border-radius: 999px; padding: 0 .2em;
+  background: #3a3a3c; font-size: .72em; box-shadow: 0 0 0 2px rgba(10,10,12,.9); animation: imsg-pop 380ms cubic-bezier(.34,1.56,.64,1) both; }
+.imsg-row.sent .imsg-tapback { right: auto; left: -.5em; }
+.imsg-picker { position: absolute; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; z-index: 3; display: flex; gap: 2px; padding: 5px; border-radius: 999px;
+  background: rgba(44,44,48,.96); box-shadow: 0 12px 30px rgba(0,0,0,.5); animation: imsg-pop 260ms cubic-bezier(.34,1.56,.64,1) both; }
+.imsg-picker button { width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; font-size: 19px; cursor: pointer; transition: background 120ms, transform 120ms; }
+.imsg-picker button:hover, .imsg-picker button.on { background: #0a84ff; }
+.imsg-picker button:active { transform: scale(.9); }
+.imsg-receipt { margin: 3px 6px 0; font-size: 11px; font-weight: 600; color: rgba(235,235,245,.6); }
+.imsg-typing { display: none; align-self: flex-start; gap: 4px; padding: 11px 14px; border-radius: 19px; background: #2c2c30; margin-top: 6px; }
+.imsg-typing.show { display: flex; }
+.imsg-typing i { width: 8px; height: 8px; border-radius: 50%; background: #8e8e93; animation: typing 1.2s infinite; }
+.imsg-typing i:nth-child(2) { animation-delay: .15s; } .imsg-typing i:nth-child(3) { animation-delay: .3s; }
+.imsg-compose { flex: none; display: flex; align-items: center; gap: 8px; margin: 8px 14px 0; padding: 5px 5px 5px 16px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.16); background: rgba(20,20,22,.6); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: opacity 500ms; }
+.imsg-compose:focus-within { border-color: rgba(255,255,255,.32); }
+.imsg-compose input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #fff; font: 16px/1.2 inherit; }
+.imsg-compose input::placeholder { color: rgba(235,235,245,.5); }
+.imsg-compose button { width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #0a84ff; color: #fff; cursor: pointer; }
+.imsg-compose button:disabled { background: #3a3a3c; color: #8e8e93; cursor: default; }
+.imsg-compose button:focus-visible { outline: 2px solid #64a8ff; outline-offset: 2px; }
+.idle .imsg-compose:not(:focus-within) { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .imsg-emoji, .imsg-tapback, .imsg-picker { animation: none; } }
+
+/* the contact: the artist's cover and name at the top of the conversation */
+.imsg-contact2 { flex: none; display: grid; justify-items: center; gap: 6px; padding: 4px 0 12px; }
+.imsg-contact2 img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+.imsg-contact2 b { font-size: 13px; font-weight: 600; color: rgba(255,255,255,.92); }
+/* bubble entrances picked by the words */
+.imsg-bubble.fx-slam { animation: imsg-slam 620ms cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes imsg-slam { 0% { transform: scale(2.4) rotate(-4deg); opacity: 0; } 45% { transform: scale(.94) rotate(1deg); opacity: 1; } 70% { transform: scale(1.03); } 100% { transform: none; } }
+.imsg-bubble.fx-loud { animation: imsg-loud 700ms cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes imsg-loud { 0% { transform: scale(.6); } 35% { transform: scale(1.32); } 55% { transform: scale(1.22) translateX(-3px); } 65% { transform: scale(1.22) translateX(3px); } 100% { transform: none; } }
+.imsg-bubble.fx-gentle { animation: imsg-gentle 1400ms ease-out both; }
+@keyframes imsg-gentle { 0% { transform: scale(.82); opacity: 0; filter: blur(4px); } 100% { transform: none; opacity: 1; filter: none; } }
+.imsg-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+/* invisible ink: the text is a shimmer of blurred sparkles until the line is sung, then it clears */
+.imsg-bubble.fx-ink { overflow: visible; }
+.imsg-bubble.fx-ink::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 700ms ease;
+  background-image: radial-gradient(circle at 20% 30%, rgba(255,255,255,.9) 0 1px, transparent 1.6px), radial-gradient(circle at 70% 60%, rgba(255,255,255,.8) 0 1px, transparent 1.6px), radial-gradient(circle at 45% 80%, rgba(255,255,255,.7) 0 1px, transparent 1.6px);
+  background-size: 9px 9px, 13px 11px, 7px 8px; animation: imsg-ink-shimmer 900ms steps(6) infinite; }
+.imsg-bubble.fx-ink[data-active="true"]:not(.unveil)::before { opacity: 1; }
+.imsg-bubble.fx-ink .rw { transition: opacity 120ms, filter 700ms ease, color 700ms ease, text-shadow 700ms ease; }
+.imsg-bubble.fx-ink[data-active="true"]:not(.unveil) .rw.on { filter: blur(5px); color: rgba(255,255,255,.55); text-shadow: 0 0 10px rgba(255,255,255,.9); }
+@keyframes imsg-ink-shimmer { 0% { background-position: 0 0, 0 0, 0 0; } 100% { background-position: 9px -9px, -13px 11px, 7px 8px; } }
+@media (prefers-reduced-motion: reduce) { .imsg-bubble.fx-ink::before { animation: none; } .imsg-bubble[class*="fx-"] { animation: none; } }
+/* a short window: the room goes to the words */
+@media (max-height: 560px) { .imsg-contact2 { display: none; } }

@@ -1,0 +1,535 @@
+/*
+ * The menu: one red composition. A red disc grows out of the point that opened it (a scaled circle,
+ * so the reveal is a transform the compositor runs on its own), then the content settles in. Big
+ * numbered rows on the left; the chosen section sits straight on the red on the right (no card, no
+ * dark panel) under a large serif headline. Controls are pills: mono micro-labels, paper fills for
+ * the active state, ink hairlines. Small or short windows switch the rows to pill tabs that scroll
+ * sideways, so every section stays reachable at any size.
+ */
+.menu-reveal {
+  --ink: #0a0909; --paper: #fbf6f1; --red: #f2232c; --hair: rgba(10, 9, 9, .38); --hair-2: rgba(10, 9, 9, .62);
+  --serif: var(--font-serif-editorial); --sans: var(--font-text); --head: var(--font-head); --mono: var(--font-mono);
+  --big: 'Michroma', var(--font-head);   /* the menu's big words */
+  --mn-strip: 84px;
+  --e-out: cubic-bezier(.19, 1, .22, 1); --e-io: cubic-bezier(.76, 0, .24, 1);
+  --spring: linear(0, .009, .035 2.1%, .141 4.4%, .723 12.9%, .938 16.7%, 1.017 19.4%, 1.077 22.5%, 1.121 26%, 1.149 30%, 1.147 34.8%, 1.075 39.8%, 1.018 44.3%, .99 49%, .985 54%, 1.003 70%, 1);
+  --mx: 40px; --my: 90%; --r: 150vmax;
+  position: fixed; inset: 0; z-index: 60; overflow: clip; color: var(--ink); visibility: hidden; pointer-events: none;
+}
+.menu-reveal.open { visibility: visible; pointer-events: auto; }
+.menu-reveal.closing { visibility: visible; }
+
+.menu-disc {
+  position: absolute; left: var(--mx); top: var(--my); width: calc(var(--r) * 2); height: calc(var(--r) * 2);
+  margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1); border-radius: 50%; background: var(--red);
+  transform: scale(0); transition: transform .62s var(--e-io);
+}
+.menu-reveal.open .menu-disc { transform: scale(1); }
+
+.mn {
+  position: absolute; inset: 0; max-width: 2400px; margin-inline: 0 auto;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: clamp(10px, 2.2svh, 28px);
+  /* the video window (z 95, always on top) publishes how much room to leave it: --yt-pad-* (src/ui/ytRect.ts) */
+  --mn-pt: calc(env(safe-area-inset-top) + clamp(12px, 2.4svh, 28px));
+  --mn-l: calc(var(--mn-strip) + clamp(12px, 2.4vw, 44px));
+  padding: max(var(--mn-pt), var(--yt-pad-t, 0px)) max(clamp(14px, 3vw, 56px), env(safe-area-inset-right), var(--yt-pad-r, 0px))
+    max(calc(env(safe-area-inset-bottom) + clamp(12px, 2.2svh, 26px)), var(--yt-pad-b, 0px)) max(var(--mn-l), env(safe-area-inset-left), var(--yt-pad-l, 0px));
+  opacity: 0; transition: opacity .16s ease;
+}
+.menu-reveal.open .mn { opacity: 1; transition: opacity .3s ease .32s; }
+.shell .mn { --mn-pt: 44px; }
+.menu-reveal :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+.menu-reveal button, .menu-reveal input, .menu-reveal [role='radio'], .menu-reveal [role='tab'] { -webkit-tap-highlight-color: transparent; }
+
+/* head: the page's title on the left, the tools on the right. The header is a size container: its width already
+   excludes the video tile (the menu pads for --yt-pad-*). The title keeps the room it needs (its word never wraps, its
+   note sits under it); the tools take what is left, and inside them the pill shrinks, then goes. */
+.mn-head { container: mn-head / inline-size; display: flex; align-items: center; gap: clamp(10px, 2vw, 28px); min-width: 0; }
+.mn-head > .mn-title { flex: 0 1 auto; min-width: min-content; }
+.mn-now { display: flex; align-items: center; gap: 12px; flex: 0 1 auto; min-width: 0; padding: 6px 20px 6px 6px; border-radius: 999px; max-width: min(420px, 100%); text-align: left; cursor: pointer; font: inherit; }
+.mn-now-cover { position: relative; flex: none; display: grid; }
+.mn-now-cover > * { grid-area: 1 / 1; }
+.mn-now img, .mn-now-art { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex: none; background: rgba(10, 9, 9, .22); box-shadow: 0 4px 14px rgb(90 0 6 / .38); transition: filter .3s; }
+/* on hover the cover dims and an arrow says where the press goes: back to the player */
+.mn-now-back { place-self: center; color: var(--paper); opacity: 0; transform: translate(4px, 4px) scale(.7); transition: opacity .2s, transform .45s var(--spring); filter: drop-shadow(0 1px 2px rgb(0 0 0 / .5)); }
+.mn-now:is(:hover, :focus-visible) .mn-now-back { opacity: 1; transform: none; }
+.mn-now:is(:hover, :focus-visible) :is(img, .mn-now-art) { filter: brightness(.55) saturate(1.2); }
+.mn-now-text { display: grid; min-width: 0; line-height: 1.2; }
+.mn-now-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mn-now-text b { font: 700 15px/1.2 var(--sans); }
+.mn-now-text i { font: italic 400 15px/1.15 var(--serif); }
+.mn-now-text small { font: 600 12.5px/1.6 var(--sans); letter-spacing: 0; text-transform: none; }
+.mn-close {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 22px; flex: none; cursor: pointer;
+  border-radius: 999px; color: var(--ink);
+  font: 600 12.5px/1 var(--sans); letter-spacing: 0; text-transform: none;
+}
+.mn-close svg { transition: transform .5s var(--spring); }
+.mn-close:hover svg { transform: rotate(90deg); }
+
+/* head tools: Pest control and Achievements sit beside Close, same pill outline */
+.mn-tools { container: mn-tools / inline-size; display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: 1 1 0; min-width: var(--mn-tools, 264px); }
+.mn-tool {
+  position: relative; display: inline-grid; place-items: center; width: 46px; height: 46px; flex: none; cursor: pointer; padding: 0;
+  border-radius: 50%; color: var(--ink);
+}
+.mn-tool > svg { position: relative; z-index: 1; }
+.mn-tool-badge { position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--ink); color: var(--paper); font: 700 10.5px/17px var(--sans); text-align: center; }
+
+/* footer: key hints, the way type-garden does its bottom line */
+.mn-keys { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 600 12.5px/1 var(--sans); letter-spacing: 0; text-transform: none; }
+.mn-keys span { display: inline-flex; align-items: center; gap: 8px; }
+.menu-reveal kbd {
+  display: inline-block; min-width: 22px; padding: 4px 6px; border: 1.5px solid var(--hair-2); border-radius: 999px; text-align: center;
+  font: 500 10.5px/1 var(--mono); letter-spacing: .04em; color: inherit; background: none;
+}
+
+/*
+ * The menu's buttons are drops of glass on the red: a lighter body lit from above, a darker lip below, a
+ * shadow tinted by the red under it (never grey), and a soft light that follows the pointer across it. A
+ * press gives like gel (Menu.tsx). A button that opens a panel fills with paper from the point pressed,
+ * quick but seen. Plain buttons fill on hover the same way, so every button answers the pointer alike.
+ */
+.menu-reveal :is(.mn-now, .mn-tool, .mn-close, .gl-btn) {
+  --gx: 50%; --gy: 50%;
+  position: relative; isolation: isolate; border: 0;
+  background: linear-gradient(180deg, rgb(255 236 232 / .3), rgb(255 255 255 / .05) 55%, rgb(120 0 10 / .1));
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .5), inset 0 0 0 1.5px rgb(10 9 9 / .4), inset 0 -2px 3px rgb(110 0 8 / .22), 0 6px 16px -8px rgb(110 0 8 / .7);
+  transition: box-shadow .25s, color .2s;
+}
+.menu-reveal :is(.mn-now, .mn-tool, .mn-close, .gl-btn)::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s;
+  background: radial-gradient(70px circle at var(--gx) var(--gy), rgb(255 255 255 / .42), rgb(255 255 255 / 0) 70%);
+}
+.menu-reveal :is(.mn-now, .mn-tool, .mn-close, .gl-btn):is(:hover, :focus-visible):not(:disabled)::after { opacity: 1; }
+/* the paper fill: a circle that grows out of the pressed point */
+.menu-reveal :is(.mn-tool, .mn-close, .gl-btn)::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, #fffdfb, #f4e9e2); box-shadow: inset 0 1.5px 1px #fff, inset 0 -2px 4px rgb(150 20 25 / .2);
+  clip-path: circle(0 at var(--gx) var(--gy)); transition: clip-path .32s cubic-bezier(.3, .7, .2, 1);
+}
+.menu-reveal :is(.mn-tool.on, .mn-close:hover, .gl-btn:hover:not(:disabled), .gl-btn-solid)::before { clip-path: circle(150% at var(--gx) var(--gy)); }
+.menu-reveal .mn-tool.on { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .9), 0 8px 18px -8px rgb(110 0 8 / .8); }
+.menu-reveal .mn-close svg { transition: transform .5s var(--spring); }
+.menu-reveal .mn-close:hover svg { transform: rotate(90deg); }
+.menu-reveal .gl-btn-solid { color: var(--ink); }
+.menu-reveal .gl-btn-solid:hover:not(:disabled) { color: var(--paper); }
+.menu-reveal .gl-btn-solid:hover:not(:disabled)::before { background: var(--ink); box-shadow: none; }
+.menu-reveal .gl-btn:disabled { opacity: .5; box-shadow: inset 0 0 0 1.5px rgb(10 9 9 / .3); background: none; }
+.menu-reveal .mn-now:hover { box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .55), inset 0 0 0 1.5px rgb(10 9 9 / .6), inset 0 -2px 3px rgb(110 0 8 / .22), 0 8px 20px -8px rgb(110 0 8 / .8); }
+.reduced .menu-reveal :is(.mn-tool, .mn-close, .gl-btn)::before { transition: none; }
+
+/* the jump bar: the group's parts under the title, the drop under the one in view */
+.mn-top { display: grid; gap: 2px; padding-bottom: clamp(8px, 1.6svh, 16px); min-width: 0; }
+.mn-top .mn-title { padding-bottom: clamp(4px, 1svh, 10px); }
+.mn-jump {
+  position: relative; isolation: isolate; display: flex; justify-self: start; max-width: 100%; gap: 2px; padding: 3px; border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px rgb(10 9 9 / .4); animation: var(--mn-go, mn-in .6s var(--spring) .08s) both;
+}
+.mn-jump > button {
+  position: relative; min-height: 32px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--ink); cursor: pointer;
+  font: 600 12.5px/1 var(--sans); white-space: nowrap; transition: background .2s;
+}
+.mn-jump > button:hover:not([aria-pressed='true']) { background: rgb(10 9 9 / .1); }
+.mn-jump > button:focus-visible { outline-offset: 1px; border-radius: 999px; }
+
+/* the chosen section has the whole width; the section names live in the strip (kinetic-strip-nav.css) */
+.mn-main { display: grid; min-height: 0; }
+.mn-stage { container: mn-stage / inline-size; min-height: 0; min-width: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.mn-top { grid-area: 1 / 1; }
+.mn-stage > .mn-card { grid-area: 2 / 1; }
+/* the page scrolls under the title: a dark fade at its top edge once scrolled, and at its bottom while there is more
+   below (Menu.tsx sets data-up, data-down and --mn-shade, the height of the style picker's stuck search bar) */
+.mn-stage::before, .mn-stage::after {
+  content: ''; grid-area: 2 / 1; z-index: 4; height: 22px; margin: 0 -14px 0 -6px; pointer-events: none; opacity: 0; transition: opacity .25s;
+  background: linear-gradient(rgb(56 0 4 / .34), rgb(56 0 4 / .12) 45%, rgb(56 0 4 / 0));
+}
+.mn-stage::before { align-self: start; margin-top: var(--mn-shade, 0px); }
+.mn-stage::after { align-self: end; rotate: 180deg; }
+.mn-stage[data-up]::before, .mn-stage[data-down]::after { opacity: 1; }
+/* the page an extra one was opened from stays mounted, out of sight */
+.menu-reveal .mn-card[data-state='inactive'] { display: none; }
+.mn-title { display: grid; justify-items: start; padding-bottom: clamp(8px, 1.6svh, 18px); animation: var(--mn-go, mn-in .7s var(--spring)) both; }
+.mn-title-n { font: 500 10.5px/1 var(--mono); letter-spacing: .14em; margin-bottom: 6px; }
+/* the word is about 11.2em wide at most (PEST CONTROL): 4.2cqi keeps it to half the header */
+.mn-title-w { font: 400 min(clamp(26px, min(3vw, 5.8svh), 60px), 4.2cqi)/1.05 var(--big); letter-spacing: 0; font-synthesis: none; text-transform: uppercase; white-space: nowrap; }
+.mn-title-note { font: italic 400 clamp(16px, 1.5vw, 26px)/1.15 var(--serif); max-width: 20em; margin-top: .2em; text-wrap: balance; }
+.mn-card {
+  min-height: 0; height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 4px 14px 28px 10px; margin: 0 -14px 0 -6px;
+  font-size: 13px; scrollbar-width: thin; scrollbar-color: var(--hair-2) transparent;
+}
+.mn-card[data-state='active'] { animation: var(--mn-go, mn-in .6s var(--spring)) both; }
+/* the header's three buttons: their page pops up, and pressed again the page before drops back down */
+.mn[data-move='up'] { --mn-go: mn-pop .26s cubic-bezier(.3, 1.5, .5, 1); }
+.mn[data-move='down'] { --mn-go: mn-fall .18s var(--e-out); }
+@keyframes mn-pop { from { opacity: 0; transform: translateY(12px) scale(.985); } }
+@keyframes mn-fall { from { opacity: 0; transform: translateY(-10px); } }
+/* the last part can still rise to the top when its chip on the jump bar is pressed */
+.mn-card > .mn-part:last-of-type:not(:first-of-type) { min-height: 72%; }
+.mn-card:not(:has(.sp, .ach), [data-cols]) { max-width: 780px; }
+@keyframes mn-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+/* ---------- controls, restyled for the red ---------- */
+.menu-reveal .panel-body { padding: 4px 14px 28px 4px; gap: 22px; overflow-y: auto; flex: none; display: flex; }
+.menu-reveal .panel-body[hidden] { display: none; }
+.menu-reveal .panel-section { gap: 12px; padding-top: 0; }
+.menu-reveal .panel-section h3, .menu-reveal .room-label {
+  display: flex; align-items: center; gap: 12px; margin: 0; font: 600 12.5px/1 var(--sans); letter-spacing: 0; text-transform: none; opacity: 1;
+}
+.menu-reveal .panel-section h3::after, .menu-reveal .room-label::after { content: ''; flex: 1; height: 1.5px; background: var(--hair); }
+.menu-reveal .panel-note { color: var(--ink); font: 450 14px/1.45 var(--sans); }
+.menu-reveal .panel-facts { gap: 8px 18px; font: 500 12px/1.4 var(--mono); }
+.menu-reveal .panel-facts dt { color: var(--ink); text-transform: uppercase; letter-spacing: .1em; font-size: 10.5px; padding-top: 2px; }
+.menu-reveal .gl-field { gap: 10px; }
+.menu-reveal .gl-field-head { font: 600 14px/1.2 var(--sans); align-items: baseline; }
+.menu-reveal .gl-field-val { color: var(--ink); font: 500 11px/1 var(--mono); letter-spacing: .06em; }
+
+/* sliders: ink track, paper thumb */
+.menu-reveal .gl-slider { height: 26px; }
+.menu-reveal .gl-slider-track { height: 4px; background: var(--hair); }
+.menu-reveal .gl-slider-range { background: var(--ink); }
+.menu-reveal .gl-slider-thumb { width: 20px; height: 20px; background: var(--paper); box-shadow: 0 0 0 2px var(--ink), 0 3px 10px rgba(0, 0, 0, .3); transition: transform .45s var(--spring); }
+.menu-reveal .gl-slider:hover .gl-slider-thumb { transform: scale(1.16); }
+.menu-reveal .gl-slider-thumb:active { transform: scale(.92); }
+.menu-reveal .gl-slider-thumb:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+/* switches */
+.menu-reveal .gl-switch-row { font: 600 14px/1.25 var(--sans); gap: 16px; }
+.menu-reveal .gl-switch-row small, .menu-reveal .gl-hint { color: var(--ink); font: 450 14px/1.45 var(--sans); }
+.menu-reveal .gl-switch { width: 46px; height: 26px; border: 1.5px solid var(--hair-2); background: transparent; transition: background .2s, border-color .2s; }
+.menu-reveal .gl-switch[data-state='checked'] { background: var(--paper); border-color: var(--paper); }
+.menu-reveal .gl-switch-thumb { width: 18px; height: 18px; background: var(--ink); transform: translateX(3px); transition: transform .5s var(--spring); }
+.menu-reveal .gl-switch-thumb[data-state='checked'] { transform: translateX(22px); background: var(--red); }
+.menu-reveal .gl-switch:active .gl-switch-thumb { width: 22px; }
+
+/* segmented toggle: a pill, the chosen one filled paper */
+.menu-reveal .gl-seg { padding: 3px; gap: 2px; border: 1.5px solid var(--hair-2); background: transparent; border-radius: 999px; }
+.menu-reveal .gl-seg-item { min-height: 34px; border-radius: 999px; color: var(--ink); font: 600 12.5px/1 var(--sans); letter-spacing: 0; text-transform: none; transition: background .25s, color .25s, transform .4s var(--spring); }
+.menu-reveal .gl-seg-item:hover { background: rgba(10, 9, 9, .12); }
+.menu-reveal .gl-seg-item:active { transform: scale(.96); }
+.menu-reveal .gl-seg-item[data-state='on'] { background: none; color: var(--ink); }
+.menu-reveal .gl-seg-item:hover { background: rgba(10, 9, 9, .1); }
+.menu-reveal .gl-seg-item[data-state='on']:hover { background: none; }
+/* the chosen one: a drop of paper-white gel, lit from above, its shadow tinted by the red under it. It
+   stretches to the next choice and swells as it lands (liquid.css), and its light flashes once */
+.menu-reveal :is(.gl-seg, .mn-jump) .lq-drop {
+  border-radius: 999px;
+  background:
+    radial-gradient(48% 40% at 30% 12%, #fff 30%, rgb(255 255 255 / 0) 100%),
+    linear-gradient(180deg, #fffdfb 0%, #f6ede6 55%, #fbf4ee 100%);
+  box-shadow: inset 0 1.5px 1px #fff, inset 0 -2px 4px rgb(150 20 25 / .18), inset 0 0 0 1px rgb(255 255 255 / .8), 0 4px 12px -3px rgb(120 6 12 / .55), 0 1px 2px rgb(90 0 6 / .35);
+}
+.menu-reveal :is(.gl-seg, .mn-jump) .lq-drop[data-dir='left'], .menu-reveal :is(.gl-seg, .mn-jump) .lq-drop[data-dir='right'] { animation-name: lq-thin-r, mn-drop-lit; animation-duration: 520ms, 420ms; }
+.menu-reveal :is(.gl-seg, .mn-jump) .lq-drop[data-dir='left'] { animation-name: lq-thin-l, mn-drop-lit; }
+@keyframes mn-drop-lit { 35% { filter: brightness(1.12) saturate(1.1); } }
+
+/* buttons, selects, inputs */
+.menu-reveal .gl-btn {
+  min-height: 40px; padding: 0 18px; border-radius: 999px; color: var(--ink);
+  font: 600 12.5px/1 var(--sans); letter-spacing: 0; text-transform: none;
+}
+.menu-reveal .gl-select { min-height: 42px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--hair-2); background: transparent; color: var(--ink); font: 600 14px/1 var(--sans); transition: background .2s, border-color .2s; }
+.menu-reveal .gl-select:hover, .menu-reveal .gl-select[data-state='open'] { background: rgba(10, 9, 9, .12); border-color: var(--ink); }
+.menu-reveal .gl-input, .menu-reveal .mn-search { min-height: 42px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--hair-2); background: transparent; color: var(--ink); font: 600 14px/1 var(--sans); transition: border-color .2s, background .2s; }
+.menu-reveal .gl-input::placeholder { color: var(--ink); opacity: .62; }
+.menu-reveal .gl-input:hover { border-color: var(--ink); }
+.menu-reveal .gl-input:focus { background: rgba(10, 9, 9, .1); border-color: var(--ink); }
+.menu-reveal .gl-color { font: 600 14px/1 var(--sans); }
+.menu-reveal .gl-color input { border: 1.5px solid var(--ink); border-radius: 50%; width: 32px; height: 32px; overflow: hidden; }
+.menu-reveal .gl-color code { color: var(--ink); font: 500 11px/1 var(--mono); }
+/* the select list opens in the portal, outside the menu: paper over the red */
+body:has(.menu-reveal.open) .gl-select-content { background: var(--paper, #fbf6f1); color: #0a0909; border: 1.5px solid #0a0909; border-radius: 18px; padding: 6px; box-shadow: 0 24px 60px rgba(60, 0, 0, .5); z-index: 80; }
+body:has(.menu-reveal.open) .gl-select-item { color: #0a0909; padding: 10px 14px; border-radius: 12px; font: 600 14px/1.2 var(--ui); }
+body:has(.menu-reveal.open) .gl-select-item[data-highlighted] { background: #f2232c; color: #fbf6f1; }
+body:has(.menu-reveal.open) .gl-select-item[data-state='checked'] { text-decoration: underline; text-underline-offset: 4px; color: inherit; }
+
+/* glow looks: a row of swatch pills */
+.menu-reveal .look-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.menu-reveal .look { display: inline-flex; flex-direction: row; flex: none; white-space: nowrap;  align-items: center; gap: 9px; min-height: 38px; padding: 0 16px 0 7px; border-radius: 999px; border: 1.5px solid var(--hair-2); background: transparent; color: var(--ink); cursor: pointer; font: 600 12.5px/1 var(--sans); letter-spacing: 0; text-transform: none; transition: background .2s, border-color .2s, transform .4s var(--spring); }
+.menu-reveal .look:hover { border-color: var(--ink); background: rgba(10, 9, 9, .1); }
+.menu-reveal .look:active { transform: scale(.95); }
+.menu-reveal .look.on { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+.menu-reveal .room-label, .menu-reveal .mixpanel + .room-label { margin-top: 10px; }
+.menu-reveal .look-swatch { flex: none; width: 24px; height: 24px; box-shadow: 0 0 0 1.5px var(--ink); }
+
+/* presets and rooms */
+.menu-reveal .preset-load { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1.5px solid var(--hair-2); background: transparent; color: var(--ink); font: 600 14px/1 var(--sans); transition: background .2s, border-color .2s, transform .4s var(--spring); }
+.menu-reveal .preset-load:hover { background: var(--paper); border-color: var(--paper); }
+.menu-reveal .preset-load:active { transform: scale(.98); }
+.menu-reveal .preset-load small { color: var(--ink); font: 600 12.5px/1 var(--sans); letter-spacing: 0; text-transform: none; margin-left: 10px; }
+.menu-reveal .room-or { opacity: 1; font: 600 12.5px/1 var(--sans); letter-spacing: 0; text-transform: none; }
+.menu-reveal .room-or::before, .menu-reveal .room-or::after { background: var(--hair); height: 1.5px; }
+.menu-reveal .room-codebox { background: transparent; border: 1.5px solid var(--hair-2); border-radius: 999px; padding: 8px 10px 8px 22px; }
+.menu-reveal .room-codelabel { opacity: 1; font: 600 12.5px/1 var(--sans); letter-spacing: 0; text-transform: none; }
+.menu-reveal .room-code { color: var(--paper); }
+.menu-reveal .room-error { display: inline-block; justify-self: start; padding: 8px 14px; border-radius: 999px; background: var(--ink); color: var(--paper); font: 600 12.5px/1.2 var(--sans); }
+.menu-reveal .room-name em { opacity: 1; font: 450 14px/1.45 var(--sans); }
+.menu-reveal .room-role { background: transparent; border: 1.5px solid var(--hair-2); font: 600 12.5px/1 var(--sans); letter-spacing: 0; text-transform: none; padding: 3px 9px; }
+.menu-reveal .room-role.owner { color: var(--paper); border-color: var(--paper); }
+.menu-reveal .room-req em { opacity: 1; font-style: italic; }
+.menu-reveal .mixpanel { border: 0; padding: 0; }
+
+/* ---------- style section ---------- */
+.mn-card:has(.sp) { padding-top: 0; }
+.sp { display: grid; gap: 20px; }
+/* its side shadows and fade cover the page's padding too, where the rings of cards scrolling under would show */
+.sp-top { position: sticky; top: 0; z-index: 3; display: grid; gap: 10px; padding: 4px 0 12px; background: var(--red); box-shadow: -16px 0 var(--red), 16px 0 var(--red); }
+.sp-top::after { content: ''; position: absolute; left: -16px; right: -16px; top: 100%; height: 40px; background: linear-gradient(var(--red), color-mix(in oklab, var(--red) 70%, transparent) 35%, transparent); pointer-events: none; }
+.mn-search { display: flex; align-items: center; gap: 12px; flex: none; padding: 0 12px 0 18px; }
+.mn-search:focus-within { background: rgba(10, 9, 9, .1); border-color: var(--ink); outline: 2px solid var(--ink); outline-offset: 3px; }
+.mn-search input { flex: 1; min-width: 0; height: 40px; border: 0; background: none; color: var(--ink); font: inherit; outline: none; }
+.mn-search input::placeholder { color: var(--ink); opacity: .62; }
+.mn-search input::-webkit-search-cancel-button { display: none; }
+.sp-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 3px 40px 3px 3px; margin: -3px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+.sp-chip { flex: none; min-height: 34px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--hair-2); background: none; color: var(--ink); font: 600 12.5px/1 var(--sans); letter-spacing: 0; text-transform: none; cursor: pointer; transition: background .2s, border-color .2s, transform .4s var(--spring); }
+.sp-chip:hover { border-color: var(--ink); background: rgba(10, 9, 9, .1); }
+.sp-chip:active { transform: scale(.95); }
+.sp-chip.on { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.sp-chip { display: inline-flex; align-items: center; gap: 8px; }
+.sp-chip small { font: 600 11.5px/1 var(--sans); letter-spacing: 0; }
+.sp-chip.on small { opacity: .8; }
+
+/* the style on screen now */
+.sp-hero { display: grid; grid-template-columns: minmax(0, clamp(260px, 52svh, 560px)) minmax(0, 1fr); gap: clamp(14px, 2vw, 28px); align-items: center; padding: 12px; border: 1.5px solid var(--hair-2); border-radius: 28px; }
+.sp-hero-img { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: var(--ink); box-shadow: 0 14px 40px rgba(60, 0, 0, .35), 0 0 0 1.5px var(--ink), 0 18px 60px -18px var(--accent, #ff3d8b); }
+.sp-hero-text { display: grid; gap: 6px; min-width: 0; padding-right: 8px; }
+.sp-hero-k { font: 600 12.5px/1 var(--sans); letter-spacing: 0; text-transform: none; }
+.sp-hero-name { font: 600 clamp(30px, 3.1vw, 58px)/.98 var(--head); letter-spacing: -.03em; overflow-wrap: anywhere; }
+.sp-hero-blurb { font: 450 14px/1.45 var(--sans); }
+.sp-hero-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.sp-hero-tags i { font: 600 12.5px/1 var(--sans); letter-spacing: 0; text-transform: none; font-style: normal; padding: 6px 11px; border-radius: 999px; border: 1.5px solid var(--hair-2); }
+
+.mn-card .sp-body { display: grid; gap: 28px; }
+.sp-group { display: grid; gap: 12px; }
+.sp-group h3 { margin: 0; display: flex; align-items: baseline; gap: 10px; font: 600 12.5px/1 var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.sp-group h3 b { font-weight: 500; min-width: 22px; padding: 3px 6px; border-radius: 999px; background: var(--ink); color: var(--paper); text-align: center; letter-spacing: .04em; font-size: 9.5px; }
+.sp-group h3 em { font: italic 400 15px/1 var(--serif); letter-spacing: 0; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sp-group h3::after { content: ''; flex: 1; min-width: 20px; height: 1.5px; background: var(--hair); align-self: center; }
+.sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 18px 14px; }
+
+.sp-card { position: relative; }
+.sp-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; border-radius: 16px; }
+.sp-pick:focus-visible { outline: none; }
+.sp-thumb { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 16px; margin-bottom: 7px; background: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--ink); transition: transform .6s var(--spring); }
+/* the accent glow is a pre-painted layer that only fades (opacity is composited, so hovering repaints nothing);
+   it takes the album's live accent, and only the card being looked at, or the one on screen, glows */
+.sp-thumb::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 0; pointer-events: none;
+  box-shadow: 0 16px 34px -12px rgba(40, 0, 0, .55), 0 10px 44px -10px color-mix(in oklab, var(--accent, #ff3d8b) 85%, transparent); transition: opacity .35s ease; }
+.sp-card.on .sp-thumb::before { opacity: .7; }
+.sp-pick:hover .sp-thumb::before, .sp-pick:focus-visible .sp-thumb::before { opacity: 1; }
+/* the picture sits in its own clipped frame so it can zoom and lean inside it; a dark veil (not a filter)
+   dims the cards that aren't being looked at */
+.sp-img { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: inherit; background: #15141a; isolation: isolate; }
+.sp-img::after { content: ''; position: absolute; inset: 0; background: rgba(8, 4, 6, .24); transition: opacity .3s ease; pointer-events: none; }
+.sp-img img { display: block; width: 100%; height: 100%; object-fit: cover;
+  transform: translate3d(calc(var(--px, 0) * -10px), calc(var(--py, 0) * -7px), 0) scale(1.001); transition: transform .7s var(--e-out), filter .45s var(--e-out);
+  filter: grayscale(1) contrast(1.18) brightness(1.06); }
+/* every preview printed in the menu's two inks: its greys multiplied into the red, so light parts turn red
+   and dark ones stay black. Looking at one floods its real colours back in */
+.sp-img::before { content: ''; position: absolute; inset: 0; z-index: 1; background: var(--red); mix-blend-mode: multiply; pointer-events: none; transition: opacity .45s var(--e-out); }
+:is(.sp-pick:hover, .sp-pick:focus-visible, .sp-hero-img:hover) .sp-img::before { opacity: 0; }
+:is(.sp-pick:hover, .sp-pick:focus-visible, .sp-hero-img:hover) .sp-img img { filter: none; }
+.sp-hero-img .sp-img { border-radius: 18px; }
+.sp-hero-img .sp-img::after, .sp-card.on .sp-img::after, .sp-pick:hover .sp-img::after, .sp-pick:focus-visible .sp-img::after { opacity: 0; }
+.sp-pick:hover .sp-img img, .sp-pick:focus-visible .sp-img img, .sp-hero-img:hover .sp-img img {
+  transform: translate3d(calc(var(--px, 0) * -10px), calc(var(--py, 0) * -7px), 0) scale(1.07); transition: transform .25s ease-out; will-change: transform; }
+.sp-pick:hover .sp-thumb, .sp-pick:focus-visible .sp-thumb { transform: translateY(-3px); }
+.sp-pick:active .sp-thumb { transform: scale(.97); }
+.sp-pick:focus-visible .sp-thumb::after { content: ''; position: absolute; inset: -6px; border-radius: 21px; border: 2px solid var(--ink); }
+.sp-card.top .sp-thumb::after { content: ''; position: absolute; inset: -6px; border-radius: 21px; border: 2px dashed var(--ink); }
+.sp-tag { position: absolute; left: 10px; bottom: 10px; padding: 4px 8px; border-radius: 999px; background: rgba(10, 9, 9, .72); color: var(--paper); font: 600 12.5px/1 var(--sans); letter-spacing: 0; text-transform: none; }
+.sp-ring { position: absolute; inset: -5px; border-radius: 21px; border: 3px solid var(--paper); pointer-events: none; }
+.sp-check { position: absolute; left: 10px; top: 10px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--paper); color: var(--red); }
+.sp-key { position: absolute; right: 10px; bottom: 10px; min-width: 22px; padding: 4px 7px; border-radius: 999px; background: var(--ink); color: var(--paper); font: 500 10px/1 var(--mono); text-align: center; border: 0; }
+.sp-name { font: 600 15px/1.2 var(--head); }
+.sp-card.on .sp-name { color: var(--paper); }
+.sp-blurb { font: 450 14px/1.45 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-fav { position: absolute; right: 9px; top: 9px; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer; opacity: 0; transition: opacity .2s, transform .4s var(--spring); }
+.sp-fav:hover { transform: scale(1.12); }
+.sp-card:hover .sp-fav, .sp-card:focus-within .sp-fav, .sp-fav.on { opacity: 1; }
+.sp-fav.on { color: var(--red); }
+/* a style whose package is not on this PC: its picture is quiet until it is, and fills from the left as it comes */
+.sp-drop { top: 47px; }
+/* not on this PC yet: the preview stays readable (it is how you choose), a touch quieter; the Get tag says the rest */
+.sp-card.away .sp-img img { filter: grayscale(1) contrast(1.18) brightness(.9); }
+.sp-card.away .sp-pick:hover .sp-img img, .sp-card.away .sp-pick:focus-visible .sp-img img { filter: none; }
+.sp-got { position: absolute; left: 12px; right: 12px; bottom: 5px; height: 3px; border-radius: 2px; background: var(--paper); transform-origin: 0 50%; transition: scale .12s linear; }
+.sp-more:disabled { opacity: .6; cursor: default; }
+.app[data-pending] .sp-card.on .sp-thumb::before { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 16px; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.3) 50%, transparent 70%); background-size: 220% 100%; animation: sp-load 1s linear infinite; }
+@keyframes sp-load { to { background-position: -120% 0; } }
+.sp-play { border-top: 1.5px solid var(--hair); padding-top: 22px; }
+
+/* game card */
+.mn-game { display: grid; gap: 16px; }
+.mn-game h3 { margin: 0; font: 600 30px/1 var(--head); letter-spacing: -.025em; }
+.mn-game-art { display: block; width: 100%; height: 160px; object-fit: cover; border-radius: 24px; box-shadow: 0 14px 40px rgba(60, 0, 0, .35); }
+.mn-game-play { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 26px; }
+
+/* small or short windows */
+@media (max-width: 700px), (max-height: 520px) { .menu-reveal { --mn-strip: 56px; } }
+@media (max-width: 900px), (max-height: 640px) {
+  .mn { grid-template-rows: auto minmax(0, 1fr); }
+  .mn > .mn-keys { display: none; }
+  .mn-title { padding: 10px 0 8px; }
+  .mn-title-n { display: none; }
+  .mn-title-w { font-size: min(clamp(24px, 5.4vw, 36px), 4.2cqi); }
+  .mn-title-note { font-size: 16px; }
+  .mn-card { padding-right: 6px; margin-right: -6px; }
+  .mn-card:not(:has(.sp)) { max-width: none; }
+}
+/* short windows: a compact header, so the section gets the room */
+@media (max-height: 700px) {
+  .shell .mn { --mn-pt: 40px; }
+  .mn { gap: 6px; }
+  .mn-now { padding: 3px 14px 3px 3px; }
+  .mn-now img, .mn-now-art { width: 34px; height: 34px; }
+  .mn-now-text small { display: none; }
+  .mn-close { min-height: 44px; padding: 0 16px; }
+  .mn-tool { width: 44px; height: 44px; }
+  .mn-tools { --mn-tools: 248px; }
+  .mn-title { padding: 2px 0 4px; }
+  .mn-title-w { font-size: min(21px, 4.2cqi); }
+  .mn-title-note { font-size: 14px; }
+}
+/* the pill goes once it would be too narrow to read */
+@container mn-tools (max-width: 450px) { .mn-now { display: none; } }
+@container mn-head (max-width: 620px) {
+  .mn-close span { display: none; }
+  .mn-close { padding: 0; width: 44px; min-height: 44px; justify-content: center; }
+  .mn-tools { gap: 6px; --mn-tools: 194px; }
+  .mn-tool { width: 44px; height: 44px; }
+}
+@media (max-width: 560px) {
+  .mn-now img, .mn-now-art { width: 40px; height: 40px; }
+  .mn-now { padding-right: 16px; }
+  .sp-hero { grid-template-columns: minmax(0, 1fr); padding: 10px; border-radius: 22px; }
+  .sp-hero-blurb, .sp-hero-tags { display: none; }
+  .sp-hero-text { padding: 0 6px 4px; }
+  .sp-hero-img { aspect-ratio: 2 / 1; }
+  .sp-hero-name { font-size: 36px; }
+  .sp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
+  .sp-blurb { display: none; }
+  .sp-group h3 em { display: none; }
+}
+@media (hover: none) {
+  .sp-img img { transform: none !important; }
+}
+@media (max-height: 640px) {
+  .sp-hero { display: none; }
+}
+
+/* 4K and other very large screens: the whole composition scales up instead of floating small in the middle */
+@media (min-width: 2800px) and (min-height: 1500px) {
+  .mn { zoom: 1.5; }
+}
+
+/* reduced motion: a plain fade */
+.reduced .menu-disc { transform: none; opacity: 0; transition: opacity .15s; }
+.reduced .menu-reveal.open .menu-disc { opacity: 1; }
+.reduced .menu-reveal .mn, .reduced .menu-reveal.open .mn { transition: opacity .15s; }
+.reduced :is(.mn-title, .mn-jump, .mn-card[data-state='active']) { animation: none; }
+.reduced .sp-img img, .reduced .sp-thumb { transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .menu-disc { transform: none !important; opacity: 0; transition: opacity .15s !important; }
+  .menu-reveal.open .menu-disc { opacity: 1; }
+  .menu-reveal .mn { transition-duration: .01s !important; transition-delay: 0s !important; }
+  .mn-title, .mn-jump, .mn-card[data-state='active'] { animation: none; }
+  .sp-img img, .sp-thumb { transform: none !important; }
+}
+
+/* while the menu covers the screen, stop painting the style underneath */
+.app:has(.menu-reveal.open:not(.closing)) .style-wrap { visibility: hidden; transition: visibility 0s .7s; }
+
+/* the closed menu keeps its content mounted; skip rendering it, and the groups below the fold, until needed */
+.menu-reveal:not(.open):not(.closing) .mn { content-visibility: hidden; }
+/* Chromium only: WebKit keeps the guessed height after the group is drawn, which leaves holes in the list */
+@supports (app-region: drag) { .sp-group { content-visibility: auto; contain-intrinsic-size: auto 420px; } }
+.sp-grid { padding: 8px; margin: -8px; }
+/* per-style sections: one quiet line saying whose settings these are, with that style's reset */
+.mn-scope { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; padding: 2px 0 12px; border-bottom: 1.5px solid var(--hair); }
+.mn-scope p { margin: 0; font: 450 14px/1.45 var(--sans); }
+.mn-scope b { font: 600 14px/1 var(--sans); font-style: normal; }
+.menu-reveal .mn-scope .gl-btn { min-height: 32px; padding: 0 14px; border-color: var(--hair-2); }
+/* advanced facts tucked away: a mono summary line that opens on click */
+.mn-more summary { cursor: pointer; width: max-content; font: 600 12.5px/1 var(--sans); letter-spacing: 0; text-transform: none; padding: 6px 0; }
+.mn-more summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 3px; }
+.mn-more[open] summary { margin-bottom: 10px; }
+
+/* style picker 3.6: chips wrap instead of hiding off the edge; families fold to one row */
+.sp-chips { flex-wrap: wrap; overflow: visible; padding: 3px; -webkit-mask-image: none; mask-image: none; }
+.sp-more { margin-top: 10px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--hair-2); background: none; color: var(--ink); font: 600 12.5px/1 var(--sans); letter-spacing: 0; text-transform: none; cursor: pointer; }
+.sp-more:hover { border-color: var(--ink); background: rgba(10, 9, 9, .1); }
+.sp-more:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.sp-chips .sp-chip { padding: 0 12px; }
+.sp-more { justify-self: start; align-self: start; width: auto; display: inline-flex; align-items: center; }
+/* 3.12: a group stacks its parts, each under its own name */
+.mn-part { display: grid; gap: 22px; scroll-margin-top: 8px; }
+.mn-part + .mn-part { border-top: 1.5px solid var(--hair-2); padding-top: 18px; margin-top: 14px; }
+.mn-part-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 0; }
+.mn-part-h b { font: 600 clamp(24px, 2.2vw, 38px)/1 var(--head); letter-spacing: -.025em; }
+.mn-part-h em { font: italic 400 16px/1.2 var(--serif); }
+
+/* with the room for it a page is columns, not one long strip: its parts stand side by side, a hairline between them */
+@container mn-stage (min-width: 720px) {
+  .menu-reveal .mn-card[data-cols][data-state='active'] {
+    --gut: clamp(36px, 4vw, 72px); display: grid; grid-auto-rows: max-content; align-content: start; row-gap: 30px; column-gap: var(--gut);
+    grid-template-columns: repeat(auto-fit, minmax(max(320px, calc((100% - 2 * var(--gut)) / 3)), 1fr));
+  }
+  .mn-card[data-cols] > :is(.mn-scope, [data-part='credits']) { grid-column: 1 / -1; }
+  .mn-card[data-cols] > .mn-part { position: relative; align-content: start; min-height: 0; margin: 0; padding: 0; border: 0; }
+  /* the first in a row draws its line outside the page, where it is cut off */
+  .mn-card[data-cols] > .mn-part:not([data-part='credits'])::before { content: ''; position: absolute; left: calc(var(--gut) / -2); top: 0; bottom: 0; width: 1.5px; background: var(--hair); }
+  .mn-card[data-cols] > [data-part='credits'] { border-top: 1.5px solid var(--hair-2); padding-top: 24px; }
+  .mn-part[data-part='presets'] { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); column-gap: clamp(36px, 4vw, 72px); align-items: start; align-content: start; }
+  .mn-part[data-part='presets'] > .mn-part-h { grid-column: 1 / -1; }
+}
+/* all three in one row: nothing to jump to */
+@container mn-stage (min-width: 1104px) { .mn-main:is([data-tab='light'], [data-tab='text'], [data-tab='together']) .mn-top { display: none; } }
+
+
+/* Get styles (StyleStore.tsx): a list of looks to download, each with its red-and-black preview */
+.st { display: grid; gap: 14px; }
+.st-restart { display: flex; align-items: center; gap: 14px; justify-content: space-between; padding: 12px 12px 12px 18px; border-radius: 18px; background: var(--ink); color: var(--paper); animation: mn-in .5s var(--spring) both; }
+.st-restart p { margin: 0; font: 500 13.5px/1.4 var(--sans); }
+.menu-reveal .st-restart-go { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.st-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.st-item { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 10px 0; border-bottom: 1.5px solid var(--hair); }
+.st-img { position: relative; display: block; width: 112px; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--ink); }
+.st-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.st-text { display: grid; gap: 3px; min-width: 0; }
+.st-text b { font: 600 16px/1.15 var(--head); letter-spacing: -.01em; }
+.st-text small { font: 500 13px/1.35 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-reveal .st-get { display: inline-flex; align-items: center; gap: 7px; font-variant-numeric: tabular-nums; }
+.st-state { position: relative; display: inline-flex; align-items: center; gap: 7px; min-width: 96px; min-height: 40px; padding: 0 14px; border-radius: 999px; font: 600 12.5px/1 var(--sans); font-variant-numeric: tabular-nums; overflow: hidden; box-shadow: inset 0 0 0 1.5px var(--hair-2); justify-content: center; isolation: isolate; white-space: nowrap; }
+.st-state i { position: absolute; inset: 0; z-index: -1; background: var(--paper); transform-origin: left; transition: scale .3s; }
+.st-empty { font-size: 14px; }
+.sp-tag.sp-new { background: var(--paper); color: var(--ink); box-shadow: 0 2px 8px rgb(90 0 6 / .4); }
+@media (max-width: 560px) { .st-item { grid-template-columns: 80px minmax(0, 1fr); } .st-item > :last-child { grid-column: 2; justify-self: start; } .st-img { width: 80px; } }
+
+/* get and remove: pressed, working, done */
+.menu-reveal :is(.gl-btn, .sp-more, .sp-fav, .mn-tool, .mn-close):not(:disabled):active { scale: .93; }
+.st-state { animation: st-on .32s var(--spring); }
+.st-state.in { background: var(--ink); color: var(--paper); box-shadow: none; }
+.st-item.going .st-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .28) 50%, transparent 70%) 0 / 220% 100%; animation: sp-load 1.1s linear infinite; }
+.sp-card.going .sp-pick { opacity: .45; pointer-events: none; transition: opacity .2s; }
+.sp-card.going .sp-drop { opacity: 1; background: var(--red); color: var(--paper); cursor: progress; box-shadow: 0 0 0 1.5px var(--ink); }
+.sp-card.going .sp-drop svg { animation: st-shake .5s ease-in-out infinite; }
+.sp-going { left: 10px; top: 10px; bottom: auto; z-index: 2; animation: st-on .25s var(--spring); }
+@keyframes st-on { from { scale: .82; opacity: 0; } }
+@keyframes st-shake { 25% { rotate: -9deg; } 75% { rotate: 9deg; } }
+
+/* scrolling: a card rises out of the edge it comes in at and sinks into the one it leaves by, and its picture slides
+   a little slower than the page. Tied to the scrollbar and drawn by the compositor, so it costs no script */
+/* a box that hides its overflow counts as a scroller, and the cards would be timed by that one: these let the page do it */
+.menu-reveal .sp-body { overflow: visible; }
+.mn-card :is(.sp-img, .st-img) { overflow: clip; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-lite]) .app:not(.reduced) .mn-card :is(.sp-card, .st-item) { animation: mn-deal linear both; animation-timeline: view(); animation-range: entry 0% entry 100%, exit 0% exit 100%; animation-name: mn-deal, mn-sink; }
+    :root:not([data-lite]) .app:not(.reduced) .mn-card :is(.sp-card, .st-item) .sp-img img { height: 116%; animation: mn-slow linear both; animation-timeline: view(); }
+  }
+}
+@keyframes mn-deal { from { opacity: .12; translate: 0 54px; scale: .88; } }
+@keyframes mn-sink { to { opacity: .12; translate: 0 -26px; scale: .94; } }
+@keyframes mn-slow { from { translate: 0 -13%; } to { translate: 0 0; } }

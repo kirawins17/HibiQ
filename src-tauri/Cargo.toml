@@ -1,0 +1,70 @@
+[package]
+name = "hibiq"
+version = "0.2.7"
+description = "HibiQ desktop shell (Tauri)"
+edition = "2021"
+publish = false
+license = "MIT"
+
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2.13", features = ["tray-icon", "image-png"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-notification = "2"
+# TODO(updates): the updater needs a signing key pair the owner creates. Until then the
+# plugin is wired behind the off-by-default `updater` feature and nothing is checked or downloaded.
+tauri-plugin-updater = { version = "2", optional = true, default-features = false, features = ["native-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# search and OAuth token calls only; Windows' own TLS (schannel) keeps the GNU build free of C code
+reqwest = { version = "0.12", default-features = false, features = ["native-tls", "json", "gzip"] }
+tokio = { version = "1", default-features = false, features = ["time", "sync"] }
+tiny_http = "0.12"
+# Cast (src/cast.rs): the speaker's TLS and the mDNS question; both were already built for other crates
+native-tls = "0.2"
+socket2 = "0.6"
+webview2-com = "0.39"
+sha2 = "0.10"
+base64 = "0.22"
+getrandom = "0.3"
+# the Cast stream's process loopback answers Windows through a small COM object (windows::core::implement)
+windows-core = "0.62"
+windows-future = "0.3"
+rusty-leveldb = "3"
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_System_Power",
+  "Win32_System_Com",
+  "Win32_System_Threading",
+  "Win32_Media_Audio",
+  "Win32_Media_Audio_Endpoints",
+  "Media_Control",
+  "Storage_Streams",
+  "Foundation_Collections",
+  "Win32_Devices_Display",
+  "Win32_Graphics_Gdi",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_System_Variant",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_Com_StructuredStorage",
+] }
+
+[features]
+updater = ["dep:tauri-plugin-updater"]
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "unwind"
+
+

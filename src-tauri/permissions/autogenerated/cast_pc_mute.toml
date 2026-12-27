@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-cast-pc-mute"
+description = "Enables the cast_pc_mute command without any pre-configured scope."
+commands.allow = ["cast_pc_mute"]
+
+[[permission]]
+identifier = "deny-cast-pc-mute"
+description = "Denies the cast_pc_mute command without any pre-configured scope."
+commands.deny = ["cast_pc_mute"]

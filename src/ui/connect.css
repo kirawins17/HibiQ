@@ -1,0 +1,32 @@
+/* ---------- start page: wordmark hero, one action, the rest folded away ---------- */
+/* main: the game's start card is a .start too */
+main.start { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; width: min(900px, calc(100vw - 32px)); max-height: 100%; overflow-y: auto; padding: 32px 4px; scrollbar-width: none; }
+.start::-webkit-scrollbar { display: none; }
+.start-mark { margin: 0 0 6px; line-height: 0; }
+.start-mark img { display: block; width: min(560px, 86vw); height: auto; transition: width 380ms cubic-bezier(.2, .8, .2, 1); }
+.start.more .start-mark img { width: min(400px, 70vw); }
+.start-lede { margin: 0 0 26px; font: 500 clamp(17px, 1.6vw, 21px)/1.35 var(--font-wide); letter-spacing: -0.01em; color: var(--ink); text-wrap: balance; }
+.start-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.start-small, .start-more { font: 650 15px/1 var(--font-wide); cursor: pointer; border: 0; transition: transform 160ms cubic-bezier(.34, 1.56, .64, 1), background 160ms, box-shadow 160ms; }
+.start-small:active, .start-more:active { transform: scale(.97); }
+.start :focus-visible { outline: 2px solid #ff3b30; outline-offset: 3px; }
+.start-note { margin: 14px 0 0; max-width: 46em; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); text-wrap: balance; }
+.start-more { display: inline-flex; align-items: center; gap: 6px; margin-top: 22px; min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 13.5px; color: var(--ink); background: transparent; }
+.start-credits { margin-top: 12px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; font: 650 13.5px/1 var(--font-wide); color: var(--ink); background: transparent; cursor: pointer; }
+.start-more:hover { color: var(--ink); background: rgb(255 255 255 / .05); }
+.start-more svg { transition: transform 240ms; }
+.start-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.start-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: min(720px, 100%); margin-top: 10px; text-align: left; animation: start-ways-in 320ms cubic-bezier(.2, .8, .2, 1); }
+@keyframes start-ways-in { from { opacity: 0; transform: translateY(-6px); } }
+.start-way { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; align-content: start; padding: 16px; border-radius: 22px; background: var(--pane-lit), rgb(20 12 14 / .5); box-shadow: var(--pane-rim); }
+.start-way > svg { color: #ff5a4f; margin-top: 1px; }
+.start-way h2 { margin: 0 0 4px; font: 650 14.5px/1.3 var(--font-wide); color: var(--ink); }
+.start-way p { margin: 0 0 12px; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.start-small { min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 13.5px; color: var(--ink); background: rgb(255 255 255 / .1); }
+.start-small:hover { background: rgb(255 255 255 / .16); }
+.start-error { color: #ffc2b8; }
+@media (max-width: 860px) { .start-ways { grid-template-columns: 1fr; max-width: 520px; } }
+@media (max-height: 640px) { .start-mark img { width: min(400px, 70vw); } .start-lede { margin-bottom: 18px; } }
+@media (prefers-reduced-motion: reduce) { .start-ways { animation: none; } .start-mark img { transition: none; } }
+
+/* the cold-start logo moment sits over everything and lets clicks through (a click skips it) */

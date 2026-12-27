@@ -1,0 +1,276 @@
+/* Now-playing bar (src/ui/Transport.tsx): a floating, album-tinted glass dock.
+   Left: art + title/artist. Centre: transport over scrubber. Right: volume and secondary actions.
+   Narrow widths fold the secondary actions into a "more" popover. */
+.transport {
+  --tp-tint: var(--accent, #c9a27a);
+  position: absolute; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 7;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 540px) minmax(0, 1fr); align-items: center; column-gap: 22px;
+  width: min(1120px, calc(100vw - 168px)); padding: 12px 20px 12px 12px; border-radius: 28px; color: #f6efe6;
+  background:
+    radial-gradient(120% 160% at 0% 0%, color-mix(in oklab, var(--tp-tint) 30%, transparent), transparent 60%),
+    radial-gradient(90% 140% at 100% 100%, color-mix(in oklab, var(--tp-tint) 16%, transparent), transparent 60%),
+    rgba(14, 12, 13, 0.5);
+  backdrop-filter: var(--bend, blur(30px)) saturate(1.6); /* --bend: src/ui/Bend.tsx */
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.16), 0 22px 60px -18px rgba(0, 0, 0, 0.6), 0 10px 40px -22px color-mix(in oklab, var(--tp-tint) 70%, transparent);
+  transition: opacity 520ms ease, translate 620ms cubic-bezier(0.22, 1, 0.36, 1), scale 620ms cubic-bezier(0.22, 1, 0.36, 1), filter 520ms ease;
+}
+@media (prefers-reduced-transparency: reduce) { .transport { background: rgba(18, 16, 15, 0.96); backdrop-filter: none; } }
+/* auto-hide when idle; any pointer or key activity brings it back (App toggles .idle) */
+.idle .transport { opacity: 0; translate: -50% 18px; scale: 0.985; filter: blur(6px); pointer-events: none; }
+.idle .transport:has([data-state='open']) { opacity: 1; translate: -50% 0; scale: 1; filter: none; pointer-events: auto; }
+.reduced .transport { transition: opacity 200ms ease; filter: none; scale: 1; }
+.app.reduced.idle .transport { translate: -50% 0; }
+
+/* left: now playing */
+.dock-now { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.dock-art {
+  position: relative; flex: none; width: 58px; height: 58px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; cursor: pointer; background: color-mix(in oklab, var(--tp-tint) 30%, #171315);
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.6), 0 0 26px -6px color-mix(in oklab, var(--tp-tint) 55%, transparent); transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 260ms;
+}
+.dock-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* the cover sits in the bar's glass: its rim takes the bar's colour and light instead of a hard edge */
+.dock-art::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 0 0 1px color-mix(in oklab, var(--tp-tint) 46%, transparent), inset 0 0 12px 1px color-mix(in oklab, var(--tp-tint) 34%, rgba(20, 14, 16, 0.55)); }
+.dock-art:hover { transform: scale(1.06); box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55), 0 0 0 2px color-mix(in oklab, var(--tp-tint) 70%, white); }
+.dock-art:active { transform: scale(0.97); }
+.dock-art.on { box-shadow: 0 0 0 2px var(--tp-tint), 0 0 24px color-mix(in oklab, var(--tp-tint) 60%, transparent); }
+.dock-meta { min-width: 0; }
+.dock-meta p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dock-title { font-size: 15px; font-weight: 680; letter-spacing: -0.01em; }
+.dock-artist { margin-top: 3px !important; font-size: 12.5px; opacity: 0.68; }
+
+/* centre: buttons over scrubber */
+.tp-center { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; }
+.transport-buttons { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.tbtn {
+  display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 999px; border: 0; background: none; color: inherit; cursor: pointer;
+  transition: background 150ms, transform 150ms, opacity 150ms, color 150ms;
+}
+.tbtn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
+.tbtn:active:not(:disabled) { transform: scale(0.92); }
+.tbtn:disabled { opacity: 0.35; cursor: default; }
+.tbtn:focus-visible, .dock-art:focus-visible, .tp-center .gl-slider-thumb:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--tp-tint) 60%, white); outline-offset: 2px;
+}
+.tbtn.small { width: 36px; height: 36px; opacity: 0.72; }
+.tbtn.small:hover:not(:disabled) { opacity: 1; }
+.tbtn.small.on { opacity: 1; color: color-mix(in oklab, var(--tp-tint) 60%, white); }
+.tbtn.main {
+  width: 52px; height: 52px; margin: 0 4px; background: linear-gradient(180deg, #fff, #eadfce); color: #171312;
+  box-shadow: 0 6px 20px -4px color-mix(in oklab, var(--tp-tint) 75%, transparent), inset 0 -2px 4px rgba(0, 0, 0, 0.12);
+}
+.tbtn.main:hover:not(:disabled) { background: #fff; transform: scale(1.06); }
+.tbtn.main:active:not(:disabled) { transform: scale(0.95); }
+
+.transport-seek { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 11.5px; }
+.transport-seek .seek { flex: 1; }
+.tnum { font-variant-numeric: tabular-nums; opacity: 0.7; min-width: 34px; letter-spacing: 0.01em; }
+.transport-seek .tnum:last-child { text-align: right; }
+.transport .gl-slider { height: 20px; }
+.transport .gl-slider-track { height: 4px; background: rgba(255, 255, 255, 0.18); transition: height 160ms; }
+.transport .gl-slider:hover .gl-slider-track, .transport .gl-slider:focus-within .gl-slider-track { height: 6px; }
+.transport .gl-slider-range { background: linear-gradient(90deg, color-mix(in oklab, var(--tp-tint) 55%, white), #fff); }
+.transport .gl-slider-thumb { width: 12px; height: 12px; box-shadow: 0 0 0 4px color-mix(in oklab, var(--tp-tint) 35%, transparent), 0 2px 6px rgba(0, 0, 0, 0.4); scale: 0; transition: scale 160ms; }
+.transport .gl-slider:hover .gl-slider-thumb, .transport .gl-slider:focus-within .gl-slider-thumb, .transport .gl-slider[data-dragging] .gl-slider-thumb { scale: 1; }
+.transport .gl-slider[data-disabled] { opacity: 0.4; }
+
+/* right: volume + secondary */
+.tp-right { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; }
+.transport.locked .tp-center .tbtn, .transport.locked .transport-seek { opacity: 0.45; }
+
+/* more popover (narrow widths) */
+.tp-pop {
+  z-index: 30; display: grid; gap: 10px; padding: 12px; min-width: 220px; border-radius: 20px; color: #f6efe6;
+  background: var(--pane-lit), var(--pane); backdrop-filter: var(--pane-blur); box-shadow: var(--pane-rim), 0 20px 50px rgba(0, 0, 0, 0.5);
+  animation: tp-pop-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tp-pop .tp-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tp-pop .gl-slider-track { background: rgba(255, 255, 255, 0.2); }
+.tp-pop .gl-slider-range { background: color-mix(in oklab, var(--accent, #c9a27a) 55%, white); }
+.tp-pop .gl-slider-thumb { width: 12px; height: 12px; box-shadow: none; }
+.tp-pop .tbtn:focus-visible { outline: 2px solid color-mix(in oklab, var(--accent, #c9a27a) 60%, white); outline-offset: 2px; }
+@keyframes tp-pop-in { from { opacity: 0; translate: 0 6px; scale: 0.97; } }
+
+/* compact: art + title, controls, then the scrubber across the full width */
+.transport.compact {
+  grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'now btns more' 'seek seek seek'; row-gap: 6px; column-gap: 6px;
+  width: calc(100vw - 20px); bottom: max(10px, env(safe-area-inset-bottom)); padding: 10px 12px 8px 76px; border-radius: 24px;
+}
+.transport.compact .dock-now { grid-area: now; gap: 8px; }
+.transport.compact .dock-art { width: 46px; height: 46px; border-radius: 12px; }
+.transport.compact .dock-title { font-size: 14px; }
+.transport.compact .dock-artist { font-size: 12px; }
+.transport.compact .tp-center { display: contents; }
+.transport.compact .transport-buttons { grid-area: btns; gap: 2px; }
+.transport.compact .transport-seek { grid-area: seek; }
+.transport.compact .tbtn.main { width: 46px; height: 46px; margin: 0 2px; }
+.transport.compact .tp-right { grid-area: more; }
+
+/* tall screens get a larger bar so it stays in proportion to the lyrics */
+@media (min-width: 1900px) { .transport { zoom: 1.2; } }
+@media (min-width: 2500px) { .transport { zoom: 1.6; } }
+@media (min-width: 3400px) { .transport { zoom: 2; } }
+
+@media (prefers-reduced-motion: reduce) { .transport { transition: opacity 200ms ease; } .tp-pop { animation: none; } .transport .gl-slider-thumb, .dock-art { transition: none; } }
+
+/* ---------- 3.6.1: the full bar ----------
+   Album-tinted liquid glass in two colours with a specular top edge, every control present, and
+   the ones the current source can't do dimmed with the reason as their tooltip. */
+.transport.rich {
+  --tp-tint2: var(--tp-tint);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 42%),
+    radial-gradient(120% 170% at 0% 0%, color-mix(in oklab, var(--tp-tint) 34%, transparent), transparent 62%),
+    radial-gradient(90% 150% at 100% 100%, color-mix(in oklab, var(--tp-tint2) 24%, transparent), transparent 60%),
+    rgba(14, 12, 13, 0.46);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 24px 64px -18px rgba(0, 0, 0, 0.65),
+    0 12px 44px -20px color-mix(in oklab, var(--tp-tint) 80%, transparent);
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 560px) minmax(0, 1fr);
+}
+.transport.rich .dock-now { gap: 12px; }
+.transport.rich .dock-art.playing { box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.6), 0 0 30px -4px color-mix(in oklab, var(--tp-tint) 72%, transparent); }
+.dock-source { display: flex; align-items: center; gap: 6px; margin-top: 6px !important; overflow: visible !important; }
+.tp-src, .tp-lyr {
+  display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 999px; border: 0;
+  font: 600 10.5px/1 var(--ui, system-ui); letter-spacing: 0.02em; color: inherit; white-space: nowrap;
+}
+.tp-src { background: rgba(255, 255, 255, 0.08); opacity: 0.8; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+.tp-lyr { background: color-mix(in oklab, var(--tp-tint) 26%, rgba(255, 255, 255, 0.06)); cursor: pointer; transition: background 150ms; }
+.tp-lyr:hover { background: color-mix(in oklab, var(--tp-tint) 40%, rgba(255, 255, 255, 0.08)); }
+.tp-lyr[data-lyr='none'], .tp-lyr[data-lyr='error'] { background: rgba(255, 255, 255, 0.06); opacity: 0.7; }
+.tp-lyr:focus-visible { outline: 2px solid color-mix(in oklab, var(--tp-tint) 60%, white); outline-offset: 2px; }
+.transport.rich .tbtn.like { flex: none; margin-left: 2px; }
+.transport.rich .tbtn.like.on { color: color-mix(in oklab, #ff4f7b 70%, var(--tp-tint)); opacity: 1; }
+.transport.rich .tbtn.like.on svg { filter: drop-shadow(0 0 6px color-mix(in oklab, #ff4f7b 60%, transparent)); }
+.transport.rich .tbtn { position: relative; }
+.transport.rich .tbtn.off { opacity: 0.28; cursor: not-allowed; }
+.transport.rich .tbtn.off:hover { background: none; }
+.transport.rich .tbtn.off:active { transform: none; }
+.transport.rich .tbtn.main.off { opacity: 0.5; }
+.transport.rich .tbtn.main { background: linear-gradient(180deg, #fff, color-mix(in oklab, var(--tp-tint) 14%, #efe6da)); box-shadow: 0 8px 24px -6px color-mix(in oklab, var(--tp-tint) 85%, transparent), 0 0 0 4px color-mix(in oklab, var(--tp-tint) 16%, transparent), inset 0 -2px 4px rgba(0, 0, 0, 0.12); }
+.transport.rich .transport-buttons { gap: 8px; }
+.transport.rich .gl-slider-range { background: linear-gradient(90deg, color-mix(in oklab, var(--tp-tint) 70%, white), #fff); box-shadow: 0 0 10px color-mix(in oklab, var(--tp-tint) 55%, transparent); }
+.tp-badge {
+  position: absolute; top: 3px; right: 2px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 999px;
+  display: grid; place-items: center; font: 700 9px/1 var(--ui, system-ui); color: #140f10; background: color-mix(in oklab, var(--tp-tint) 55%, white);
+}
+
+/* More popover */
+.tp-group { display: grid; gap: 6px; }
+.tp-label { font: 600 10px/1 var(--mono, ui-monospace, monospace); letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.6; }
+.tp-chip {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1); color: inherit; font: 600 12.5px/1 var(--ui, system-ui); cursor: pointer; font-variant-numeric: tabular-nums;
+}
+.tp-chip:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); }
+.tp-chip.ghost { background: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+.tp-chip:disabled { opacity: 0.6; cursor: default; }
+.tp-chip:focus-visible, .tp-item:focus-visible { outline: 2px solid color-mix(in oklab, var(--accent, #c9a27a) 60%, white); outline-offset: 2px; }
+.tp-list { display: grid; gap: 2px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.tp-item { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 12px; background: none; color: inherit; font: 500 13.5px/1 var(--ui, system-ui); text-align: left; cursor: pointer; }
+.tp-item:hover { background: rgba(255, 255, 255, 0.1); }
+.tp-pop { min-width: 248px; }
+@media (prefers-reduced-motion: reduce) { .transport.rich .tbtn { transition: none; } }
+.transport.rich .dock-meta { flex: 1; }
+.transport.rich .tp-src { flex: none; }
+.transport.rich .tbtn.like { margin-left: 0; }
+/* narrow: art and song, the three main buttons, More; the seek line across. The old corner menu
+   button is gone (the top bar has More), so the bar no longer leaves room for it on the left. */
+.transport.rich.compact { grid-template-columns: minmax(0, 1fr) auto auto; padding-left: 12px; }
+.tp-fold { display: contents; }
+/* tiny: like and queue move into the + menu; the video keeps its button */
+@media (max-width: 560px) { .tp-fold > :not(.tp-video) { display: none !important; } }
+.tp-recheck { display: block; }
+.tp-recheck .tp-item { width: 100%; }
+.tp-recheck .tp-item:disabled { opacity: 0.5; cursor: default; background: none; }
+.tp-pop .tbtn.off { opacity: 0.28; cursor: not-allowed; }
+.tp-pop .tbtn.off:hover { background: none; }
+.tp-pop .tbtn.on { color: color-mix(in oklab, var(--accent, #c9a27a) 60%, white); opacity: 1; }
+/* the words clip themselves: clipping the whole group cut the cover and its glow off square */
+.transport.rich .dock-meta { overflow: hidden; }
+.transport.rich .dock-source { overflow: hidden !important; min-width: 0; }
+.transport.rich .tp-lyr { min-width: 0; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; }
+.transport.rich .tp-src { flex-shrink: 0; }
+
+/* Tags under the song never reach the seek row: one clipped line, laid out right to left so the
+   source tag (second in the DOM) wraps out of sight first, then the lyric tag shortens */
+.transport.rich .dock-source { flex-direction: row-reverse; justify-content: flex-end; flex-wrap: wrap; row-gap: 8px; height: 20px; max-width: 100%; }
+.transport.rich .tp-lyr { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; white-space: nowrap; }
+.transport.rich .tp-lyr svg { flex: none; }
+.transport.rich .tp-lyr-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.transport.rich .tp-src { max-width: 120px; white-space: nowrap; }
+.transport.rich .tp-src { display: block; line-height: 20px; overflow: hidden; text-overflow: ellipsis; }
+.transport.rich .tp-src { box-sizing: border-box; max-width: 84px; }
+
+/* the YouTube mini player's home */
+.transport.rich .tp-video.tucked { opacity: 1; }
+/* the right end keeps its buttons whole; the seek line gives way instead */
+.transport.rich:not(.compact) { grid-template-columns: minmax(58px, 1fr) minmax(200px, 460px) minmax(max-content, 1fr); }
+.tp-right .tbtn { flex: none; }
+.transport.rich .tp-right .vol { width: 80px; }
+/* 3.9: the bar's water (src/ui/water.ts), behind its buttons like the top bar's */
+.transport .tp-water { position: absolute; left: -14px; top: -14px; z-index: -1; pointer-events: none; }
+
+/* ---------- 3.12: the liquid (src/ui/bead.ts) ----------
+   One bead behind the buttons. The edge it is heading for moves fast and the one it leaves follows on a
+   spring, so it stretches across the gap and settles round the next button. It is painted, not blurred. */
+.tp-bead { --lead: 200ms cubic-bezier(.2, .9, .3, 1); --trail: 460ms linear(0, .12 12%, .5 30%, .9 48%, 1.06 60%, 1.05 68%, .99 84%, 1);
+  position: absolute; z-index: -1; left: 50%; right: 50%; top: 50%; height: 0; border-radius: 99px; pointer-events: none; opacity: 0; scale: .4;
+  background: radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, .3), transparent 60%), color-mix(in oklab, var(--tp-tint) 22%, rgba(255, 255, 255, .1));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -6px 10px -6px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(255, 255, 255, .1); transition: opacity 180ms, scale 200ms; }
+.tp-bead[data-on] { opacity: 1; scale: 1; transition: opacity 120ms, scale 420ms linear(0, .5 20%, 1.08 46%, .98 70%, 1); }
+.tp-bead[data-on][data-dir='right'] { transition: right var(--lead), left var(--trail), top var(--lead), height var(--lead); }
+.tp-bead[data-on][data-dir='left'] { transition: left var(--lead), right var(--trail), top var(--lead), height var(--lead); }
+.transport.rich .tbtn:not(.main, .fan-main):hover { background: none; }
+.tp-drop { position: absolute; width: 18px; height: 18px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 35% 28%, #fff, color-mix(in oklab, var(--tp-tint) 30%, #f4ece1) 70%); }
+.reduced .tp-bead[data-on] { transition: opacity 120ms; }
+@media (prefers-reduced-motion: reduce) { .tp-bead[data-on] { transition: opacity 120ms; } }
+
+/* the refresh lies on the lyric tag (Recheck.tsx SyncTag): one cell holds both, and the pointer or the keyboard swaps them */
+.transport.rich :is(.rc-tag, .pc-tag) { display: inline-grid; position: relative; }
+.rc-face, .rc-over, .pc-face, .pc-over { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; transition: opacity 160ms, translate 320ms cubic-bezier(.2, .8, .2, 1); }
+.rc-over, .pc-over { opacity: 0; translate: 0 70%; }
+.rc-over svg, .pc-over svg { transition: rotate 520ms cubic-bezier(.2, .8, .2, 1); }
+.rc-tag.is-idle:is(:hover, :focus-visible, [data-state='open']) .rc-face, .pc-tag.is-idle:is(:hover, :focus-visible) .pc-face { opacity: 0; translate: 0 -70%; }
+.rc-tag.is-idle:is(:hover, :focus-visible, [data-state='open']) .rc-over, .pc-tag.is-idle:is(:hover, :focus-visible) .pc-over { opacity: 1; translate: 0 0; }
+.rc-tag.is-idle:is(:hover, :focus-visible, [data-state='open']) .rc-over svg, .pc-tag.is-idle:is(:hover, :focus-visible) .pc-over svg { rotate: 180deg; }
+.transport.rich .rc-tag:focus-visible { outline-offset: -2px; }
+.rc-tag.is-busy { cursor: progress; }
+.rc-tag.is-fail { color: #f3c27a; }
+/* the source tag is a button too (PlayerTag.tsx): it looks again at which player plays */
+/* a button must not wrap out of sight: both stay on the line. At rest the source tag gives way first, down to
+   its refresh (clip, not hidden, keeps that as its least width); while it answers, the lyric tag does */
+.transport.rich .dock-source { flex-wrap: nowrap; }
+.transport.rich .pc-tag { overflow: clip; flex-shrink: 10; cursor: pointer; transition: background 150ms, max-width 240ms; }
+.transport.rich .pc-tag.is-idle .pc-over { min-width: max-content; }
+.transport.rich .pc-tag:not(.is-idle) { flex-shrink: 0; min-width: 0; }
+.transport.rich .dock-source:has(.pc-tag:not(.is-idle)) .tp-lyr { flex-shrink: 100; min-width: 28px; }
+/* too little room for both words (about 1150 px wide): at rest the source tag is just its refresh arrow, and
+   the lyric tag keeps its words; the name stays in the tooltip and for screen readers */
+.transport.rich .dock-source { container: tags / inline-size; }
+.pc-mini { display: none; }
+@container tags (max-width: 190px) {
+  .transport.rich .pc-tag.is-idle { width: 20px; padding: 0; flex-shrink: 0; }
+  .transport.rich .pc-tag.is-idle :is(.pc-face, .pc-over) { display: none; }
+  .transport.rich .pc-tag.is-idle .pc-mini { display: block; grid-area: 1 / 1; place-self: center; transition: rotate 520ms cubic-bezier(.2, .8, .2, 1); }
+  .transport.rich .pc-tag.is-idle:is(:hover, :focus-visible) .pc-mini { rotate: 180deg; }
+}
+.transport.rich .pc-tag:hover { background: rgba(255, 255, 255, 0.14); opacity: 1; }
+.transport.rich .pc-tag:not(.is-idle) { max-width: min(180px, calc(100% - 32px)); opacity: 1; }
+.transport.rich .pc-tag:focus-visible { outline: 2px solid color-mix(in oklab, var(--tp-tint) 60%, white); outline-offset: -2px; opacity: 1; }
+.pc-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pc-tag.is-busy { cursor: progress; }
+.pc-tag.is-fail { color: #f3c27a; }
+.rc-spin { animation: recheck-spin 900ms linear infinite; }
+/* what it opens: the player's own glass, in a drop over the tag */
+.rc-pop { position: relative; z-index: 30; display: flex; gap: 2px; padding: 4px; border-radius: 999px; transform-origin: var(--radix-popover-content-transform-origin); animation: rc-drop 420ms linear(0, .5 20%, 1.06 46%, .98 70%, 1); }
+.rc-pop button { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 15px; border: 0; border-radius: 999px; background: none; font: 600 13px/1 var(--ui, system-ui); cursor: pointer; }
+.rc-pop button:hover { background: rgba(255, 255, 255, .16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3); }
+.rc-pop button:focus-visible { outline: 2px solid color-mix(in oklab, var(--lq-tint) 60%, white); outline-offset: -2px; }
+@keyframes rc-drop { from { opacity: 0; scale: .6; translate: 0 14px; } }
+.reduced :is(.rc-pop, .rc-spin) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .rc-pop, .rc-spin { animation: none; } .rc-face, .rc-over, .rc-over svg, .pc-face, .pc-over, .pc-over svg, .pc-mini { transition: none; } }

@@ -1,0 +1,57 @@
+// Round 2 shell-features (re-test F39-3, F39-2): the mashup prompt toast in the real app (stubbed mashup lookup, no network search for it)
+import { launch, sleep } from '../tauri-launch.mjs'
+const OUT = 'reference/3.9-rounds/round-3/shell-features/'
+const app = await launch('src-tauri/target/release/hibiq.exe', { env: { HIBIQ_TEST_HOOKS: '1' } })
+process.on('uncaughtException', async (e) => { console.log('ERR', String(e.message).slice(0, 200)); await app.close(); process.exit(1) })
+let w = await app.page((u) => /^http:\/\/tauri\.localhost\/(index\.html)?(\?.*)?$/.test(u))
+await w.waitForLoadState('load')
+await w.evaluate(() => { localStorage.setItem('hibiq.settings', JSON.stringify({ state: { djMix: true, autoTransitions: true, startupIntro: false }, version: 5 })) })
+await w.reload(); await w.waitForLoadState('load'); await sleep(2500)
+const yt = (id, title, artist, durationMs) => ({ videoId: id, title, artist, rawTitle: `${artist} - ${title}`, channel: artist, thumb: '', durationMs })
+const SONG = yt('TUVcZfQe-Kw', 'Levitating', 'Dua Lipa', 230000)
+const PARTNER = yt('OiC1rgCPmUQ', 'Dance The Night', 'Dua Lipa', 177000)
+const MASH = { ...yt('JGwWNGJdvx8', 'Levitating (mashup)', 'Mashup Channel', 200000), rawTitle: 'Levitating x Dance The Night mashup' }
+const errs = []; w.on('pageerror', (e) => errs.push(e.message.slice(0, 150)))
+await w.evaluate(([m, p]) => {
+  window.__finds = 0
+  window.__hibiqTransitions = { findMashup: async () => (window.__finds++, { mashup: m, partner: p }), findTransition: async () => null }
+  window.__hibiqEndlessSources = { related: async () => Array.from({ length: 10 }, (_, i) => ({ key: `k${i}`, title: `Stand-in ${i}`, artist: `Artist ${i}`, durationMs: 200000, rank: 900000 - i })) }
+  window.__hibiqEndlessResolve = async () => ({ videoId: '60ItHLz5WEA', title: 'Faded', artist: 'Alan Walker', rawTitle: 'Alan Walker - Faded', channel: 'Alan Walker', thumb: '', durationMs: 212000 })
+}, [MASH, PARTNER])
+await w.evaluate((s) => window.__hibiqSearch.playNow(s), SONG)
+await sleep(6000)
+console.log('settings', await w.evaluate(() => localStorage.getItem('hibiq.settings')))
+await w.evaluate(() => window.__hibiqSearch.extend())
+await w.waitForSelector('.mash-ask', { timeout: 20000 })
+const m = (sel) => w.evaluate((s) => [...document.querySelectorAll(s)].map((e) => { const r = e.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) } }), sel)
+for (const [W, H] of [[1280, 800]]) {
+  await w.setViewportSize({ width: W, height: H }); await sleep(2500)
+  await w.mouse.move(W / 2, H / 2); await sleep(500)
+  console.log(`--- ${W}x${H}`, 'ask', JSON.stringify(await m('.mash-ask')), 'yes', JSON.stringify(await m('.mash-yes')), 'no', JSON.stringify(await m('.mash-no')))
+  console.log('   dock', JSON.stringify(await m('.dock, .player-bar, [class*=dock]:not([class*=dock-])')).slice(0, 300), 'tile', JSON.stringify(await m('.yt-win')), 'viewport', await w.evaluate(() => [innerWidth, innerHeight]))
+  const ob = await w.evaluate(() => { const a = document.querySelector('.mash-ask'); if (!a) return 'gone'; const r = a.getBoundingClientRect(); return { sw: a.scrollWidth, cw: a.clientWidth, right: Math.round(r.right), bottom: Math.round(r.bottom) } })
+  console.log('   overlap', JSON.stringify(await w.evaluate(() => { const t = document.querySelector('.yt-win').getBoundingClientRect(); const o = {}; for (const [n, sel] of [['ask', '.mash-ask'], ['yes', '.mash-yes'], ['no', '.mash-no']]) { const e = document.querySelector(sel); if (!e) { o[n] = 'gone'; continue } const r = e.getBoundingClientRect(); const ox = Math.max(0, Math.min(r.right, t.right) - Math.max(r.left, t.left)), oy = Math.max(0, Math.min(r.bottom, t.bottom) - Math.max(r.top, t.top)); const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); o[n] = { top: hit?.closest('.yt-win') ? 'TILE' : (hit?.className?.toString().slice(0, 25) || hit?.tagName), box: [r.x, r.y, r.width, r.height].map(Math.round), overlap: Math.round(ox) + 'x' + Math.round(oy), offscreen: r.bottom > innerHeight || r.right > innerWidth || r.left < 0 || r.top < 0 } } return o })))
+  console.log('   fit', JSON.stringify(ob))
+  await w.screenshot({ path: `${OUT}r2-mashup-${W}x${H}.png` })
+}
+// F39-2: DJ mix off while the question is up
+await w.setViewportSize({ width: 1280, height: 800 }); await sleep(600)
+await w.evaluate(() => window.__hibiqSearch.extend()).catch(() => {})
+await w.waitForSelector('.mash-ask', { timeout: 20000 }).catch(() => {})
+console.log('F39-2 ask up before:', await w.locator('.mash-ask').count(), 'queue', JSON.stringify(await w.evaluate(() => { const s = window.__hibiqSearchPlayer.getState(); return s.queue.slice(s.index + 1).map((x) => ({ t: x.title, tr: !!x.transition, s: !!x.surprise })) })))
+await w.mouse.move(640, 60); await sleep(500); console.log('queue btns', JSON.stringify(await w.evaluate(() => [...document.querySelectorAll('button[aria-label]')].map((b) => b.getAttribute('aria-label')).filter((l) => /queue|up next/i.test(l))))); await w.evaluate(() => document.querySelector('button[aria-label="Queue"]')?.click()); await sleep(1200)
+const sw = w.getByRole('switch', { name: /DJ mix/i })
+console.log('dj switch count', await sw.count(), 'checked', await sw.first().getAttribute('aria-checked'))
+await sw.first().click(); await sleep(800); await w.screenshot({ path: OUT + 'r3-mashup-queue-dj-off.png' })
+console.log('djMix now', await w.evaluate(() => JSON.parse(localStorage.getItem('hibiq.settings')).state.djMix))
+await w.keyboard.press('Escape'); await sleep(900)
+console.log('queue closed?', await w.locator('.switch-row, [role=switch]').count())
+console.log('F39-2 ask after DJ off:', await w.locator('.mash-ask').count())
+await w.screenshot({ path: OUT + 'r3-mashup-after-dj-off.png' })
+await w.evaluate(() => document.querySelector('.mash-yes')?.click()); await sleep(600)
+console.log('F39-2 queue after Yes (should be unchanged, no mashup):', JSON.stringify(await w.evaluate(() => { const s = window.__hibiqSearchPlayer.getState(); return s.queue.slice(s.index + 1).map((x) => ({ t: x.title, tr: !!x.transition, s: !!x.surprise })) })))
+const before = await w.evaluate(() => window.__finds)
+await w.evaluate(() => window.__hibiqSearch.extend()).catch(() => {}); await sleep(2500)
+console.log('F39-2 extend with DJ off: ask count', await w.locator('.mash-ask').count(), 'findMashup calls added', (await w.evaluate(() => window.__finds)) - before)
+console.log('errors', JSON.stringify([...new Set(errs)]))
+await app.close()

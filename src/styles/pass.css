@@ -1,0 +1,68 @@
+/* Boarding pass: overrides the old rules in styles.css (delete the "Boarding pass" block there). */
+.pass { display: grid; place-items: center; padding: 24px; perspective: 1400px; }
+.pass-jolt { width: min(1000px, 94vw); }
+.pass-card::before { content: ""; position: absolute; inset: 1.2em 1em -0.4em; border-radius: 30px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45); z-index: -1; }
+.pass-card { position: relative; display: grid; grid-template-columns: 1fr 13em; width: 100%; color: #17130f; font-size: calc(min(clamp(11px, 0.95vw, 19px) * var(--gl-size), max(11px, min(26px, 2.47vw))) * var(--fit, 1)); /* the card is 38 of these wide; --fit keeps it as tall as its room */ transform-style: preserve-3d; will-change: transform; }
+.pass-main, .pass-stub { --n: 0.9em; }
+.pass-main { text-align: left; position: relative; padding: 1.7em 2.2em 1.5em; border-radius: 26px 0 0 26px; background: linear-gradient(160deg, #fbf7ef, #f1eadd 70%, #ebe3d4); mask: radial-gradient(circle var(--n) at 100% 0, #0000 98%, #000), radial-gradient(circle var(--n) at 100% 100%, #0000 98%, #000); mask-composite: intersect; }
+.pass-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.78em; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 1.4em; }
+.pass-top-r { opacity: 0.5; }
+.pass-brand { display: inline-flex; align-items: center; gap: 0.6em; }
+.pass-brand b { width: 1.5em; height: 1.5em; border-radius: 50%; background: conic-gradient(from 20deg, #ff5fa8, #ffd34d, #4de0c4, #6c8bff, #ff5fa8); box-shadow: inset 0 0 0 0.25em rgba(255, 255, 255, 0.55); }
+.pass-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 1.5em; }
+.pass-right { text-align: right; }
+.pass-row > div:first-child { text-align: left; }
+.pass-label { margin: 0; font-size: 0.78em; font-weight: 600; opacity: 0.55; letter-spacing: 0.08em; text-transform: uppercase; }
+.pass-code { margin: 0.1em 0 0; font-size: 4.2em; font-weight: 800; letter-spacing: -0.03em; line-height: 0.95; }
+.pass-sub { margin: 0.2em 0 0; font-size: 0.95em; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 18em; }
+.pass-right .pass-sub { margin-left: auto; }
+.pass-plane { width: 7em; height: 1px; background: repeating-linear-gradient(90deg, #17130f 0 6px, transparent 6px 12px); margin-bottom: 1.6em; position: relative; }
+.pass-plane span { position: absolute; right: -6px; top: -5px; width: 0; height: 0; border-left: 10px solid #17130f; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.pass-grid { display: grid; grid-template-columns: 2fr 1.2fr 1fr; gap: 1.2em; margin-top: 1.5em; padding-top: 1em; border-top: 1px dashed rgba(23, 19, 15, 0.25); }
+.pass-val { margin: 0.15em 0 0; font-weight: 700; font-size: 1.1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.pass-lyric { margin-top: 1.2em; min-height: 2.6em; }
+.pass-lyric p { margin: 0; font-size: 2em; font-weight: 750; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.pass-progress { margin-top: 1.1em; height: 4px; border-radius: 4px; background: rgba(23, 19, 15, 0.12); overflow: hidden; }
+.pass-progress div { height: 100%; background: var(--gl-accent); transform-origin: left; }
+
+/* split-flap departure board */
+.pass-board { margin-top: 1.1em; padding: 0.7em 0.8em; border-radius: 0.8em; background: linear-gradient(#1c1a18, #12100f); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -2px 6px rgba(0, 0, 0, 0.6); display: grid; gap: 0.35em; font-family: var(--font-mono); }
+.pass-board-row { display: flex; gap: 0.9em; justify-content: space-between; opacity: 0.5; }
+.pass-board-row.on { opacity: 1; }
+.pass-flap { display: inline-flex; gap: 1px; perspective: 300px; }
+.pass-flap i { font-style: normal; display: block; width: 0.74em; height: 1.5em; line-height: 1.5em; text-align: center; font-size: 1em; font-weight: 700; color: #ffcf5c; border-radius: 3px; background: linear-gradient(#2a2724 49%, #0b0a09 50%, #24211e 51%); transform-origin: 50% 50%; white-space: pre; }
+.pass-board-row:not(.on) .pass-flap i { color: #c9b98f; }
+
+/* stub, perforation and tear */
+.pass-slot { position: relative; }
+.pass-stub { position: absolute; inset: 0; padding: 1.6em 1.3em; display: flex; flex-direction: column; gap: 1em; align-items: center; justify-content: space-between; border-radius: 0 26px 26px 0; background: linear-gradient(200deg, #f3ecdf, #e4dccb); mask: radial-gradient(circle var(--n) at 0 0, #0000 98%, #000), radial-gradient(circle var(--n) at 0 100%, #0000 98%, #000); mask-composite: intersect; transform-origin: 0 0; }
+.pass-stub::before { content: ''; position: absolute; left: 0; top: 1em; bottom: 1em; border-left: 2px dotted rgba(23, 19, 15, 0.4); }
+.pass-stub:not(.torn) { animation: pass-stub-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.pass-stub img:not(.pass-barcode) { width: 100%; aspect-ratio: 1; border-radius: 12px; object-fit: cover; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25); }
+.pass-sec { display: flex; flex-direction: column; align-items: center; gap: 0.1em; font-size: 0.78em; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.85; }
+.pass-sec b { font-size: 2.6em; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.pass-sec i { font-style: normal; font-size: 0.4em; opacity: 0.5; margin-left: 0.2em; }
+.pass-barcode { width: 100%; height: 3.4em; display: block; object-fit: fill; }
+.pass-stub.torn { z-index: 2; pointer-events: none; animation: pass-tear 1.25s cubic-bezier(0.4, 0, 0.9, 0.6) forwards; box-shadow: none; }
+@keyframes pass-stub-in { from { clip-path: inset(0 0 0 100%); opacity: 0.4; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+@keyframes pass-tear {
+  0% { transform: translate3d(0, 0, 0) rotate(0); opacity: 1; }
+  18% { transform: translate3d(14px, -10px, 20px) rotate(7deg); opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  100% { transform: translate3d(70px, 150%, 60px) rotate(34deg); opacity: 0; }
+}
+
+/* holographic foil */
+.pass-foil { position: absolute; inset: 0; pointer-events: none; border-radius: 26px; opacity: 0.24;
+  background:
+    linear-gradient(115deg, transparent 18%, rgba(255,79,163,.7) 30%, rgba(255,216,74,.6) 40%, rgba(77,232,201,.7) 50%, rgba(92,134,255,.7) 60%, rgba(199,91,255,.6) 70%, transparent 82%) 50% 50% / 260% 260% no-repeat,
+    repeating-linear-gradient(105deg, rgba(255, 255, 255, 0.5) 0 1px, transparent 1px 5px),
+    radial-gradient(circle at var(--sx, 50%) var(--sy, 40%), rgba(255, 255, 255, 0.0), transparent 60%);
+  mask: radial-gradient(circle var(--n, 0.9em) at calc(100% - 13em) 0, #0000 98%, #000), radial-gradient(circle var(--n, 0.9em) at calc(100% - 13em) 100%, #0000 98%, #000);
+  mask-composite: intersect; }
+.pass-foil::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle 20em at var(--sx, 50%) var(--sy, 40%), rgba(255, 255, 255, 0.35), transparent 70%); }
+.still .pass-foil { opacity: 0.25; }
+.still .pass-stub:not(.torn) { animation: none; }
+.still .pass-stub.torn { animation: pass-fade 0.6s forwards; }
+@keyframes pass-fade { to { opacity: 0; } }
+
+@media (max-width: 720px) { .pass-card { grid-template-columns: 1fr; } .pass-slot { display: none; } .pass-main { border-radius: 26px; mask: none; } .pass-code { font-size: 3em; } .pass-foil { mask: none; } }

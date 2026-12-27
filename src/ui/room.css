@@ -1,0 +1,53 @@
+/* Listen together: the host banner (room chip), reactions, members and the hamster picker. */
+.room-chip {
+  position: absolute; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); z-index: 8; display: flex; align-items: center; gap: 10px;
+  padding: 6px 8px 6px 6px; border-radius: 18px; color: #f6efe6; background: rgba(17, 11, 12, .84); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 12px 28px rgba(0, 0, 0, .35);
+  transition: opacity 500ms;
+}
+.shell .room-chip { top: 40px; }
+.idle .room-chip { opacity: .45; }
+.room-chip-text { display: grid; gap: 3px; min-width: 0; }
+.room-chip-text b { font: 650 13px/1.1 var(--ui, system-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+.room-chip-text small { font: 600 10.5px/1 var(--font-mono, monospace); letter-spacing: .12em; opacity: .7; }
+.room-chip-text small.away { color: #ffb36b; letter-spacing: .02em; font-family: var(--ui, system-ui); }
+.room-stack { display: flex; }
+.room-stack .av { margin-left: -8px; box-shadow: 0 0 0 2px rgba(17, 11, 12, .95); }
+.room-stack .av:first-child { margin-left: 0; }
+.room-more { margin-left: 4px; font: 600 11px/1 var(--ui, system-ui); opacity: .7; }
+.room-reacts { display: flex; gap: 0; padding-left: 6px; border-left: 1px solid rgba(255, 255, 255, .12); }
+.room-react { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: none; font-size: 20px; line-height: 1; cursor: pointer; }
+.room-react:hover { background: rgba(255, 255, 255, .1); }
+/* the search and listen buttons sit in the middle of the top: the room's bar gives way before it reaches them */
+@media (max-width: 1240px) { .room-stack { display: none; } .room-chip-text b { max-width: 110px; } }
+@media (max-width: 1020px) { .room-chip-text { display: none; } }
+@media (max-width: 780px) { .room-chip { translate: 0 64px; } .room-react { width: 40px; } }
+
+.reactions { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: 210px; z-index: 12; display: flex; flex-direction: column-reverse; gap: 8px; pointer-events: none; }
+.reaction { display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 14px; background: rgba(17, 11, 12, .84); color: #fff; animation: react-up 3s cubic-bezier(.22, 1, .36, 1) forwards; }
+.reaction-emoji { font-size: 22px; line-height: 1; }
+@keyframes react-up { 0% { opacity: 0; translate: 0 18px; scale: .85; } 12% { opacity: 1; translate: 0 0; scale: 1; } 80% { opacity: 1; } 100% { opacity: 0; translate: 0 -40px; } }
+.reactions.still .reaction { animation: react-fade 3s linear forwards; }
+@keyframes react-fade { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+
+/* members and the profile picker (inside the red menu) */
+.room-member .av { box-shadow: 0 0 0 1.5px var(--ink, #0a0909); }
+.room-me { display: flex; align-items: center; gap: 14px; }
+.room-me-text { display: grid; gap: 4px; min-width: 0; }
+.room-me-text b { font-size: 15px; }
+.room-me-text span { font-size: 12.5px; opacity: .92; }
+.av-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; max-height: 260px; overflow-y: auto; padding: 2px; scrollbar-width: thin; }
+.av-pick { display: grid; place-items: center; padding: 3px; border: 0; border-radius: 16px; background: none; cursor: pointer; }
+.av-pick[aria-checked='true'] { box-shadow: 0 0 0 2.5px var(--ink, #0a0909); background: rgba(255, 255, 255, .18); }
+.av-pick:focus-visible { outline: 2px solid var(--ink, #0a0909); outline-offset: 1px; }
+.bd-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.room-status { margin: 0; font-size: 12.5px; }
+
+/* hamster picker: each hamster once; the chosen one large on its backdrop beside the backdrop swatches */
+.hm-stage { display: flex; align-items: center; gap: 16px; margin-top: 12px; padding: 12px; border-radius: 18px; background: rgba(255, 255, 255, .08); }
+.hm-side { display: grid; gap: 8px; min-width: 0; }
+.hm-side .room-label { margin: 0; }
+.bd-swatch { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 15px; background: none; cursor: pointer; }
+.bd-swatch[aria-checked='true'] { box-shadow: 0 0 0 2.5px var(--ink, #0a0909); }
+.bd-swatch:focus-visible { outline: 2px solid var(--ink, #0a0909); outline-offset: 2px; }
+.hm-stage > .av { transition: transform 260ms cubic-bezier(.34, 1.56, .64, 1); }
+@media (max-width: 420px) { .hm-stage { flex-direction: column; align-items: flex-start; } }

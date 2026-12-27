@@ -1,0 +1,43 @@
+/* The credits (Credits.tsx): cards on four pages. In glass from the start page, in ink on the menu's red. */
+.cr { display: flex; flex-direction: column; gap: 18px; min-height: 0; flex: 1; }
+.cr-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; }
+.cr-thanks { flex: 1 1 380px; max-width: 66ch; margin: 0; font: 500 15px/1.5 var(--ui); text-wrap: pretty; }
+.cr-pages { flex: none; gap: 2px; padding: 4px; border-radius: 99px; }
+.cr-pages button { min-height: 38px; padding: 0 16px; border: 0; border-radius: 99px; background: none; font: 620 13px/1 var(--ui); cursor: pointer; }
+.cr-grid { columns: 270px; column-gap: 14px; margin: 0; padding: 0; list-style: none; animation: cr-in 420ms cubic-bezier(.22, 1, .36, 1); }
+@keyframes cr-in { from { opacity: 0; translate: 0 10px; } }
+/* a few long cards: side by side over the whole width */
+.cr-grid:not([data-page='styles']) { columns: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; align-items: start; }
+.cr-card { display: inline-block; width: 100%; margin: 0 0 14px; overflow: hidden; border-radius: 20px; background: linear-gradient(180deg, rgb(255 255 255 / .13), rgb(255 255 255 / .05) 60%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), inset 0 0 0 1px rgb(255 255 255 / .09); }
+.cr-pic { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.cr-text { padding: 14px 16px 16px; }
+.cr-card h4 { margin: 0 0 9px; font: 680 16px/1.2 var(--ui); letter-spacing: -.01em; }
+.cr-card p { margin: 0; font: 450 13px/1.5 var(--ui); opacity: .86; text-wrap: pretty; }
+.cr-people { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 11px; padding: 0; list-style: none; }
+.cr-people :is(a, span) { display: inline-block; padding: 6px 11px; border-radius: 13px; font: 600 12.5px/1.25 var(--ui); color: inherit; text-decoration: none; background: rgb(255 255 255 / .1); }
+/* someone you can visit: a button, like the rest */
+.cr-people a { background: linear-gradient(180deg, rgb(255 255 255 / .28), rgb(255 255 255 / .1)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .42), inset 0 0 0 1px rgb(255 255 255 / .14); transition: background-color 160ms, scale 320ms cubic-bezier(.34, 1.56, .64, 1); }
+.cr-people a:hover { background-color: rgb(255 255 255 / .2); }
+.cr-people a:active { scale: .95; }
+.cr :is(a, button):focus-visible, .cr-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* from the start page: over almost the whole window */
+.cr-host { position: absolute; inset: 0; z-index: 40; pointer-events: none; transition: background 420ms; }
+.cr-host.open { pointer-events: auto; background: rgb(4 3 3 / .34); }
+.lm.glassy.cr-pop { inset: clamp(14px, 4vh, 44px) clamp(14px, 4vw, 72px); max-width: 1480px; margin-inline: auto; }
+.lm.glassy.tinted.cr-pop { --lm-colour: color-mix(in oklab, var(--accent) 34%, #1c1013); } /* so large a pane swells up dark, without a flash */
+.shell .lm.glassy.cr-pop { top: max(44px, 4vh); }
+.cr-pop .cr { padding: 6px 0 0; }
+.cr-pop .cr-top { padding: 0 24px; }
+.cr-scroll { outline-offset: -2px; border-radius: 20px; }
+.cr-pop .cr-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 24px 10px; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .24) transparent; overscroll-behavior: contain; }
+
+/* on the menu's red paper: ink */
+.menu-reveal .cr-thanks { padding: 14px 16px; border-radius: 14px; background: var(--ink, #0a0909); color: var(--paper, #fbf6f1); }
+.menu-reveal .cr-card { background: linear-gradient(180deg, rgb(255 236 232 / .26), rgb(255 255 255 / .06)); box-shadow: inset 0 0 0 1.5px rgb(10 9 9 / .3); }
+.menu-reveal .cr-card p { opacity: 1; }
+.menu-reveal .cr-people span { background: rgb(10 9 9 / .1); }
+.menu-reveal .cr-people a { background: var(--ink, #0a0909); color: var(--paper, #fbf6f1); box-shadow: none; }
+
+.reduced :is(.cr-grid, .cr-people a) { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { .cr-grid, .cr-people a { animation: none; transition: none; } }

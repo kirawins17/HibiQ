@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-yt-refresh"
+description = "Enables the yt_refresh command without any pre-configured scope."
+commands.allow = ["yt_refresh"]
+
+[[permission]]
+identifier = "deny-yt-refresh"
+description = "Denies the yt_refresh command without any pre-configured scope."
+commands.deny = ["yt_refresh"]

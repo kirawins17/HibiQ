@@ -1,0 +1,201 @@
+/* Retro deck (src/ui/RetroDeck.tsx): a black brushed-aluminium hi-fi strip. Album art in a bezel, a
+   segment clock and song readout, a bar level display, keys that travel, a spun-metal volume knob.
+   Everything is painted once; only the readout and the level canvas change. */
+.retro-deck {
+  --rd-tint: var(--accent, #e3a35a);
+  --vfd: color-mix(in oklab, var(--rd-tint) 34%, #ffb04a);
+  --rd-metal: color-mix(in oklab, #2a2a2e 92%, var(--rd-tint));
+  position: absolute; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 7;
+  display: flex; align-items: center; gap: 14px; box-sizing: border-box;
+  width: min(1040px, calc(100vw - 168px)); height: 84px; padding: 11px 14px 11px 11px; border-radius: 14px; color: #e9e6e0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.09), transparent 22%, transparent 78%, rgba(0, 0, 0, 0.28)),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.026) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 7px),
+    linear-gradient(90deg, color-mix(in oklab, var(--rd-metal) 86%, black), var(--rd-metal) 28%, color-mix(in oklab, var(--rd-metal) 94%, white) 52%, var(--rd-metal) 74%, color-mix(in oklab, var(--rd-metal) 84%, black));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.6),
+    0 22px 50px -18px rgba(0, 0, 0, 0.75), 0 8px 34px -20px color-mix(in oklab, var(--rd-tint) 60%, transparent);
+  transition: opacity 520ms ease, translate 620ms cubic-bezier(0.22, 1, 0.36, 1), scale 620ms cubic-bezier(0.22, 1, 0.36, 1), filter 520ms ease;
+  user-select: none;
+}
+/* auto-hide when idle, like the bar */
+.idle .retro-deck { opacity: 0; translate: -50% 18px; scale: 0.985; filter: blur(6px); pointer-events: none; }
+.idle .retro-deck:has([data-state='open']) { opacity: 1; translate: -50% 0; scale: 1; filter: none; pointer-events: auto; }
+.reduced .retro-deck { transition: opacity 200ms ease; filter: none; scale: 1; }
+.app.reduced.idle .retro-deck { translate: -50% 0; }
+
+.retro-deck :focus-visible { outline: 2px solid color-mix(in oklab, var(--rd-tint) 55%, white); outline-offset: 3px; }
+
+/* ---- album art in a recessed bezel ---- */
+.rd-art {
+  position: relative; flex: none; width: 62px; height: 62px; padding: 3px; border: 0; border-radius: 9px; cursor: pointer;
+  background: linear-gradient(180deg, #0c0c0d, #19191b); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.rd-art img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; transition: filter 200ms, scale 220ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+/* the bezel throws its shade onto the cover, so a bright one does not sit on top of it */
+.rd-art::after { content: ''; position: absolute; inset: 3px; border-radius: 6px; pointer-events: none; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6), inset 0 0 0 1px color-mix(in oklab, var(--rd-tint) 38%, rgba(0, 0, 0, 0.55)), inset 0 0 10px color-mix(in oklab, var(--rd-tint) 22%, rgba(0, 0, 0, 0.5)); }
+.rd-art:hover img { filter: brightness(1.08); scale: 1.03; }
+.rd-art:active img { scale: 0.97; }
+.rd-art.on { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 0 1.5px color-mix(in oklab, var(--rd-tint) 70%, white); }
+
+/* ---- vacuum-fluorescent readout behind smoked glass ---- */
+.rd-window {
+  position: relative; flex: 1; min-width: 0; height: 62px; box-sizing: border-box; padding: 8px 14px 7px; border-radius: 8px;
+  display: flex; align-items: stretch; gap: 16px; overflow: hidden; color: var(--vfd);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  background: radial-gradient(120% 160% at 50% 0%, color-mix(in oklab, var(--rd-tint) 9%, #0d100f), #040505 70%);
+  box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.95), inset 0 0 0 1px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+/* the phosphor mesh and a glass glare, both static */
+.rd-window::before, .rd-window::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
+.rd-window::before { background: radial-gradient(circle at 1px 1px, rgba(0, 0, 0, 0.42) 0.6px, transparent 0.9px) 0 0 / 2px 2px; }
+.rd-window::after { background: linear-gradient(172deg, rgba(255, 255, 255, 0.075) 0 34%, transparent 34.5%); }
+.rd-line { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rd-window, .rd-title span, .rd-time { text-shadow: 0 0 6px color-mix(in oklab, var(--vfd) 55%, transparent); }
+.rd-clock { flex: none; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; padding-right: 14px; border-right: 1px solid color-mix(in oklab, var(--vfd) 16%, transparent); }
+.rd-song { flex: 1; min-width: 0; display: grid; grid-template-rows: 1fr 1fr; align-items: center; }
+.rd-digits { display: block; height: 29px; width: auto; fill: currentColor; filter: drop-shadow(0 0 3px color-mix(in oklab, var(--vfd) 55%, transparent)); }
+.rd-digits .off { opacity: 0.08; }
+.rd-time.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* the deck's state, in the Q's red: unlit words stay faintly visible, like a real display */
+.rd-ann { display: flex; gap: 8px; font-size: 10px; line-height: 1; font-weight: 700; letter-spacing: 0.05em; color: #ff5348; }
+.rd-ann b { font-weight: inherit; opacity: 0.16; text-shadow: none; }
+.rd-ann b.lit { opacity: 1; text-shadow: 0 0 5px rgba(255, 83, 72, 0.6); }
+.rd-est { flex: none; font-size: 10px; font-weight: 700; opacity: 0.8; }
+.rd-title { position: relative; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 14px; font-weight: 600; letter-spacing: 0.02em; }
+.rd-title > span { display: inline-block; white-space: pre; }
+.rd-title.scrolls { mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); }
+.retro-deck.playing:not(.still) .rd-title.scrolls > span { animation: rd-marquee var(--dur, 9s) ease-in-out infinite alternate; }
+.idle .retro-deck .rd-title > span { animation-play-state: paused; }
+@keyframes rd-marquee { 0%, 14% { translate: 0 0; } 86%, 100% { translate: calc(-1 * var(--dist, 0px)) 0; } }
+.rd-time { flex: none; min-width: 38px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; }
+.rd-time.rem { text-align: right; }
+
+/* seek: a segmented fluorescent bar */
+.rd-seek { position: relative; flex: 1; display: flex; align-items: center; height: 18px; touch-action: none; cursor: pointer; }
+.rd-seek-track { position: relative; flex: 1; height: 6px; background: repeating-linear-gradient(90deg, color-mix(in oklab, var(--vfd) 14%, transparent) 0 3px, transparent 3px 5px); }
+.rd-seek-range { position: absolute; height: 100%; background: repeating-linear-gradient(90deg, var(--vfd) 0 3px, transparent 3px 5px); filter: drop-shadow(0 0 3px color-mix(in oklab, var(--vfd) 70%, transparent)); }
+.rd-seek-thumb { display: block; width: 4px; height: 14px; border-radius: 1px; background: var(--vfd); box-shadow: 0 0 6px var(--vfd); opacity: 0; transition: opacity 140ms; }
+.rd-seek:hover .rd-seek-thumb, .rd-seek:focus-within .rd-seek-thumb, .rd-seek[data-dragging] .rd-seek-thumb { opacity: 1; }
+.rd-seek-thumb:focus-visible { outline: 2px solid var(--vfd); outline-offset: 2px; }
+.rd-seek[data-disabled] { cursor: default; opacity: 0.5; }
+
+/* ---- the level display, behind the same smoked glass ---- */
+.rd-levels { position: relative; flex: none; width: 148px; height: 62px; box-sizing: border-box; padding: 8px 9px; border-radius: 8px; color: var(--vfd);
+  background: linear-gradient(172deg, rgba(255, 255, 255, 0.07) 0 34%, transparent 34.5%), #060707; box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.95), inset 0 0 0 1px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.09); }
+.rd-levels canvas { display: block; width: 100%; height: 100%; }
+
+/* ---- mechanical piano keys ---- */
+.rd-keys {
+  flex: none; display: flex; gap: 3px; padding: 6px 4px 8px; border-radius: 8px;
+  background: linear-gradient(180deg, #070708, #141416); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+.rd-key {
+  --lip: 7px;
+  position: relative; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; cursor: pointer;
+  border-radius: 4px 4px 6px 6px; color: #29292c; translate: 0 calc(var(--lip) * -0.5);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 2px),
+    linear-gradient(180deg, #f6f6f4, #d8d9d9 46%, #bcbdbf);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(0, 0, 0, 0.14), 0 var(--lip) 0 #707276, 0 calc(var(--lip) + 3px) 6px rgba(0, 0, 0, 0.6);
+  /* down at once under the finger, back up on its spring */
+  transition: translate 210ms cubic-bezier(0.3, 1.9, 0.5, 1), box-shadow 160ms ease-out, background 160ms;
+}
+.rd-key:active:not(:disabled) { transition-duration: 45ms; transition-timing-function: ease-out; }
+.rd-key svg { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.7)); }
+.rd-key:hover:not(:disabled) { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 2px), linear-gradient(180deg, #fff, #e2e3e3 46%, #c5c6c8); }
+.rd-key:active:not(:disabled) { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 2px), linear-gradient(180deg, #d2d3d3, #c3c4c5 46%, #a9aaac); translate: 0 calc(var(--lip) * 0.5); box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0, 0, 0, 0.14), 0 0 0 #707276, 0 1px 2px rgba(0, 0, 0, 0.6); }
+/* the play key latches down while the deck plays */
+.rd-key.play[data-latched] { translate: 0 calc(var(--lip) * 0.15); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(0, 0, 0, 0.14), 0 calc(var(--lip) * 0.35) 0 #707276, 0 2px 3px rgba(0, 0, 0, 0.6); }
+.rd-key.play[data-latched]:active:not(:disabled) { translate: 0 calc(var(--lip) * 0.5); box-shadow: inset 0 1px 0 #fff, 0 0 0 #707276, 0 1px 2px rgba(0, 0, 0, 0.6); }
+.rd-led { position: absolute; top: 5px; left: 50%; translate: -50% 0; width: 10px; height: 3px; border-radius: 2px; background: #6d6157; box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.5); }
+.rd-key.play[data-latched] .rd-led { background: color-mix(in oklab, var(--rd-tint) 60%, #ffd28a); box-shadow: 0 0 6px color-mix(in oklab, var(--rd-tint) 70%, #ffb347); }
+.rd-key.play svg { margin-top: 4px; }
+.rd-key:disabled { cursor: default; color: rgba(41, 41, 44, 0.35); }
+.retro-deck.locked .rd-key { opacity: 0.55; }
+
+/* ---- the volume knob: one piece of spun aluminium with a knurled skirt and a red dot ---- */
+.rd-knob { --k: 62px; position: relative; flex: none; width: var(--k); height: var(--k); border-radius: 50%; cursor: grab; touch-action: none; display: grid; place-items: center; }
+.rd-knob:active { cursor: grabbing; }
+/* printed scale: 11 marks over 270 degrees */
+.rd-knob::before { content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: repeating-conic-gradient(from -136deg, rgba(233, 230, 224, 0.6) 0 2deg, transparent 2deg 27deg);
+  mask: radial-gradient(closest-side, transparent 91%, #000 92% 99%, transparent 100%), conic-gradient(from -137deg, #000 0 274deg, transparent 274deg);
+  mask-composite: intersect; }
+.rd-knob-cap { position: relative; width: 82%; height: 82%; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, #8d8e91 0 2.5deg, #2c2c2f 2.5deg 5deg);
+  box-shadow: 0 7px 10px rgba(0, 0, 0, 0.7), 0 2px 2px rgba(0, 0, 0, 0.7); transition: box-shadow 140ms; }
+.rd-knob:active .rd-knob-cap { box-shadow: 0 4px 6px rgba(0, 0, 0, 0.75), 0 1px 1px rgba(0, 0, 0, 0.7); }
+/* the light on the brushed face comes from the room: it does not turn with the knob */
+.rd-knob-cap::before { content: ''; position: absolute; inset: 3px; border-radius: 50%;
+  background:
+    conic-gradient(from 34deg, rgba(255, 255, 255, 0.75), rgba(40, 40, 44, 0.3) 13%, rgba(255, 255, 255, 0.28) 25%, rgba(30, 30, 34, 0.42) 38%, rgba(255, 255, 255, 0.7) 50%, rgba(40, 40, 44, 0.3) 63%, rgba(255, 255, 255, 0.28) 75%, rgba(30, 30, 34, 0.42) 88%, rgba(255, 255, 255, 0.75)),
+    repeating-radial-gradient(circle, #c9cacc 0 0.7px, #adaeb1 0.7px 1.5px);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8), inset 0 -1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.55); }
+.rd-knob-mark { position: absolute; inset: 0; rotate: calc(-135deg + var(--v, 0.5) * 270deg); transition: rotate 90ms ease-out; }
+.rd-knob-mark::after { content: ''; position: absolute; left: calc(50% - 3px); top: 13%; width: 6px; height: 6px; border-radius: 50%;
+  background: #e8261c; box-shadow: inset 0 1px 1px rgba(90, 0, 0, 0.8), 0 0.5px 0 rgba(255, 255, 255, 0.7); }
+.rd-knob:focus-visible { outline-offset: 1px; border-radius: 50%; }
+
+/* ---- small round push buttons (mute, shuffle, repeat, re-check) ---- */
+.rd-aux { flex: none; display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 28px); gap: 6px; }
+.rd-push, .retro-deck .recheck, .rd-pop .recheck {
+  display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; opacity: 1;
+  color: #cfccc6; background: radial-gradient(circle at 50% 30%, #3e3e42, #1c1c1f 70%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 0 #0b0b0c, 0 5px 5px rgba(0, 0, 0, 0.55);
+  transition: translate 70ms, box-shadow 70ms, color 150ms;
+}
+.rd-push:hover:not(:disabled), .retro-deck .recheck:hover:not(:disabled), .rd-pop .recheck:hover:not(:disabled) { color: #fff; background: radial-gradient(circle at 50% 30%, #48484d, #222226 70%); }
+.rd-push:active:not(:disabled), .retro-deck .recheck:active:not(:disabled), .rd-pop .recheck:active:not(:disabled) { translate: 0 3px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75), inset 0 1px 2px rgba(0, 0, 0, 0.5); }
+.rd-push.on { color: color-mix(in oklab, var(--rd-tint, var(--accent)) 55%, #ffd9a0); }
+.retro-deck .recheck:disabled, .rd-pop .recheck:disabled, .rd-push:disabled { opacity: 0.4; cursor: default; }
+.retro-deck .recheck svg, .rd-pop .recheck svg { width: 15px; height: 15px; }
+
+/* more popover (narrow widths) */
+.rd-pop {
+  z-index: 30; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; color: #e9e6e0;
+  --rd-tint: var(--accent, #e3a35a);
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.026) 0 1px, transparent 1px 3px),
+    color-mix(in oklab, #222225 92%, var(--rd-tint));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.6), 0 20px 50px rgba(0, 0, 0, 0.55);
+  animation: rd-pop-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rd-pop .rd-knob { --k: 52px; }
+@keyframes rd-pop-in { from { opacity: 0; translate: 0 6px; scale: 0.97; } }
+
+/* ---- compact: one row, meters and the small buttons fold away ---- */
+.retro-deck.compact {
+  width: calc(100vw - 20px); height: 70px; bottom: max(10px, env(safe-area-inset-bottom)); gap: 10px; padding: 8px 12px 8px 76px; border-radius: 12px;
+}
+.retro-deck.compact .rd-art { width: 52px; height: 52px; }
+.retro-deck.compact .rd-window { height: 52px; padding: 6px 10px 5px; }
+.retro-deck.compact .rd-title { font-size: 12.5px; }
+.retro-deck.compact .rd-time { font-size: 11px; min-width: 32px; }
+.retro-deck.compact .rd-keys { padding: 4px 3px 6px; }
+.retro-deck.compact .rd-key { width: 40px; height: 40px; --lip: 5px; }
+.retro-deck.compact .rd-knob { --k: 50px; }
+.retro-deck.compact .rd-levels { width: 96px; height: 52px; padding: 7px; }
+.retro-deck.compact .rd-digits { height: 24px; }
+.retro-deck.compact .rd-clock { padding-right: 10px; }
+.retro-deck.compact .rd-window { gap: 10px; }
+@media (max-width: 600px) {
+  .retro-deck.compact { gap: 8px; padding-right: 10px; }
+  .retro-deck.compact .rd-digits { height: 20px; }
+  .retro-deck.compact .rd-time.rem { display: none; }
+  .retro-deck.compact .rd-key { width: 36px; }
+}
+
+/* large screens: keep it in proportion to the lyrics, like the bar */
+@media (min-width: 1900px) { .retro-deck { zoom: 1.2; } }
+@media (min-width: 2500px) { .retro-deck { zoom: 1.6; } }
+@media (min-width: 3400px) { .retro-deck { zoom: 2; } }
+
+@media (prefers-reduced-transparency: reduce) { .rd-window::after { background: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .retro-deck { transition: opacity 200ms ease; }
+  .rd-knob-mark, .rd-key, .rd-art img { transition: none; }
+  .rd-title > span { animation: none !important; }
+  .rd-pop { animation: none; }
+}

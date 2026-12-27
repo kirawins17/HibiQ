@@ -1,0 +1,25 @@
+/* Change style (src/ui/StyleWheel.tsx): names on the rim of a wheel whose hub is off the right edge */
+.style-wheel { position: absolute; top: 0; right: 0; bottom: 0; width: min(430px, 88vw); z-index: 38; color: #f6efe6; }
+/* its ground (WheelJelly.tsx): over the lyrics, under the edge glow and the player, the whole height of the window */
+.wheel-jelly { position: absolute; top: 0; right: 0; bottom: 0; width: min(620px, 100vw); z-index: 4; pointer-events: none; }
+.wheel-jelly canvas { display: block; width: 100%; height: 100%; }
+.wheel-jelly[data-plain] { background: linear-gradient(90deg, transparent, rgba(8, 6, 8, .8) 55%); }
+/* the player stays in reach */
+.app:is(.player-bar, .player-retro) .style-wheel { bottom: 128px; }
+.sw-list { position: absolute; inset: 0 0 84px; overflow: hidden; cursor: grab; touch-action: none; user-select: none; outline: none; -webkit-mask: linear-gradient(transparent, #000 22%, #000 78%, transparent); mask: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+.sw-list:active { cursor: grabbing; }
+.sw-name {
+  position: absolute; top: 50%; right: 64px; padding: 8px 0; transform-origin: 100% 50%; white-space: nowrap; cursor: pointer;
+  font: 650 clamp(26px, 2.5vw, 44px)/1.15 var(--font-display); letter-spacing: -.02em;
+  color: color-mix(in oklab, #fff calc(var(--near, 0) * 100%), rgba(246, 239, 230, .6)); will-change: transform, opacity;
+}
+.sw-name:hover { color: #fff; }
+/* the notch the chosen name rests against; it doubles as the focus mark */
+.style-wheel::after { content: ''; position: absolute; right: 30px; top: calc(50% - 42px); width: 18px; height: 3px; border-radius: 2px; translate: 0 -50%; background: color-mix(in oklab, var(--accent) 60%, white); opacity: .5; transition: opacity .2s; }
+/* lit while the name against it is the one that is locked in */
+.style-wheel[data-locked]::after { opacity: 1; }
+.style-wheel:has(.sw-list:focus-visible)::after { background: #fff; outline: 2px solid #fff; outline-offset: 3px; }
+.sw-blurb, .sw-keys { position: absolute; right: 64px; margin: 0; text-align: right; pointer-events: none; }
+.sw-blurb { bottom: 58px; font: 500 14px/1.35 var(--ui, system-ui); max-width: 290px; }
+.sw-keys { bottom: 30px; font: 500 12px/1 var(--ui, system-ui); opacity: .8; }
+.sw-keys kbd { margin-left: 10px; padding: 3px 6px; border-radius: 6px; background: rgba(255, 255, 255, .14); font: 600 11px/1 var(--ui, system-ui); }

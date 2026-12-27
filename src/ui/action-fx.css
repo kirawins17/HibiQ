@@ -1,0 +1,25 @@
+/* actions shown where they happen (ActionFx.tsx). Above the menu and the search sheet, under the video, which is never covered */
+.afx { position: fixed; inset: 0; z-index: 94; pointer-events: none; overflow: hidden; }
+.afx-x { position: absolute; display: block; }
+.afx-cover { position: absolute; inset: 0; border-radius: 12px; overflow: hidden; display: grid; place-items: center; background: #2a1c1f; color: #fff; box-shadow: 0 14px 30px -8px rgb(0 0 0 / .7), inset 0 0 0 1px rgb(255 255 255 / .18); }
+.afx-cover img { width: 100%; height: 100%; object-fit: cover; }
+.afx-cover b { font: 700 20px/1 var(--ui, system-ui); }
+.afx-tag, .afx-mark {
+  position: absolute; display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 13px; border-radius: 11px; box-sizing: border-box; white-space: nowrap;
+  background: #171214; color: #fbf6f1; font: 600 13px/1 var(--ui, system-ui); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14), 0 10px 26px -8px rgb(0 0 0 / .65);
+}
+.afx-tag { opacity: 0; }
+.afx-mark { transform: translate(-50%, -100%); animation: afx-pop 1.25s cubic-bezier(.2, .8, .2, 1) both; }
+.afx-mark svg { flex: none; }
+.afx-mark path { fill: none; stroke: #ff5a5f; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: afx-draw .42s .12s ease-out forwards; }
+.afx-mark.is-heart path { animation: afx-draw .42s .06s ease-out forwards, afx-fill .3s .42s forwards; }
+@keyframes afx-draw { to { stroke-dashoffset: 0; } }
+@keyframes afx-fill { to { fill: #ff5a5f; } }
+@keyframes afx-pop {
+  0% { opacity: 0; transform: translate(-50%, -40%) scale(.6); }
+  14% { opacity: 1; transform: translate(-50%, -108%) scale(1.05); }
+  24%, 78% { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -135%) scale(.97); }
+}
+.afx-mark.still { animation: none; }
+.afx-mark.still path { animation: none; stroke-dashoffset: 0; }

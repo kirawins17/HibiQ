@@ -1,0 +1,14 @@
+/* Paint: watercolour plates on cotton paper (Paint.tsx). The sheet's light is baked into the canvas. */
+.paint.wc { background: #f3ede2; overflow: hidden; color: #2b2520; }
+.wc-sheet { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.wc-ink { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; pointer-events: none; }
+.wc-caption {
+  position: absolute; left: clamp(44px, 3.4vw, 56px); right: clamp(20px, 3.4vw, 56px); bottom: var(--bar-safe);
+  display: flex; align-items: baseline; gap: .9em; pointer-events: none;
+  font-family: var(--font-serif-editorial); font-size: clamp(12px, 1.05vw, 16px); letter-spacing: .02em;
+  color: rgba(70, 60, 50, .62);
+}
+.wc-title { font-style: italic; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-artist { max-width: 28vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-artist::before { content: ''; display: inline-block; width: 1.6em; height: 1px; margin: 0 .7em .3em 0; background: currentColor; opacity: .5; }
+.wc-plate { margin-left: auto; font-variant-numeric: oldstyle-nums; font-variant-caps: all-small-caps; letter-spacing: .08em; }

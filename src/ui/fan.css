@@ -1,0 +1,42 @@
+/* The player's + menu (src/ui/Fan.tsx). Items ride a curve that starts at the +'s centre; each one is
+   anchored on its icon, so the icons draw the curve and the labels read off to the left. */
+.fan { position: relative; flex: none; display: grid; place-items: center; }
+.fan-main span { display: grid; place-items: center; }
+.transport.rich .fan-main { width: 40px; height: 40px; background: rgba(255, 255, 255, .1); }
+.transport.rich .fan-main:hover { background: rgba(255, 255, 255, .17); }
+.fan[data-state='open'] .fan-main { background: #f4ece1; color: #171312; }
+.fan[data-state='open'] .fan-main:hover { background: #fff; }
+.fan-items { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 2; }
+.fan-item {
+  position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 3px 0 14px; border: 0; border-radius: 20px; white-space: nowrap; cursor: pointer;
+  offset-path: path('M 0 0 C -4 -110 -30 -210 -26 -330 C -24 -400 -14 -450 -4 -500'); offset-rotate: 0deg; offset-anchor: calc(100% - 20px) 50%; transform-origin: calc(100% - 20px) 50%;
+  background: color-mix(in oklab, var(--tp-tint, #c9a27a) 12%, #171315); color: #f6efe6; font: 600 14px/1 'Chillax', var(--ui, system-ui);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), 0 8px 18px -8px rgba(0, 0, 0, .7);
+}
+.fan-ico { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, .11); transition: background 140ms, color 140ms; }
+.fan-item:hover .fan-ico, .fan-item:focus-visible .fan-ico { background: #f4ece1; color: #171312; }
+.fan-item.on .fan-ico { background: color-mix(in oklab, var(--tp-tint, #c9a27a) 55%, white); color: #171312; }
+.fan-item:focus-visible, .fan-main:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.fan-item.off { color: rgba(246, 239, 230, .62); }
+.fan-item.off .fan-ico { opacity: .55; }
+.fan-label { display: flex; align-items: center; gap: 8px; }
+.fan-label kbd { padding: 3px 6px; border-radius: 6px; background: rgba(255, 255, 255, .12); font: 600 11px/1 var(--ui, system-ui); }
+/* dims the lyrics behind the labels so they read over any style */
+.fan-shade { position: absolute; right: -150px; bottom: -120px; width: 520px; height: 620px; pointer-events: none; z-index: 1; background: radial-gradient(closest-side, rgba(8, 6, 8, .66), rgba(8, 6, 8, .4) 45%, transparent); clip-path: inset(0 0 178px 0); }
+.transport:has(.fan[data-state='open']) { z-index: 36; }
+.fan > .fan-main { position: relative; z-index: 3; }
+
+/* ---- the bloom: a bead leaves the +, lands, and stretches into its label; closing, it beads up first ---- */
+.fan-item { clip-path: inset(-10px -10px -10px -10px round 30px); }
+.fan:not(.still) .fan-item { animation: fan-stretch 420ms linear(0, .2 14%, .74 36%, 1.03 56%, 1.01 72%, 1) calc(150ms + var(--i) * 30ms) both; }
+@keyframes fan-stretch { from { clip-path: inset(0 0 0 calc(100% - 40px) round 20px); } to { clip-path: inset(-10px -10px -10px -10px round 30px); } }
+.fan:not(.still)[data-state='closed'] .fan-item { animation: none; clip-path: inset(0 0 0 calc(100% - 40px) round 20px); transition: clip-path 110ms ease-in; }
+/* the neck of liquid that joins the + to the first beads, thins and snaps */
+.fan-neck { position: absolute; left: calc(50% - 17px); bottom: calc(50% + 10px); width: 34px; max-height: 46px; z-index: 2; pointer-events: none; transform-origin: 50% 100%;
+  background: radial-gradient(60% 100% at 0 30%, transparent 99%, #f4ece1) 0 0 / 50.5% 100% no-repeat, radial-gradient(60% 100% at 100% 30%, transparent 99%, #f4ece1) 100% 0 / 50.5% 100% no-repeat;
+  mask: linear-gradient(0deg, #000 30%, transparent 92%); animation: fan-neck 260ms cubic-bezier(.3, .6, .4, 1) both; }
+@keyframes fan-neck { 0% { scale: 1 0; } 45% { scale: 1 .9; opacity: 1; } 80% { scale: .2 1; opacity: 1; } 100% { scale: 0 1; opacity: 0; } }
+.fan:not(.still)[data-state='open'] .fan-main { animation: fan-push 440ms cubic-bezier(.3, .7, .3, 1); }
+.fan:not(.still)[data-used][data-state='closed'] .fan-main { animation: fan-gulp 520ms 130ms cubic-bezier(.3, .7, .3, 1); }
+@keyframes fan-push { 25% { scale: 1.14 .84; } 55% { scale: .94 1.1; } }
+@keyframes fan-gulp { 30% { scale: 1.2 1.16; } 58% { scale: .94 .96; } 80% { scale: 1.03 1.02; } }

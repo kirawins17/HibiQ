@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-pack-get"
+description = "Enables the pack_get command without any pre-configured scope."
+commands.allow = ["pack_get"]
+
+[[permission]]
+identifier = "deny-pack-get"
+description = "Denies the pack_get command without any pre-configured scope."
+commands.deny = ["pack_get"]

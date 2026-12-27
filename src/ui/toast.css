@@ -1,0 +1,24 @@
+.toast-slot { display: grid; justify-items: center; }
+.toast {
+  display: flex; align-items: center; gap: 11px; max-width: min(440px, calc(100vw - 40px), var(--notice-w, 9999px)); min-height: 42px; padding: 0 18px; border-radius: 15px; box-sizing: border-box;
+  color: #f8f1e8; font: 600 13.5px/1.35 var(--ui, system-ui); transform-origin: 50% 0;
+  background: linear-gradient(120deg, color-mix(in oklab, var(--accent) 26%, transparent), transparent 70%), rgb(26 21 23 / .95);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12), inset 0 1px 0 rgb(255 255 255 / .16), 0 16px 34px -12px rgb(0 0 0 / .6);
+}
+.toast.with-art { padding: 6px 16px 6px 6px; }
+.toast img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; }
+.toast span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.toast i { display: grid; place-items: center; }
+.toast .heart { color: #ff5c86; }
+.toast .heart-off { opacity: .7; }
+/* the mashup question: the same pill as a toast, with its two answers */
+.toast.mash-ask { gap: 10px; min-height: 52px; padding: 0 7px 0 20px; border-radius: 19px; font-size: 14.5px; pointer-events: auto; }
+.toast.mash-ask button { min-width: 56px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; color: inherit; font: inherit; cursor: pointer; background: rgb(255 255 255 / .1); transition: background 140ms; }
+.toast.mash-ask button:hover { background: rgb(255 255 255 / .18); }
+.toast.mash-ask .mash-yes { background: color-mix(in oklab, var(--accent) 55%, rgb(26 21 23)); }
+.toast.mash-ask .mash-yes:hover { background: color-mix(in oklab, var(--accent) 70%, rgb(26 21 23)); }
+.toast.mash-ask button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* Beside the video window (which is drawn above everything and never moves): the question takes the
+   strip Notices.tsx left for it, with its answers on a second line when they do not fit. */
+.notices[data-tight] .toast.mash-ask { flex-wrap: wrap; justify-content: flex-end; padding: 8px 6px 6px 14px; }
+.notices[data-tight] .toast.mash-ask > span { flex: 1 1 100%; white-space: normal; overflow: visible; }

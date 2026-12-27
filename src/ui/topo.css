@@ -1,0 +1,6 @@
+/* contour lines over the ambient light (Topo.tsx): barely there, a touch clearer behind the album cover */
+.topo { position: absolute; left: -48px; top: -48px; width: calc(100% + 96px); height: calc(100% + 96px); pointer-events: none; opacity: .085; transition: opacity 1.2s ease; will-change: transform; }
+.topo[data-album] { opacity: .13; }
+.topo[data-home] { opacity: .26; }
+/* Constellation is a sky: no map in it */
+.topo[data-off] { opacity: 0; visibility: hidden; transition: opacity 1.2s ease, visibility 0s 1.2s; }

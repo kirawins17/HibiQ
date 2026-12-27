@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-np-unsubscribe"
+description = "Enables the np_unsubscribe command without any pre-configured scope."
+commands.allow = ["np_unsubscribe"]
+
+[[permission]]
+identifier = "deny-np-unsubscribe"
+description = "Denies the np_unsubscribe command without any pre-configured scope."
+commands.deny = ["np_unsubscribe"]

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vespera</title>
+<meta name="claude:search" content="A cozy 3D world you walk through in the browser: a valley of cherry trees, snowy mountains, a lake, floating islands and a campfire under a drifting nebula sky. Original lo-fi songs play while their lyrics float in front of you and then fall into the grass. Your footsteps leave notes you can replay, and facing a colour in the sky recolours the whole valley. A Three.js exploration game.">
+<link rel="preload" href="fonts/sail-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link href="fonts/fraunces.css" rel="stylesheet"><link href="fonts/lyric-fonts.css" rel="stylesheet">
+<style>
+@font-face{font-family:Sail;src:url(fonts/sail-latin-400-normal.woff2) format("woff2");font-display:block}
+:root{--ink:#f7f2ea;--soft:rgba(247,242,234,.72);--gold:#ffd9a0;--glass:rgba(24,20,34,.42);--rim:rgba(255,255,255,.2);--ui:Fraunces,Georgia,serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#120e1c;color:var(--ink);font:16px/1.5 var(--ui)}
+canvas{display:block;touch-action:none}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%),var(--glass);backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35);border:1px solid var(--rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 30px rgba(6,4,14,.35)}
+body.low .glass{backdrop-filter:none;-webkit-backdrop-filter:none;--glass:rgba(24,20,34,.8)}
+button{font:600 15px var(--ui);color:var(--ink);border:1px solid var(--rim);border-radius:14px;padding:10px 20px;cursor:pointer;min-height:40px;background:rgba(255,255,255,.07);transition:transform .12s,background .15s,border-color .15s,box-shadow .15s}
+button:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.36)}
+button:active,button.hit{transform:scale(.955);background:rgba(255,217,160,.3);border-color:var(--gold)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+/* ---- the way in: the last light behind three ridges ---- */
+#start{position:fixed;inset:0;overflow:auto;display:grid;place-items:safe center;padding:20px;z-index:9;transition:opacity 1.2s;background:#1a1330 linear-gradient(#17112c 0%,#3b2350 34%,#8c3f5c 58%,#e08a5c 74%,#f6c07c 82%,#2a1a38 82.1%)}
+#start svg{position:absolute;left:0;bottom:0;width:100%;height:46%}
+#start.off{opacity:0;pointer-events:none}
+.card{position:relative;max-width:640px;text-align:center;padding:34px 38px;border-radius:26px}
+h1{font:400 clamp(64px,13vw,118px)/1.05 Sail,var(--ui);margin:0 0 4px;color:#fff4e2;text-shadow:0 3px 26px rgba(255,170,110,.55)}
+h1 span{display:inline-block;animation:wave 4.6s ease-in-out infinite;animation-delay:calc(var(--i)*.22s)}
+@keyframes wave{50%{transform:translateY(-.07em) rotate(-1.5deg)}}
+.sub{font-style:italic;color:var(--soft);margin:0;font-size:19px}
+#prog{font-size:14px;color:var(--soft);margin:20px 0 0}
+#ask{margin:26px auto 0}#ask p{margin:0 0 12px;font-size:17px}
+#ask div{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+#ask button{display:grid;align-content:start;gap:3px;border-radius:16px;padding:14px 16px;text-align:left}
+#ask b{font-size:20px;color:var(--gold)}#ask span{font-weight:400;font-size:13.5px;line-height:1.4;color:rgba(247,242,234,.88)}
+#ask button.on{background:rgba(255,217,160,.24);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 26px rgba(255,190,120,.35)}
+#ask button.on b::after{content:" \2713"}
+#ask.done button:not(.on){opacity:.4}
+/* ---- in the valley ---- */
+#hud{position:fixed;left:18px;bottom:18px;z-index:5;max-height:calc(100vh - 36px);display:flex;flex-direction:column;align-items:flex-start;pointer-events:none}#hud>*{flex:none;pointer-events:auto}#hud>#sheet{flex:0 1 auto;min-height:0;box-sizing:border-box;max-height:calc(100vh - 146px)}
+#hud button{color:var(--ink)}
+/* everything lives behind one round button: the cover, with the song's progress running round it */
+#menu{position:relative;width:64px;height:64px;min-height:0;padding:7px;border-radius:50%;border-color:transparent;display:grid;place-items:center;transition:opacity .6s,transform .18s cubic-bezier(.2,1.4,.4,1)}
+#menu:hover{transform:scale(1.06)}#menu>*{grid-area:1/1}
+#cov{width:50px;height:50px;border-radius:50%;object-fit:cover;background:linear-gradient(140deg,#ffb27a,#b2476d 55%,#3c2a5c);transition:opacity .2s,filter .3s}#menu.off #cov{filter:saturate(.4) brightness(.7)}
+#menu svg{position:absolute;inset:-1px;width:64px;height:64px;transform:rotate(-90deg);fill:none;stroke:rgba(255,255,255,.2);stroke-width:3}#ring{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:0 1}
+#menu #x{inset:20px;width:24px;height:24px;transform:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;opacity:0;transition:opacity .2s}
+#menu kbd{position:absolute;right:-13px;bottom:-3px;background:rgba(20,14,30,.86);opacity:0;transition:opacity .2s}#menu:hover kbd,#menu:focus-visible kbd,#menu.new kbd{opacity:1}
+#hud.open #x{opacity:1}#hud.open #cov{opacity:.3}#hud.open #menu kbd{opacity:0}
+#card{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:1px 14px;align-items:center;margin-bottom:12px}
+#art{grid-row:1/3;width:58px;height:58px;border-radius:13px;object-fit:cover;background:linear-gradient(140deg,#ffb27a,#b2476d 55%,#3c2a5c)}
+#np,#who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}#np{font-weight:600;font-size:18px;align-self:end}#who{font-size:13.5px;color:var(--soft);align-self:start}
+#line{grid-column:1/4;grid-row:3;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums;margin-top:8px}#line i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}#line b{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--gold)}
+#keys{grid-column:3;grid-row:1/3;display:flex;gap:7px}#keys button{width:46px;height:42px;padding:0;border-radius:13px;display:grid;place-items:center}#keys svg,.tile svg,#like svg{width:18px;height:18px;fill:currentColor}
+#like.on{color:#ff8ea6;border-color:#ff8ea6}
+kbd{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 6px;border:1px solid rgba(255,217,160,.42);border-bottom-width:2px;border-radius:6px;background:rgba(10,7,18,.34);font:600 11.5px/1 var(--ui);color:var(--gold);white-space:nowrap}
+#leave{display:block;margin:7px 0 0 2px;opacity:0;transition:opacity .2s;line-height:1.3;font-size:12.5px;text-shadow:0 1px 4px #000,0 0 10px rgba(0,0,0,.6)}
+#hud.open #leave,#menu:hover+#leave,#menu:focus-visible+#leave{opacity:1}
+#sheet{width:min(720px,calc(100vw - 36px));margin-bottom:10px;padding:14px;border-radius:22px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent;transform-origin:0 100%;animation:grow .2s cubic-bezier(.2,1.2,.4,1);--glass:rgba(24,20,34,.66)}
+#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{display:grid;grid-template-columns:20px 1fr auto;gap:1px 9px;align-items:center;text-align:left;padding:9px 11px;border-radius:14px;min-height:56px}
+.tile svg{grid-row:1/3;color:var(--gold)}.tile b{font-size:14px;white-space:nowrap;line-height:1.25}.tile span{grid-column:2/4;font-weight:400;font-size:13px;color:var(--soft);line-height:1.25}
+.tile.on{background:rgba(255,217,160,.2);border-color:rgba(255,217,160,.6)}
+/* every control is one kind of row: what it does, how it stands now, its key. Rows you can press light up */
+#rows{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin-top:12px}
+#rows h2{font:600 13px/1 var(--ui);color:var(--gold);margin:12px 0 5px;padding:0 9px}
+#rows ul{list-style:none;margin:0;padding:0}
+.row{display:flex;align-items:center;gap:8px;width:100%;min-height:28px;padding:2px 9px;border:1px solid transparent;border-radius:9px;background:none;font:500 14px/1.25 var(--ui);color:var(--ink);text-align:left}
+.row>:first-child{flex:1}.row em{font-style:normal;font-size:13px;color:var(--soft)}.row .val{display:inline;min-width:0;height:auto;padding:0;border:0;background:none;font:500 13px/1.25 var(--ui);color:var(--soft)}
+button.row:hover{background:rgba(255,255,255,.1);border-color:var(--rim)}button.row:active,button.row.hit{transform:none;background:rgba(255,217,160,.3);border-color:var(--gold)}
+#sheet button:focus-visible{outline-width:2px;outline-offset:1px}
+@keyframes grow{from{opacity:0;transform:translateY(12px) scale(.96)}}
+body.idle #hud:not(.open) #menu:not(:hover):not(:focus-visible){opacity:.55}
+/* the round map and the frames a second */
+#side{position:fixed;right:16px;top:16px;z-index:5;display:grid;justify-items:center;gap:6px;pointer-events:none}
+#map{width:148px;height:148px;border-radius:50%;padding:5px}#map canvas{width:136px;height:136px;border-radius:50%;image-rendering:pixelated}
+#place{font-size:13px;padding:2px 12px;border-radius:99px}#fps{font:600 12px/1 var(--ui);font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:99px}
+/* notices */
+#toast{position:fixed;top:22px;left:50%;transform:translate(-50%,-14px);opacity:0;transition:opacity .3s,transform .45s cubic-bezier(.2,1.3,.4,1);z-index:6;display:flex;align-items:center;gap:12px;max-width:min(560px,calc(100vw - 370px));padding:9px 18px 9px 9px;border-radius:18px;font-size:16px;line-height:1.35;pointer-events:none}
+#toast::before{content:attr(data-kind);flex:none;font:600 12.5px/1 var(--ui);color:#2a1a10;background:var(--gold);padding:8px 11px;border-radius:11px}
+#toast[data-kind=Hint]::before{background:#bfe3ff}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#esc{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:11;padding:14px 24px;border-radius:18px;font-size:18px;opacity:0;pointer-events:none;transition:opacity .15s}#esc.on{opacity:1}
+body.low::after{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(6,10,14,.42))}
+@media(max-width:760px){#toast{top:auto;bottom:210px;max-width:92vw}#map{width:104px;height:104px}#map canvas{width:92px;height:92px}}
+@media(max-width:560px){#ask div{grid-template-columns:1fr}#card{grid-template-columns:58px minmax(0,1fr)}#keys{grid-column:1/3;grid-row:4;margin-top:8px}#line{grid-column:1/3}#keys button{flex:1}}
+body:has(#hud.open) #toast{left:auto;right:16px;top:auto;bottom:16px;transform:none;max-width:min(420px,calc(100vw - 120px))}
+@media(max-width:920px){body:has(#hud.open) #side{visibility:hidden}}
+@media(max-width:760px){body:has(#hud.open) #toast{visibility:hidden}}
+@media(max-width:700px){#tiles{grid-template-columns:1fr 1fr}#rows{grid-template-columns:1fr}}
+@media(max-height:620px){#sheet{padding:10px}}
+@media(pointer:coarse){#hud button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){#sheet,h1 span{animation:none}#hud,#toast,#start,button{transition:none}}
+</style></head><body>
+<div id="start"><svg viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path fill="#5a2c52" d="M0 210C150 120 260 190 390 150s220-110 360-40 210 20 330-20 250-40 360 60v250H0z"/><path fill="#3a2046" d="M0 270c140-60 250 10 400-20s240-90 390-40 230 50 350 10 210-30 300 20v160H0z"/><path fill="#1c1230" d="M0 330c180-50 320 10 520-10s300-50 480-10 300 30 440-10v100H0z"/></svg><div class="card glass">
+<h1 aria-label="Vespera"><span style="--i:0" aria-hidden="true">V</span><span style="--i:1" aria-hidden="true">e</span><span style="--i:2" aria-hidden="true">s</span><span style="--i:3" aria-hidden="true">p</span><span style="--i:4" aria-hidden="true">e</span><span style="--i:5" aria-hidden="true">r</span><span style="--i:6" aria-hidden="true">a</span></h1><p class="sub">a quiet forest that keeps the music for you</p>
+<p id="prog" role="status">Loading the world</p>
+<div id="ask" hidden><p id="ask-q">How should the valley look on this PC?</p><div role="group" aria-labelledby="ask-q"><button id="g-low"><b>Low</b><span>Simple light, always smooth. For older or busy PCs.</span></button><button id="g-med"><b>Medium</b><span>Soft shadows, reflections and glow.</span></button><button id="g-high"><b>High</b><span>Everything on. For a good graphics card.</span></button></div></div>
+<button id="go" hidden>Enter</button>
+</div></div>
+<div id="hud"><div id="sheet" class="glass" role="group" aria-label="Song, settings and keys" hidden>
+<div id="card" role="group" aria-label="Now playing"><img id="art" alt=""><span id="np">Vespera radio</span><span id="who">The valley's own songs</span><div id="line"><span id="t0">0:00</span><i><b id="t"></b></i><span id="t1">0:00</span></div>
+<div id="keys"><button id="prev" aria-label="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.500v14H6zM20 5v14L9.500 12z"/></svg></button><button id="toggle" aria-label="Play or pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button><button id="next" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 5H18v14h-2.500zM4 5l10.500 7L4 19z"/></svg></button><button id="like" aria-label="Love this song" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.500 12.600A5.300 5.300 0 0 1 11 5.100l1 1 1-1a5.300 5.300 0 0 1 7.500 7.500z"/></svg></button></div></div>
+<div id="tiles"><button id="sky" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm-1-5h2v3h-2zm0 17h2v3h-2zM2 11h3v2H2zm17 0h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/></svg><b>Sky</b><kbd>T</kbd><span>Day</span></button><button id="snow" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2h2v4l2.5-2 1.2 1.6L13 8.5v1.8l1.6-.9.6-4.6 2 .3-.4 3.1L20.300 6.200l1 1.700-3.500 2 2.900 1.200-.7 1.900-4.400-1.700-1.600.7 1.600.9 4.400-1.700.7 1.900-2.900 1.200 3.500 2-1 1.700-3.500-2 .4 3.100-2 .3-.6-4.600-1.600-.9v1.800l3.700 2.900-1.200 1.600L13 18v4h-2v-4l-2.500 2-1.200-1.600L11 15.500v-1.800l-1.600.9-.6 4.600-2-.3.4-3.100-3.500 2-1-1.700 3.500-2-2.900-1.200.7-1.900 4.400 1.700L10 12l-1.600-.7L4 13l-.7-1.900 2.900-1.200-3.500-2 1-1.700 3.500 2-.4-3.100 2-.3.6 4.600 1.600.9V8.500L7.300 5.600 8.500 4 11 6z"/></svg><b>Snow</b><kbd>F</kbd><span>Off</span></button><button id="gfx" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l5 6-10 12L2 9zm1 2L5.300 8.200h3.200L10 5zm8 0h-2l1.500 3.200h3.200zM12 5.300 10.500 8.200h3zM5.600 10 10 15.500 8.300 10zm12.800 0h-2.700L14 15.500zM10.300 10 12 16l1.700-6z"/></svg><b>Graphics</b><span>Medium</span></button><button id="save" class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l1.500 2.500H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.500a2 2 0 0 1 2-2h3.500zm3 4.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9Zm0 2a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5Z"/></svg><b>Save this view</b><span>As a picture</span></button></div>
+<div id="rows"><div><h2>Moving</h2><ul><li class="row"><span>Walk</span><em>or arrows</em><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></li><li class="row"><span>Look around</span><kbd>Mouse</kbd></li><li class="row"><span>Run</span><em>hold</em><kbd>Shift</kbd></li><li><button class="row" id="jump"><span>Jump</span><kbd>Space</kbd></button></li><li><button class="row" id="sit"><span>Sit down or stand up</span><kbd>E</kbd></button></li><li class="row"><span>Use what you look at</span><kbd>Click</kbd></li></ul><h2>Songs</h2><ul><li><button class="row" id="skip"><span>Next song</span><kbd>N</kbd></button></li><li><button class="row" id="back1"><span>Previous song</span><kbd>B</kbd></button></li><li hidden id="play-row"><button class="row" id="play"><span>Play or pause</span><kbd>P</kbd></button></li></ul><h2>Sound</h2><ul><li><button class="row" id="nature"><span>Nature sounds</span><em>On</em><kbd>V</kbd></button></li><li><button class="row" id="mute"><span>Mute</span><em>Off</em><kbd>M</kbd></button></li></ul></div><div><h2>iPod</h2><ul><li class="row"><span>Turn its wheel</span><kbd>Mouse wheel</kbd></li><li class="row"><span>Select</span><kbd>Enter</kbd></li><li class="row"><span>Go back</span><kbd>Backspace</kbd></li><li><button class="row" id="hold"><span>Hold it up or let it down</span><kbd>R</kbd></button></li><li><button class="row" id="ipod"><span>Put it away or take it out</span><kbd>G</kbd></button></li></ul><h2>Screen</h2><ul><li><button class="row" id="showmap"><span>Map</span><em>On</em></button></li><li><button class="row" id="showfps"><span>Frames a second</span><em>On</em></button></li><li><button class="row" id="rate"><span>Frame limit</span><kbd class="val">60</kbd></button></li></ul><h2>This menu</h2><ul><li class="row"><span>Open</span><kbd>Tab</kbd></li><li class="row"><span>Close</span><kbd>Esc</kbd></li><li hidden id="back-row"><button class="row" id="back"><span>Back to HibiQ</span><kbd>Esc</kbd><kbd>Esc</kbd></button></li></ul></div></div></div>
+<button id="menu" class="glass" aria-expanded="false" aria-controls="sheet" aria-label="Song, settings and keys"><img id="cov" alt=""><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29.5"/><circle id="ring" cx="32" cy="32" r="29.5" pathLength="1"/></svg><svg id="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><kbd>Tab</kbd></button>
+<span id="leave" hidden>Esc twice goes back to HibiQ</span></div>
+<div id="side"><div id="map" class="glass"><canvas width="68" height="68" role="img" aria-label="Map"></canvas></div><span id="place" class="glass">Forest</span><span id="fps" class="glass" aria-hidden="true">60 fps</span></div>
+<div id="esc" class="glass" role="status">Press Esc again to go back to HibiQ</div>
+<script src="hud.js"></script>
+<div id="toast" class="glass" role="status" data-kind="Hint"></div>
+<script type="module" src="app.js"></script>
+</body></html>

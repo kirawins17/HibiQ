@@ -1,0 +1,35 @@
+/* Re-check song button (src/ui/Recheck.tsx). Sized like the transport's small buttons. */
+.recheck-wrap { position: relative; display: inline-grid; }
+.recheck { position: relative; }
+.recheck .recheck-icon { transition: rotate 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.recheck:hover:not(:disabled) .recheck-icon { rotate: 60deg; }
+.recheck.is-busy { opacity: 1; cursor: progress; }
+.recheck.is-busy .recheck-icon { animation: recheck-spin 900ms linear infinite; }
+.recheck.is-ok, .recheck.is-partial { opacity: 1; color: color-mix(in oklab, var(--accent) 55%, white); }
+.recheck.is-ok::after {
+  content: ''; position: absolute; inset: 4px; border-radius: 999px; pointer-events: none;
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--accent) 60%, transparent), 0 0 16px color-mix(in oklab, var(--accent) 45%, transparent);
+  animation: recheck-ring 700ms ease-out both;
+}
+.recheck.is-fail { opacity: 1; color: #f3c27a; }
+.recheck.is-fail svg { animation: recheck-shake 360ms ease-in-out; }
+
+.recheck-tip {
+  position: absolute; bottom: calc(100% + 10px); left: 50%; translate: -50% 4px; z-index: 5;
+  padding: 6px 10px; border-radius: 10px; white-space: nowrap; pointer-events: none;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.01em; color: #f7efe4;
+  background: rgba(18, 16, 15, 0.92); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  opacity: 0; transition: opacity 140ms, translate 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.recheck-wrap:hover .recheck-tip, .recheck:focus-visible + .recheck-tip, .recheck-tip.show { opacity: 1; translate: -50% 0; }
+
+@keyframes recheck-spin { to { rotate: 360deg; } }
+@keyframes recheck-ring { from { opacity: 0; scale: 0.7; } 40% { opacity: 1; } to { opacity: 0; scale: 1.25; } }
+@keyframes recheck-shake { 25% { translate: -2px 0; } 75% { translate: 2px 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .recheck .recheck-icon, .recheck-tip { transition: none; }
+  .recheck.is-busy .recheck-icon { animation-duration: 2.4s; }
+  .recheck.is-ok::after, .recheck.is-fail svg { animation: none; }
+}
+.reduced .recheck.is-ok::after, .reduced .recheck.is-fail svg { animation: none; }
