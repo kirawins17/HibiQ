@@ -46,50 +46,68 @@ def picture(name):
     run(["screencapture", "-x", "-t", "jpg", os.path.join(OUT, name + ".jpg")])
 
 
-# macOS asks "X wants access to control Music" in a window of UserNotificationCenter. The question is written down first,
-# then answered as a person would. A question about anything else is written down and left alone.
-QUESTION = """
-tell application "System Events"
-  if not (exists process "UserNotificationCenter") then return ""
-  tell process "UserNotificationCenter"
-    if (count of windows) is 0 then return ""
-    set said to ""
-    repeat with e in (entire contents of window 1)
-      try
-        if class of e is static text then set said to said & (value of e) & " "
-      end try
-    end repeat
-    return "asks: " & said
-  end tell
-end tell"""
-ALLOW = """
-tell application "System Events" to tell process "UserNotificationCenter"
-  repeat with b in {"Allow", "OK"}
-    if exists button (b as text) of window 1 then
-      click button (b as text) of window 1
-      return "pressed " & b
-    end if
-  end repeat
-  return "has no Allow or OK button; buttons: " & (name of every button of window 1 as text)
-end tell"""
+# Windows stand in the way on a new Mac: Music's own two welcome sheets, and macOS asking "X wants access to control Music".
+# The screen is read as a person reads it (tools/mac-screen.swift) and the button is clicked where its word stands. Every one
+# is written down with a picture first; a question that is not about Music or from HibiQ itself is left alone.
+SHEETS = (["Start", "Listening"], ["Not", "Now"])
+# where they stood on the runner's 1024 x 768 screen on 27 December, for when the reading finds nothing
+PLACES = {"Start Listening": (512, 543), "Not Now": (325, 671), "Allow": (571, 344)}
+CLICK = """
+ObjC.import('CoreGraphics')
+function run(a) {
+  const p = $.CGPointMake(+a[0], +a[1])
+  for (const k of [5, 1, 2]) { $.CGEventPost(0, $.CGEventCreateMouseEvent(null, k, p, 0)); delay(0.15) }
+  return 'clicked at ' + a
+}"""
 asked = []
 
 
+def words_on_screen():
+    shot = os.path.join(TMP, "screen.png")
+    run(["screencapture", "-x", shot])
+    code, said = run([SCREEN, "read", shot], 40)
+    return [json.loads(x)["words"] for x in said.split("\n") if x] if code == 0 else []
+
+
+def button_to_press(lines):
+    """(why, x, y) of the button that has to be pressed now, or None. `lines`: words with their places, as mac-screen reads them"""
+    plain = lambda w: w["w"].replace("\u2019", "'").strip("\"\u201c\u201d.,")
+    text = " ".join(plain(w) for line in lines for w in line)
+    allow = [w for line in lines for i, w in enumerate(line) if plain(w) in ("Allow", "OK") and not (i and plain(line[i - 1]).startswith("Don"))]
+    # a question has both answers on the screen; the word "Allow" alone may be anywhere
+    if allow and "Don't" in text and ("HibiQ" in text or ("access to control" in text and "Music" in text)):
+        w = max(allow, key=lambda w: (w["y"], w["x"]))
+        return "question", w["x"], w["y"]
+    for line in lines:
+        got = [plain(w) for w in line]
+        for sheet in SHEETS:
+            for i in range(len(got) - 1):
+                # alone, or beside another button read as one line with it
+                if got[i:i + 2] == sheet and len(got) <= 3:
+                    return "welcome", (line[i]["x"] + line[i + 1]["x"]) / 2, line[i]["y"]
+    return None
+
+
 def answer():
-    code, said = run(["osascript", "-e", QUESTION], 10)
-    if code != 0:
-        if said not in asked:
-            asked.append(said)
-            note(f"looking for a question: {said}")
-        return
-    if not said:
-        return
-    if said not in asked:
-        asked.append(said)
+    """looks once at the screen and presses what is in the way; what it pressed, or None"""
+    lines = words_on_screen()
+    b = button_to_press(lines)
+    if not b:
+        return None
+    if len(asked) < 12:
+        asked.append(b[0])
         picture(f"question-{len(asked)}")
-        note(f"macOS {said}")
-    if "Music" in said or said == "asks:":
-        note(f"the test {run(['osascript', '-e', ALLOW], 10)[1]}")
+        note(f"on the screen ({b[0]}): " + " ".join(w["w"] for line in lines for w in line)[:900])
+    note(f"the test pressed it: {run([SCREEN, 'click', f'{b[1]:.4f}', f'{b[2]:.4f}'], 10)[1]}")
+    return b[0]
+
+
+def press(name):
+    """the button that has to be there now: read, or else pressed where it stood before"""
+    if not answer():
+        x, y = PLACES[name]
+        note(f"{name} was not read, pressed at its known place: {run(['osascript', '-l', 'JavaScript', '-e', CLICK, str(x), str(y)], 10)[1]}")
+    time.sleep(5)
 
 
 def music(script, secs=20):
@@ -100,14 +118,31 @@ def first_word_with_music():
     # something only Music itself can answer: its version may be read without asking it, and then no question comes
     p = subprocess.Popen(["osascript", "-e", 'tell application "Music" to get player state'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL)
     until = time.time() + 90
+    time.sleep(6)
     while p.poll() is None and time.time() < until:
-        time.sleep(2)
-        if p.poll() is None:
-            answer()
+        press("Allow")
     if p.poll() is None:
         p.kill()
         return False, "no answer within 90 s"
     return p.returncode == 0, p.stdout.read().strip()
+
+
+def songs():
+    said = music("count of tracks of library playlist 1")[1]
+    return int(said) if said.isdigit() else 0
+
+
+def add_song(path):
+    """with a sheet still open Music says nothing and takes nothing, so its library is counted"""
+    for n in range(3):
+        note(f"add: {run(['osascript', '-e', f'set f to POSIX file {json.dumps(path)}', '-e', 'tell application "Music" to add f'], 60)[1] or 'no words'}")
+        for _ in range(4):
+            time.sleep(1.5)
+            if songs():
+                return True
+        picture(f"not-added-{n + 1}")
+        press("Not Now")
+    return False
 
 
 def make_song(path):
@@ -157,7 +192,7 @@ class Hibiq:
             for r in self.rows():
                 if r["t"] >= start and good(r):
                     return r
-            if asks and time.time() - looked > 2:
+            if asks and time.time() - looked > 4:
                 answer()
                 looked = time.time()
             time.sleep(0.3)
@@ -253,17 +288,24 @@ def follow():
     code, said = make_song(song)
     if not check(code == 0, f"the test made its own song {said}".strip()):
         return
-    run(["open", "-g", "-a", "Music"], 60)
-    time.sleep(10)
+    run(["open", "-a", "Music"], 60)
+    time.sleep(12)
     picture("music-opened")
+    press("Start Listening")
     ok, said = first_word_with_music()
     note(f"Music answers the test: {said}")
     if not check(ok, "macOS lets the test talk to Music" + ("" if ok else ". Following was NOT tested")):
         return picture("music-refused")
-    note("add: " + run(["osascript", "-e", f'set f to POSIX file "{song}.m4a"\ntell application "Music" to add f'], 90)[1])
-    time.sleep(4)
-    code, said = music(f'set t to track 1 of library playlist 1\nset name of t to "{TITLE}"\nset artist of t to "{ARTIST}"\nset album of t to "{ALBUM}"\nset song repeat to off\nplay t\nreturn (name of t) & ", " & (duration of t)', 60)
-    note(f"the song in Music: {said}")
+    press("Not Now")
+    picture("music-ready")
+    if not check(add_song(song + ".m4a"), "Music took the test's song into its library" + ("" if songs() else ". Following was NOT tested")):
+        return picture("music-without-song")
+    for what, to in (("artist", ARTIST), ("name", TITLE), ("album", ALBUM)):
+        code, said = music(f'set {what} of track 1 of library playlist 1 to "{to}"')
+        if code != 0:
+            note(f"{what}: {said}")
+    note(f"the song in Music: {music('get {name, artist, album, duration} of track 1 of library playlist 1')[1]}")
+    note(f"play: {music('play track 1 of library playlist 1', 40)[1] or 'done'}")
     a = (time.sleep(4), place())[1]
     b = (time.sleep(4), place())[1]
     moved = a and b and (b[0] - a[0]) / (b[1] - a[1])
@@ -327,6 +369,10 @@ if __name__ == "__main__":
         sys.exit("This adds a song to Music and answers macOS's questions. It is for a runner (CI=true) only.")
     APP, OUT = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
     os.makedirs(OUT, exist_ok=True)
+    TMP = tempfile.mkdtemp(prefix="screen-")
+    SCREEN = os.path.join(TMP, "mac-screen")
+    code, said = run(["xcrun", "swiftc", "-O", "-o", SCREEN, "tools/mac-screen.swift"], 240)
+    check(code == 0, "the test can read the screen" + ("" if code == 0 else f": {said[-600:]}"))
     with open("src-tauri/tauri.macos.conf.json") as f:
         VERSION = json.load(f)["version"]
     for part in (demo, follow):
