@@ -1,3 +1,4 @@
+import { COMPUTER } from '@/core/platform'
 import { showToast } from './toast'
 
 let told = false
@@ -7,7 +8,7 @@ export function save(key: string, value: string) {
     localStorage.setItem(key, value)
     told = false
   } catch {
-    if (!told) showToast('HibiQ has no room left to save your changes. Remove some saved looks or free up space on this PC.')
+    if (!told) showToast(`HibiQ has no room left to save your changes. Remove some saved looks or free up space on this ${COMPUTER}.`)
     told = true
   }
 }

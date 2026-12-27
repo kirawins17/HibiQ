@@ -1,3 +1,4 @@
+import { COMPUTER } from '@/core/platform'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { CaretDown, FileAudio, MagnifyingGlass } from '@phosphor-icons/react'
 import { startDesktop } from '@/core/session'
@@ -30,7 +31,7 @@ export default function Connect({ onPickFiles, following, notice }: { onPickFile
       <h1 className="connect-mark start-mark">
         <img src={`${base}brand/hibiq-logo-640.webp`} srcSet={`${base}brand/hibiq-logo-320.webp 320w, ${base}brand/hibiq-logo-640.webp 640w`} sizes="(max-width: 600px) 86vw, 560px" alt="HibiQ" width={640} height={199} />
       </h1>
-      <p className="start-lede">Live lyrics for whatever this PC is playing.</p>
+      <p className="start-lede">Live lyrics for whatever this {COMPUTER} is playing.</p>
       <div className="start-actions">
         <MetalButton
           onClick={() => {
@@ -39,13 +40,13 @@ export default function Connect({ onPickFiles, following, notice }: { onPickFile
             setSaid((n) => n + 1)
           }}
         >
-          Follow this PC
+          Follow this {COMPUTER}
         </MetalButton>
       </div>
       {/* one line of its own height: a fault, then the answer to the button, then what it can follow */}
       {notice
         ? <p className="start-note start-error" role="alert">{notice}</p>
-        : <p className="start-note" role={said ? 'status' : undefined}>{said && following ? 'Following this PC. The lyrics open here with the next song.' : 'Spotify, YouTube, a browser tab, anything. No login required.'}</p>}
+        : <p className="start-note" role={said ? 'status' : undefined}>{said && following ? `Following this ${COMPUTER}. The lyrics open here with the next song.` : 'Spotify, YouTube, a browser tab, anything. No login required.'}</p>}
 
       <button type="button" className="start-more" aria-expanded={more} aria-controls="start-ways" onClick={() => setMore((m) => !m)}>
         More ways to connect <CaretDown size={14} weight="bold" aria-hidden="true" />

@@ -3,14 +3,19 @@ import { createRoot } from 'react-dom/client'
 import './fonts'
 import './index.css'
 import './styles/styles.css'
+import './ui/mac.css'
 import App from './App'
+import { installCanvasFilter } from './core/canvasFilter'
+import { MAC } from './core/platform'
 import { clock } from './core/clock'
 import { audioKind, levels } from './core/audio'
 import { usePlayback } from './state/playback'
 import { installGpuGuard } from './core/gpu'
 import { installFrameLimiter } from './core/frames'
 import ErrorBoundary from './ui/ErrorBoundary'
+document.documentElement.toggleAttribute('data-mac', MAC)
 installFrameLimiter()
+installCanvasFilter()
 installGpuGuard()
 
 // Read-only state probe for automated tests (no setters exposed).

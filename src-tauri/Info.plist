@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>HibiQ asks Spotify and Music which song is playing and where in the song they are, so the words stay in time.</string>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>HibiQ listens to what this Mac plays so its lights move to the beat, and sends its own sound to a speaker you pick. Nothing is recorded.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>HibiQ listens to the microphone only if you pick Mic for the beat. Nothing is recorded.</string>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>HibiQ looks for Cast speakers on your Wi-Fi.</string>
+  <key>NSBonjourServices</key>
+  <array><string>_googlecast._tcp</string></array>
+</dict>
+</plist>

@@ -5,6 +5,7 @@ import { clock } from '@/core/clock'
 import { roomControl } from '@/core/room'
 import { seekBy, togglePause } from '@/core/session'
 import { usePlayback } from '@/state/playback'
+import { next as fileNext, useFiles } from '@/ui/search/filePlayer'
 import { current as inApp, next as inAppNext, prev as inAppPrev, setShuffle, setVolume as inAppVolume, usePlayer } from '@/ui/search/player'
 
 /* What the three player looks (bar, circle, retro) and the Click Wheel style share. */
@@ -39,13 +40,14 @@ type Controls = { play?: boolean; pause?: boolean; seek?: boolean; next?: boolea
 export function playerActions(audioEl: HTMLAudioElement | null) {
   const { mode, media } = usePlayback.getState()
   const desktop = mode === 'desktop'
-  const own = mode === 'mix' && !!inApp() // HibiQ's in-app player, with its queue
+  const file = mode === 'mix' && !!useFiles.getState().now // the listener's own folder on DJMIZ's decks (Mac)
+  const own = mode === 'mix' && !file && !!inApp() // HibiQ's in-app player, with its queue
   const controls: Controls = desktop ? (media?.controls ?? {}) : { play: true, pause: true, seek: true }
   return {
     desktop,
     controls,
     canPrev: !desktop || !!controls.prev,
-    canNext: (desktop && !!controls.next) || own,
+    canNext: (desktop && !!controls.next) || own || (file && !!useFiles.getState().next),
     canShuffle: desktop ? !!controls.shuffle : own && usePlayer.getState().queue.filter((q, i) => i > usePlayer.getState().index && !q.mix).length > (usePlayer.getState().shuffle ? 0 : 1),
     shuffled: desktop ? !!media?.shuffle : usePlayer.getState().shuffle,
     shuffle: () => {
@@ -72,6 +74,7 @@ export function playerActions(audioEl: HTMLAudioElement | null) {
       if (roomControl({ cmd: 'next' })) return
       if (desktop) void sendCommand({ cmd: 'next' })
       else if (own) inAppNext()
+      else if (file) void fileNext()
     },
   }
 }
@@ -87,7 +90,7 @@ export function playerVolume(audioEl: HTMLAudioElement | null) {
     const v = cast.volume
     return { volume: v, muted: v === 0, setVolume: castVolume, setMuted: (on: boolean) => { if (on) lastVol = v || lastVol; castVolume(on ? 0 : lastVol) } }
   }
-  if (mode === 'mix' && inApp()) {
+  if (mode === 'mix' && (inApp() || useFiles.getState().now)) {
     // the in-app player keeps its own 0-100 volume; muting goes to 0 and back
     const v = usePlayer.getState().volume / 100
     return {

@@ -58,7 +58,7 @@ The number starts over here; this comes after 3.19.0.
 - A new intro sound.
 
 **Removed**
-- The music folder.
+- The music folder, on Windows.
 - The demo on the start page.
 - Three recorded DJ sounds that could be heard as a voice.
 

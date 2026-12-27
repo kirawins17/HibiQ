@@ -598,7 +598,7 @@ mod tests {
             unsafe { play_tone(3.5) };
         } else {
             let me = std::env::current_exe().unwrap();
-            std::process::Command::new(me).args(["--ignored", "--exact", "audio::tests::tone_child"]).env("HIBIQ_TONE_DEPTH", (depth - 1).to_string()).status().unwrap();
+            std::process::Command::new(me).args(["--ignored", "--exact", "os::imp::audio::tests::tone_child"]).env("HIBIQ_TONE_DEPTH", (depth - 1).to_string()).status().unwrap();
         }
     }
 
@@ -611,7 +611,7 @@ mod tests {
     #[ignore]
     fn hears_through_the_middle() {
         let me = std::env::current_exe().unwrap();
-        let mut kid = std::process::Command::new(me).args(["--ignored", "--exact", "audio::tests::tone_child"]).env("HIBIQ_TONE_DEPTH", "1").spawn().unwrap();
+        let mut kid = std::process::Command::new(me).args(["--ignored", "--exact", "os::imp::audio::tests::tone_child"]).env("HIBIQ_TONE_DEPTH", "1").spawn().unwrap();
         let listen = |pid: u32| {
             let buf = Arc::new(Mutex::new(Vec::<u8>::new()));
             let b2 = buf.clone();

@@ -1,3 +1,4 @@
+import { COMPUTER } from '@/core/platform'
 import { useState } from 'react'
 import { ArrowClockwise, Check, DownloadSimple } from '@phosphor-icons/react'
 import { STYLES } from '@/styles'
@@ -36,7 +37,7 @@ export default function StyleStore() {
       showToast(`${name} did not download: ${(e as Error).message}. Check the connection and try again.`)
     }
   }
-  if (!here.length) return <p className="panel-note st-empty">Every style is already on this PC. New ones will show up here when an update brings them.</p>
+  if (!here.length) return <p className="panel-note st-empty">Every style is already on this {COMPUTER}. New ones will show up here when an update brings them.</p>
   return (
     <div className="st">
       {pending.length > 0 && (
@@ -77,7 +78,7 @@ export default function StyleStore() {
           )
         })}
       </ul>}
-      {away.length > 0 && <p className="panel-note">Each download is checked before HibiQ uses it. Styles you get stay on this PC through updates.</p>}
+      {away.length > 0 && <p className="panel-note">Each download is checked before HibiQ uses it. Styles you get stay on this {COMPUTER} through updates.</p>}
     </div>
   )
 }

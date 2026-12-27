@@ -170,7 +170,7 @@ function saveKey(k: string, v: Key | null) {
 /* ---------------- energy ---------------- */
 
 /** how hard mono samples push, 0 to 1: how loud they are and how much of that is bright and restless */
-function energyIn(x: Float32Array, rate: number): number {
+export function energyIn(x: Float32Array, rate: number): number {
   const hop = Math.round(rate / 20)
   let sum = 0
   let high = 0

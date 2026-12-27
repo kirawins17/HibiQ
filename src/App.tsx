@@ -379,6 +379,7 @@ export default function App() {
         const id = usePlayback.getState().track?.id
         if (id) st.setOffset(id, m.delta ? (st.offsets[id] ?? 0) + m.delta : 0)
       }
+      if (m.type === 'open') void (m.what === 'keys' ? setHelp(true) : openMenuAt()) // from a Mac's app menu
       if (m.type === 'recheck') recheck(notify) // Ctrl Alt L, from anywhere
     })
     return () => {

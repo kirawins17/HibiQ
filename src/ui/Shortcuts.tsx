@@ -1,3 +1,4 @@
+import { keys } from '@/core/platform'
 import { useFocusBack } from './focusBack'
 import { memo } from 'react'
 import { Dialog } from 'radix-ui'
@@ -18,7 +19,7 @@ export const KEYS = {
   hide: 'H',
   later: ']',
   earlier: '[',
-  palette: 'Ctrl K',
+  palette: keys('Ctrl K'),
 } as const
 
 /** The keys, grouped by what they are for. The last group only exists in the desktop app. */
@@ -31,7 +32,7 @@ const SHORTCUT_GROUPS: { title: string; desktop?: boolean; keys: [string, string
   ] },
   { title: 'Find and open', keys: [
     ['Esc', 'Open or close the menu (in a dialog, search or the game it closes just that)'],
-    ['Ctrl K', 'Command palette: styles, settings, actions, recent songs'],
+    [keys('Ctrl K'), 'Command palette: styles, settings, actions, recent songs'],
     ['/', 'Search songs (in the menu: search styles)'],
     ['Q', 'Up next: the queue'],
     ['G', 'F-67 Sim, the fighter jet game'],
@@ -52,10 +53,10 @@ const SHORTCUT_GROUPS: { title: string; desktop?: boolean; keys: [string, string
     ['L', 'Re-check cover and lyrics'],
   ] },
   { title: 'From any app', desktop: true, keys: [
-    ['Ctrl Alt G', 'Show or hide HibiQ'],
-    ['Ctrl Alt M', 'Mini player'],
-    ['Ctrl Alt [  ]', 'Lyrics earlier or later'],
-    ['Ctrl Alt L', 'Re-check cover and lyrics'],
+    [keys('Ctrl Alt G'), 'Show or hide HibiQ'],
+    [keys('Ctrl Alt M'), 'Mini player'],
+    [keys('Ctrl Alt [  ]'), 'Lyrics earlier or later'],
+    [keys('Ctrl Alt L'), 'Re-check cover and lyrics'],
   ] },
 ]
 export const SHORTCUTS: [string, string][] = SHORTCUT_GROUPS.flatMap((g) => g.keys)
@@ -71,7 +72,7 @@ function Shortcuts({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
         <Dialog.Content className="dlg dlg-keys">
           <FocusBack />
           <Dialog.Title className="dlg-title">Keyboard</Dialog.Title>
-          <Dialog.Description className="dlg-desc">Everything works without a mouse. Tab moves through the controls. P also opens the menu; Cmd replaces Ctrl on a Mac.</Dialog.Description>
+          <Dialog.Description className="dlg-desc">Everything works without a mouse. Tab moves through the controls. P also opens the menu.</Dialog.Description>
           <div className="keys-groups">
             {groups.map((g) => (
               <section key={g.title} className="keys-group" aria-label={g.title}>

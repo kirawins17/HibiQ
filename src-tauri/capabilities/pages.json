@@ -9,6 +9,7 @@
     "allow-win-ctl", "allow-web-cache", "allow-uninstall", "allow-ytm-search", "allow-ytm-radio", "allow-ytm-list", "allow-deezer", "allow-yt-link", "allow-yt-refresh", "allow-shell-styles", "allow-log-line", "allow-log-tail",
     "allow-display-info", "allow-shell-prefs", "allow-shell-set-prefs", "allow-file-save", "allow-file-open",
     "allow-shell-events", "allow-audio-start", "allow-audio-stop", "allow-window-ready", "allow-pack-get", "allow-pack-drop", "allow-pack-state", "allow-migration-done", "allow-test-tray",
-    "allow-cast-find", "allow-cast-file", "allow-cast-start", "allow-cast-live", "allow-cast-pc-mute", "allow-cast-cmd"
+    "allow-cast-find", "allow-cast-file", "allow-cast-start", "allow-cast-live", "allow-cast-pc-mute", "allow-cast-cmd",
+    "allow-folder-pick", "allow-folder-list", "allow-folder-read", "allow-folder-forget", "allow-battery"
   ]
 }

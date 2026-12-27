@@ -1,3 +1,4 @@
+import { BLUETOOTH, COMPUTER, SYSTEM } from '@/core/platform'
 import { Dialog } from 'radix-ui'
 import { useEffect, useState } from 'react'
 import { Bluetooth, FileAudio, Minus, Plus, SpeakerHifi, Stop } from '@phosphor-icons/react'
@@ -72,7 +73,7 @@ function Panel({ pickFile }: { pickFile: () => void }) {
       {!find ? (
         <p className="cast-none">Casting needs the HibiQ desktop app.</p>
       ) : !rows.length ? (
-        <p className="cast-none" role="status">{found ? 'No Cast speaker answered yet. It has to be on the same Wi-Fi as this PC.' : 'Looking for speakers on your Wi-Fi'}{!found && <i className="cast-wait" aria-hidden="true" />}</p>
+        <p className="cast-none" role="status">{found ? `No Cast speaker answered yet. It has to be on the same Wi-Fi as this ${COMPUTER}.` : 'Looking for speakers on your Wi-Fi'}{!found && <i className="cast-wait" aria-hidden="true" />}</p>
       ) : (
         <ul className="cast-list">
           {rows.map((d) => {
@@ -92,8 +93,8 @@ function Panel({ pickFile }: { pickFile: () => void }) {
 
       {live && device && (
         <div className="cast-live">
-          {capture === 'pc' && <p className="cast-note" role="status">Sending all of this PC&apos;s sound (HibiQ&apos;s own sound was not available).</p>}
-          <Switch label="Mute this PC while casting" checked={mutePc} onChange={setMutePc} hint="The speaker keeps playing. Other sounds on this PC go quiet too." />
+          {capture === 'pc' && <p className="cast-note" role="status">Sending all of this {COMPUTER}&apos;s sound (HibiQ&apos;s own sound was not available).</p>}
+          <Switch label={`Mute this ${COMPUTER} while casting`} checked={mutePc} onChange={setMutePc} hint={`The speaker keeps playing. Other sounds on this ${COMPUTER} go quiet too.`} />
           <div className="cast-delay">
             <span role="status">{delay ? `Lyrics wait ${(liveDelayMs() / 1000).toFixed(1)} s for the speaker` : 'Measuring how far the speaker plays behind'}</span>
             <button className="gl-btn" aria-label="Lyrics earlier" title="Lyrics earlier" onClick={() => setCastNudge(nudge - 100)}><Minus size={14} weight="bold" aria-hidden="true" /></button>
@@ -105,12 +106,12 @@ function Panel({ pickFile }: { pickFile: () => void }) {
       {find && !ready && !canLive && (
         <div className="cast-else">
           {!(mode === 'desktop' && spotify) && <button className="gl-btn gl-btn-solid" onClick={() => { setCastOpen(false); pickFile() }}><FileAudio size={18} weight="bold" aria-hidden="true" /> Open a music file</button>}
-          <button className="gl-btn" onClick={() => window.open('ms-settings:bluetooth')}><Bluetooth size={18} weight="bold" aria-hidden="true" /> Bluetooth settings</button>
-          <p>Bluetooth plays everything, YouTube too. Say "Hey Google, Bluetooth pairing" to {speaker ?? 'the speaker'}, then add it in Windows.</p>
+          <button className="gl-btn" onClick={() => window.open(BLUETOOTH)}><Bluetooth size={18} weight="bold" aria-hidden="true" /> Bluetooth settings</button>
+          <p>Bluetooth plays everything, YouTube too. Say "Hey Google, Bluetooth pairing" to {speaker ?? 'the speaker'}, then add it in {SYSTEM}.</p>
         </div>
       )}
       {find && canLive && !device && <p className="cast-note">Sends what HibiQ plays to the speaker as it plays: songs, mixes and mashups. Only HibiQ's sound goes, not other apps, and nothing is saved.</p>}
-      {find && ready && !device && <p className="cast-note">Only this song's file is shared, only with the speaker, and only while it plays. Windows may ask about the firewall the first time: allow private networks.</p>}
+      {find && ready && !device && <p className="cast-note">Only this song's file is shared, only with the speaker, and only while it plays. {SYSTEM} may ask about the firewall the first time: allow private networks.</p>}
       <Dialog.Close className="gl-btn dlg-close">Done</Dialog.Close>
     </Dialog.Content>
   )

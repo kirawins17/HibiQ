@@ -1,3 +1,4 @@
+import { COMPUTER } from '@/core/platform'
 import { memo, useMemo, useRef, useState } from 'react'
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react'
 import { Check, MagnifyingGlass, Star, Trash } from '@phosphor-icons/react'
@@ -98,7 +99,7 @@ function Card({ d, ring, top, onType }: { d: StyleDef; ring: boolean; top: boole
     setGoing(true)
     await Promise.all([Promise.resolve(dropPack(d.id)).catch(() => {}), seenFor(700)])
     setGoing(false)
-    showToast(havePack(d.id) ? `${d.name} could not be removed. Try again in a moment.` : `${d.name} is off this PC. Pick it again to download it.`)
+    showToast(havePack(d.id) ? `${d.name} could not be removed. Try again in a moment.` : `${d.name} is off this ${COMPUTER}. Pick it again to download it.`)
   }
   if (waiting) return null
   return (
@@ -107,7 +108,7 @@ function Card({ d, ring, top, onType }: { d: StyleDef; ring: boolean; top: boole
         data-card=""
         className="sp-pick"
         aria-pressed={on}
-        aria-label={`${d.name}. ${d.blurb}${away ? `. Not on this PC yet: picking it downloads ${megabytes(pack.left)}` : ''}`}
+        aria-label={`${d.name}. ${d.blurb}${away ? `. Not on this ${COMPUTER} yet: picking it downloads ${megabytes(pack.left)}` : ''}`}
         onClick={(e) => { if (away) pressed(e.currentTarget.querySelector('.sp-tag') as HTMLElement); st.setStyle(d.id); seen(d.id) }}
         onPointerMove={lean}
         onPointerLeave={unlean}
@@ -144,7 +145,7 @@ function Card({ d, ring, top, onType }: { d: StyleDef; ring: boolean; top: boole
       </button>
       {going && <span className="sp-tag sp-going" role="status">Removing</span>}
       {(going || (pack?.have && !on)) && (
-        <button className="sp-fav sp-drop" aria-label={`Remove ${d.name} from this PC`} title={`Remove from this PC (${megabytes(pack.size)})`} disabled={going} onClick={(e) => void remove(e.currentTarget)}>
+        <button className="sp-fav sp-drop" aria-label={`Remove ${d.name} from this ${COMPUTER}`} title={`Remove from this ${COMPUTER} (${megabytes(pack.size)})`} disabled={going} onClick={(e) => void remove(e.currentTarget)}>
           <Trash size={14} weight="bold" />
         </button>
       )}
@@ -168,7 +169,7 @@ function Downloads() {
   }
   return (
     <section className="panel-section sp-play sp-store">
-      <h3>On this PC</h3>
+      <h3>On this {COMPUTER}</h3>
       <p className="panel-note">Styles download the first time you pick them. Yours take up {megabytes(sum(ids.filter((id) => all[id].have), 'size'))}. Take one off with the bin on its card; it can be downloaded again.</p>
       {away.length > 0 && <button className="sp-more" disabled={busy} onClick={(e) => { pressed(e.currentTarget); void getAll() }}>{busy ? 'Downloading' : `Download the other ${away.length} (up to ${megabytes(sum(away, 'left'))})`}</button>}
     </section>

@@ -1,3 +1,4 @@
+import { COMPUTER, keys } from '@/core/platform'
 import { flyToQueue } from '@/state/actionFx'
 import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowSquareOut, MagnifyingGlass, Plus, Play, SkipForward, X, YoutubeLogo } from '@phosphor-icons/react'
@@ -12,6 +13,7 @@ import { normBracketed as norm } from '@/core/util'
 import { fmt } from './format'
 import { useFocusBack } from '../focusBack'
 import { showToast } from '@/state/toast'
+import { noYouTube } from '@/core/noYouTube'
 import { save } from '@/state/save'
 
 const HOWTO = 'https://console.cloud.google.com/apis/library/youtube.googleapis.com'
@@ -46,7 +48,7 @@ function KeySetup({ onSaved, compact }: { onSaved: () => void; compact?: boolean
         <input id={id} type="password" autoComplete="off" spellCheck={false} placeholder="Paste your key" value={v} onChange={(e) => setV(e.target.value)} />
         <button type="submit" className="sp-btn primary" disabled={!v.trim()}>Save</button>
       </div>
-      <p className="sp-fine">Stays on this PC. HibiQ only sends it to Google to run your searches. The free quota is about 100 searches a day.</p>
+      <p className="sp-fine">Stays on this {COMPUTER}. HibiQ only sends it to Google to run your searches. The free quota is about 100 searches a day.</p>
     </form>
   )
 }
@@ -165,6 +167,7 @@ export default function SearchSheet({ onClose, initialQuery = '' }: { onClose: (
 
   /** the explicit YouTube search (one search.list call, cached) */
   const searchYouTube = () => {
+    if (noYouTube()) return onClose()
     const key = getKey()
     if (!key && !keylessSearch()) return setNeedKey(true)
     const id = ++run.current
@@ -221,6 +224,7 @@ export default function SearchSheet({ onClose, initialQuery = '' }: { onClose: (
   const pending = useRef<null | (() => void)>(null)
   const act = (r: Row | undefined, how: How) => {
     if (!r) return
+    if (noYouTube()) return onClose()
     // where its cover flies from; read now, since a catalog song is looked up first and the list may move on
     const from = document.querySelector(`#sp-r-${rows.indexOf(r)} .sp-art`)
     if (r.kind === 'more') return searchYouTube()
@@ -319,7 +323,7 @@ export default function SearchSheet({ onClose, initialQuery = '' }: { onClose: (
           )}
           {msg && <p className="sp-msg" role={msg.alert ? 'alert' : 'status'}>{msg.text}</p>}
           {album && <p className="sp-section">{mine.length ? `${own.title}${mine.length > MINE ? `, first ${MINE} of ${mine.length}` : ''}` : `Nothing in ${own.title} matches. Switch to YouTube to search everything.`}</p>}
-          {!album && !term && !recs.length && !needKey && <p className="sp-msg">Type a song or an artist. Results show as you type. Enter plays, Alt+Enter plays next, Shift+Enter adds to the queue.</p>}
+          {!album && !term && !recs.length && !needKey && <p className="sp-msg">Type a song or an artist. Results show as you type. Enter plays, {keys('Alt+Enter')} plays next, Shift+Enter adds to the queue.</p>}
           {!album && !term && recs.length > 0 && <p className="sp-section">For you</p>}
           {!album && !msg && term && !busy && !yt && !songs.length && <p className="sp-msg">{!navigator.onLine ? 'You are offline. Search needs the internet.' : term.length >= MIN_QUERY ? 'No songs match yet. Keep typing, or search YouTube below.' : 'No songs match yet. Keep typing.'}</p>}
           {rows.length > 0 && (

@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { LinkSimple, Shuffle, X } from '@phosphor-icons/react'
 import { learnList, readList } from '@/core/ytlist'
 import { showToast } from '@/state/toast'
+import { noYouTube } from '@/core/noYouTube'
 import { addList, listOf, removeList, setShuffle, usePlayer } from './player'
 
 /** read the list behind a link into the queue, if it is still `wanted` by then; resolves with a message when it could not */
 export async function addListLink(link: string, wanted = () => true): Promise<string | null> {
+  if (noYouTube()) return null
   try {
     const l = await readList(link)
     if (!wanted()) return null

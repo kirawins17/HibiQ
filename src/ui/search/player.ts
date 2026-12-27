@@ -8,6 +8,8 @@
 import { readJson } from '@/core/util'
 import { create } from 'zustand'
 import { loadYouTubeApi, type YTPlayer } from '@/core/youtube'
+import { MAC_APP } from '@/core/platform'
+import { noYouTube } from '@/core/noYouTube'
 import { externalTrack, startExternal } from '@/core/session'
 import { setAutomix, useMix } from '@/core/mixer'
 import { endlessPick } from '@/core/endless'
@@ -321,7 +323,7 @@ async function load(it: SearchItem, auto = false) {
 
 /** buffer a song on the spare player so it can start at once later */
 export function preload(it: SearchItem | null) {
-  if (mixing || !it || it.videoId === spareId || it.videoId === badId || it.videoId === current()?.videoId) return
+  if (MAC_APP || mixing || !it || it.videoId === spareId || it.videoId === badId || it.videoId === current()?.videoId) return
   spareId = it.videoId
   spareReady = false
   makingSpare ??= makeYT('sp-yt spare', undefined, onState, onError).then(
@@ -345,6 +347,7 @@ export function preload(it: SearchItem | null) {
 
 /** play a result now; it goes right after the current song so the queue keeps its place */
 export function playNow(item: SearchItem) {
+  if (noYouTube()) return
   const it = entry(item)
   const { queue, index } = get()
   const at = index + 1
@@ -353,7 +356,7 @@ export function playNow(item: SearchItem) {
 }
 export function playIndex(i: number, auto = false) {
   const it = get().queue[i]
-  if (!it) return
+  if (!it || noYouTube()) return
   // moving on by hand right after a change says something about the change
   if (!auto && change) judge(Date.now() - change.at > SOON)
   settleBlend()
@@ -361,6 +364,7 @@ export function playIndex(i: number, auto = false) {
   void load(it, auto)
 }
 export function addToQueue(item: SearchItem) {
+  if (noYouTube()) return
   const it = entry(item)
   const { queue, index } = get()
   // a song you add goes before any mix picks
@@ -370,6 +374,7 @@ export function addToQueue(item: SearchItem) {
   if (index < 0) playIndex(q.indexOf(it))
 }
 export function playNext(item: SearchItem) {
+  if (noYouTube()) return
   const { queue, index } = get()
   if (index < 0) return playNow(item)
   const it = entry(item)
@@ -421,6 +426,7 @@ export const listOf = (s: PlayerState) => (s.list && s.queue.some((q) => q.list 
 
 /** put a whole list in the queue: after the songs already lined up and before the mix's picks. It starts when nothing is on */
 export function addList(l: SongList) {
+  if (noYouTube()) return
   const { queue, index, active } = get()
   const songs = l.items.map((it, nth) => entry({ ...it, list: l.id, nth }))
   const list = { id: l.id, title: l.title, n: songs.length }

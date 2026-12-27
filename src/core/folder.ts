@@ -40,6 +40,8 @@ export function createFolder(key: string, id: string, kinds: RegExp, { max = 300
     await walk(dir)
     return out
   }
+  const shell = typeof window !== 'undefined' && !deep ? window.hibiq : undefined
+  if (shell?.folderPick) return shellFolder(shell, id, kinds, max)
   const saved = () => idb<DirHandle | undefined>('readonly', (s) => s.get(key) as IDBRequest<DirHandle | undefined>).catch(() => undefined)
   let loading: Promise<void> | null = null
   return create<Folder>((set, get) => ({
@@ -69,6 +71,42 @@ export function createFolder(key: string, id: string, kinds: RegExp, { max = 300
     },
     forget: async () => {
       await idb('readwrite', (s) => s.delete(key)).catch(() => {})
+      set({ folder: null, files: [], needsOk: false })
+    },
+  }))
+}
+
+/** what a page may hold at once when the shell reads the files for it */
+const HOLD = 600e6
+/** a page without a folder picker (a Mac's): the shell picks, remembers and reads. The files are read whole, so no more than HOLD */
+function shellFolder(shell: NonNullable<Window['hibiq']>, id: string, kinds: RegExp, max: number) {
+  const read = async () => {
+    const l = await shell.folderList!(id)
+    if (!l) return null
+    const files: File[] = []
+    let held = 0
+    for (const f of l.files.filter((x) => !/[\\/]/.test(x.path) && kinds.test(x.path)).slice(0, max)) {
+      if ((held += f.size) > HOLD) break
+      const b = await shell.folderRead!(id, f.path).catch(() => null)
+      if (b) files.push(new File([b], f.path, { lastModified: f.at }))
+    }
+    return { folder: l.name, files }
+  }
+  let loading: Promise<void> | null = null
+  return create<Folder>((set, get) => ({
+    supported: true,
+    files: [],
+    folder: null,
+    needsOk: false,
+    load: () => (loading ??= read().then((r) => { if (r) set(r) }, () => {})),
+    pick: async () => {
+      if (!(await shell.folderPick!(id))) return
+      const r = await read()
+      if (r) set(r)
+    },
+    reconnect: () => get().pick(),
+    forget: async () => {
+      shell.folderForget!(id)
       set({ folder: null, files: [], needsOk: false })
     },
   }))

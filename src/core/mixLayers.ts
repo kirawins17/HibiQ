@@ -10,7 +10,7 @@ import { LEADS, type SoundKind, type TxPlan } from './djplan'
 const LEVEL: Record<SoundKind, number> = { scratch: 0.7, rewind: 0.8, riser: 0.5, reverse: 0.5, impact: 0.6 }
 let ctx: AudioContext | null = null
 
-function context(): AudioContext | null {
+export function context(): AudioContext | null {
   try {
     ctx ??= new AudioContext()
   } catch {

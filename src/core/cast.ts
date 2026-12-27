@@ -9,6 +9,7 @@
  * button, the seek bar and the lyrics work as always. What the listener does to it is passed to the
  * speaker, and the speaker's reports pull it back into step.
  */
+import { COMPUTER } from '@/core/platform'
 import { create } from 'zustand'
 import { showToast } from '@/state/toast'
 import { save } from '@/state/save'
@@ -163,7 +164,7 @@ export function stopCast(byHand = true) {
   }
   const wasLive = get().live
   set({ device: null, volume: null, state: 'connecting', live: false, delay: 0, capture: '' })
-  if (byHand) showToast(wasLive ? 'Back on this PC' : 'Back on this PC. Press play to go on')
+  if (byHand) showToast(wasLive ? `Back on this ${COMPUTER}` : `Back on this ${COMPUTER}. Press play to go on`)
 }
 
 /* ---------------- live: what HibiQ plays now ---------------- */
@@ -198,7 +199,7 @@ export function setMutePc(on: boolean) {
 function muteFailed() {
   save(MUTE_KEY, '0')
   set({ mutePc: false })
-  showToast('Could not mute this PC.')
+  showToast(`Could not mute this ${COMPUTER}.`)
 }
 
 /** send HibiQ's own sound to `device`, live, until stopped */

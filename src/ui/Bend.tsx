@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { onQuality, quality } from '@/core/gpu'
+import { BENDS } from '@/core/platform'
 import { useCalm } from '@/core/calm'
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v))
@@ -45,7 +46,7 @@ export default function Bend({ of, blur, rim, pull, dim = 1, wait = 0 }: { of: s
   const svg = useRef<SVGSVGElement>(null)
   const [lens, setLens] = useState<{ w: number; h: number; url: string } | null>(null)
   const lite = useCalm((c) => c.on)
-  const low = useSyncExternalStore(onQuality, () => quality.tier === 2) || lite
+  const low = useSyncExternalStore(onQuality, () => quality.tier === 2) || lite || !BENDS
   const name = lens && `bend-${id}-${lens.w}-${lens.h}`
 
   useEffect(() => {

@@ -84,3 +84,8 @@ pub fn rotation(name: &str) -> u32 {
     }
     0
 }
+
+/// the page reads the battery itself on Windows (navigator.getBattery)
+pub fn battery() -> Option<(bool, f64)> {
+    None
+}

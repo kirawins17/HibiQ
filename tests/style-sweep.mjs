@@ -1,7 +1,7 @@
 // Every style on the playing demo, one after another: page errors, console errors, frames per second and a
 // picture of each.   node tests/style-sweep.mjs http://127.0.0.1:5341 [outdir] [id,id]
 import { demo } from './_demo.mjs'
-import { chromium } from '@playwright/test'
+import { chromium, webkit } from '@playwright/test'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { BASE } from './url.mjs'
 const args = process.argv.slice(2).filter((a) => !/^https?:/.test(a))
@@ -10,7 +10,7 @@ mkdirSync(out, { recursive: true })
 const all = [...readFileSync('src/state/settings.ts', 'utf8').match(/STYLE_IDS = \[([\s\S]*?)\]/)[1].matchAll(/'([\w-]+)'/g)].map((m) => m[1])
 const ids = args[1]?.split(',') ?? all
 let bad = 0
-const b = await chromium.launch({ args: ['--mute-audio', '--use-gl=angle', '--enable-gpu', '--ignore-gpu-blocklist'] })
+const b = await (process.env.ENGINE === 'webkit' ? webkit.launch() : chromium.launch({ args: ['--mute-audio', '--use-gl=angle', '--enable-gpu', '--ignore-gpu-blocklist'] })) // webkit: close to a Mac's web view
 const p = await b.newPage({ viewport: { width: 1366, height: 768 } })
 const errs = []; p.on('pageerror', (e) => errs.push(String(e).slice(0, 200)))
 p.on('console', (m) => { if (m.type() === 'error' && !/favicon|net::|Failed to load resource|youtube|ERR_/i.test(m.text())) errs.push('console: ' + m.text().slice(0, 200)) })

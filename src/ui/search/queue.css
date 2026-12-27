@@ -100,3 +100,13 @@
 /* nothing queued: the note and the songs before it keep the panel's margins */
 .sp-queue .sp-qnote { padding: 20px 22px 8px; }
 .sp-queue .q-plain .sp-qrow { padding-left: 18px; }
+
+/* the music folder (Mac) */
+.q-music { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.q-music .sp-link { margin-left: 6px; }
+.q-find { height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: rgb(255 255 255 / .06); color: var(--ink); font: 500 13px/1 var(--ui); }
+.q-songs { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; max-height: 200px; overflow-y: auto; scrollbar-width: thin; }
+.q-songs button { display: flex; justify-content: space-between; gap: 10px; width: 100%; min-height: 36px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: 500 12.5px/1.35 var(--ui); text-align: left; cursor: pointer; }
+.q-songs button:hover, .q-songs button[aria-current] { background: rgb(255 255 255 / .08); }
+.q-songs span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q-songs small { flex: none; color: var(--ink-2); }

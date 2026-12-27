@@ -7,6 +7,17 @@ export function useBattery() {
   useEffect(() => {
     let b: Battery | null = null
     let live = true
+    // a Mac's page has no battery of its own to ask: the shell is asked once a minute
+    const ask = window.hibiq?.battery
+    if (ask) {
+      const poll = () => void ask().then((x) => { if (live && x) setNow({ onBattery: !x.charging, level: x.level }) })
+      poll()
+      const t = window.setInterval(poll, 60_000)
+      return () => {
+        live = false
+        clearInterval(t)
+      }
+    }
     const read = () => { if (live && b) setNow({ onBattery: !b.charging, level: b.level }) }
     void (navigator as unknown as { getBattery?: () => Promise<Battery> }).getBattery?.().then((x) => {
       if (!live) return

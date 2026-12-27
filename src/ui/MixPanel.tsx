@@ -1,3 +1,4 @@
+import { COMPUTER } from '@/core/platform'
 import { useEffect, useState } from 'react'
 import { Shuffle } from '@phosphor-icons/react'
 import { Button, Switch } from '@/components/ui/controls'
@@ -36,7 +37,7 @@ export default function MixPanel() {
           save(KEY, e.target.value.trim())
         }}
       />
-      <p className="panel-note">Old Automix needs a free key from Google Cloud (YouTube Data API v3, about 100 lookups a day). The key stays on this PC. Song search in the desktop app works without one.</p>
+      <p className="panel-note">Old Automix needs a free key from Google Cloud (YouTube Data API v3, about 100 lookups a day). The key stays on this {COMPUTER}. Song search in the desktop app works without one.</p>
       {mix.on && (
         <Button className="room-wide" onClick={mixNow}>
           <Shuffle size={16} weight="bold" /> Mix into the next one now
@@ -65,11 +66,11 @@ function TasteBlock() {
     <>
       <p className="room-label">Your taste</p>
       <p className="panel-note">
-        {found || likes ? `The mix learns from the songs you like and look up here: ${likes} liked, ${found} looked up, ${skips} skipped. Skipped artists come up less; nothing repeats within 3 hours.` : 'Like songs and look them up here, and the mix learns what you like. It stays on this PC.'}
+        {found || likes ? `The mix learns from the songs you like and look up here: ${likes} liked, ${found} looked up, ${skips} skipped. Skipped artists come up less; nothing repeats within 3 hours.` : `Like songs and look them up here, and the mix learns what you like. It stays on this ${COMPUTER}.`}
       </p>
       <details className="taste-yt">
         <summary>Use your YouTube likes and playlists (optional)</summary>
-        <p className="panel-note">Paste the client ID of your own Google OAuth app (type Desktop app). HibiQ asks for read-only access and keeps the sign-in on this PC.</p>
+        <p className="panel-note">Paste the client ID of your own Google OAuth app (type Desktop app). HibiQ asks for read-only access and keeps the sign-in on this {COMPUTER}.</p>
         <input className="gl-input" aria-label="Google OAuth client ID" spellCheck={false} autoComplete="off" placeholder="....apps.googleusercontent.com" value={cid} onChange={(e) => { setCid(e.target.value); setClientId(e.target.value) ; setAcct(ytAccount()) }} />
         {acct.clientId && !acct.linked && (
           <Button onClick={async () => { setMsg('Finish in your browser'); const err = await link(); setMsg(err ?? 'Linked. Reading your liked songs and playlists'); setAcct(ytAccount()); if (!err) { const n = await syncLikes(); setAcct(ytAccount()); setMsg(`Linked. ${n} songs added`) } }}>Link YouTube</Button>

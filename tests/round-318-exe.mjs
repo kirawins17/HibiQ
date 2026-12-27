@@ -41,7 +41,7 @@ await w.locator('.ks-strip').click(); await sleep(1200); await w.screenshot({ pa
 ok(await w.locator('.ks[data-open]').count() === 1, 'the strip opens the names')
 await sleep(900); await w.locator('.ks-link', { hasText: 'App' }).click(); await sleep(1200); await w.locator('.ks-strip').click(); await sleep(1500); await w.locator('.ks-part', { hasText: 'Player' }).click(); await sleep(1100)
 ok(await w.locator('.mn-title-w').textContent() === 'App' && await w.locator('.ks[data-open]').count() === 0, 'and tucks back on a pick')
-ok(await w.evaluate(async () => { await document.fonts.ready; return document.fonts.check("40px 'Request'") && document.querySelector('.ks-q').naturalWidth === 20 }), 'its fonts and the pixel Q are in the app')
+ok(await w.evaluate(async () => { await document.fonts.ready; return (document.fonts.check("40px 'Request'") || document.fonts.check("40px 'Pirata One'")) && document.querySelector('.ks-q').naturalWidth === 20 }), 'its fonts and the pixel Q are in the app')
 const tile = await w.evaluate(() => { const y = document.querySelector('.yt-win'), r = y.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return y.contains(top) })
 ok(tile, 'the YouTube player stays on top of the menu')
 ok(!errs.length, `no page errors ${errs.join(' | ')}`)

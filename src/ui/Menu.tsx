@@ -1,3 +1,4 @@
+import { COMPUTER } from '@/core/platform'
 import { useIntents } from '@/state/intents'
 import { useMix } from '@/core/mixer'
 import { Tabs } from 'radix-ui'
@@ -461,7 +462,7 @@ function NowPlaying({ onBack }: { onBack: () => void }) {
   const { mode, media, lyrics, track, palette } = usePlayback()
   // the in-app player and Old Automix share this mode: the new name only while that switch is on
   const oldMix = useMix((m) => m.on)
-  const from = mode === 'desktop' ? (media?.appName ?? 'This PC') : mode === 'local' ? 'Local file' : mode === 'mix' ? (oldMix ? 'Old Automix' : 'YouTube') : mode === 'demo' ? 'Demo' : 'Nothing connected'
+  const from = mode === 'desktop' ? (media?.appName ?? `This ${COMPUTER}`) : mode === 'local' ? 'Local file' : mode === 'mix' ? (oldMix ? 'Old Automix' : 'YouTube') : mode === 'demo' ? 'Demo' : 'Nothing connected'
   const sync = lyrics.status === 'loading' ? 'Finding lyrics' : lyrics.status !== 'ready' ? 'No lyrics' : lyrics.lyrics.timing === 'estimated' ? 'Timing estimated' : lyrics.lyrics.timing === 'word' ? 'Word synced' : 'Line synced'
   return (
     <button type="button" className="mn-now gl-glass" onClick={onBack} aria-label={`Back to the player${track ? `: ${track.title} by ${track.artist}` : ''}`} title="Back to the player">

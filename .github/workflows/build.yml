@@ -1,0 +1,123 @@
+# Checks HibiQ and builds it. Nothing is published: what it builds is kept with the run for 14 days. The Mac app is signed
+# for this Mac only ("ad hoc"), not by Apple.
+# A push to `mac` runs the page checks and the Mac side by side, without Windows. Started by hand, Windows is a choice.
+name: build
+on:
+  push:
+    branches: [mac, mac-port, main, master]
+  workflow_dispatch:
+    inputs:
+      windows:
+        description: Build for Windows too
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx tsc -b
+      - run: npx vitest run
+
+  windows:
+    if: ${{ inputs.windows || (github.event_name == 'push' && contains(fromJSON('["main", "master"]'), github.ref_name)) }}
+    needs: page
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-msvc # rust-toolchain.toml names the GNU one
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            src-tauri/target
+          key: win-${{ hashFiles('src-tauri/Cargo.lock') }}
+      - run: npm ci
+      # with this toolchain the web view's loader is inside the exe: no DLL to bring along
+      - run: npx tauri build --bundles nsis,msi --config src-tauri/tauri.msvc.conf.json
+      - run: cargo test --release --manifest-path src-tauri/Cargo.toml
+        env:
+          TAURI_CONFIG: '{"bundle":{"resources":null}}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HibiQ-windows
+          retention-days: 14
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msi/*.msi
+
+  # does not wait for `page`: nothing here is published, and a failed page check still turns the run red
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 105 # more than its steps together: a job cut off here would keep no pictures
+    env:
+      RUSTUP_TOOLCHAIN: stable
+      ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: rustup toolchain install stable --profile minimal && rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            src-tauri/target
+          key: mac-${{ hashFiles('src-tauri/Cargo.lock') }}
+      - run: npm ci
+        timeout-minutes: 10
+      - name: Build
+        id: build
+        timeout-minutes: 45
+        # the cache may hold an older disk image
+        run: rm -rf src-tauri/target/universal-apple-darwin/release/bundle && npx tauri build --target universal-apple-darwin
+        env:
+          # where Pest control sends reports. Without it the form says "opens soon". A variable shows in this public log, a
+          # secret of the same name does not; either works
+          VITE_PEST_URL: ${{ secrets.PEST_URL || vars.PEST_URL }}
+      - name: Unit tests of the shell
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 20
+        # the same target and features as the build, so that little is compiled twice
+        run: cargo test --release --target aarch64-apple-darwin --features tauri/custom-protocol --manifest-path src-tauri/Cargo.toml
+      # kept before the look at the app: a round that fails there must not compile everything again
+      - uses: actions/cache/save@v4
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.cache.outputs.cache-hit != 'true' }}
+        with:
+          path: |
+            ~/.cargo/registry
+            src-tauri/target
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+      - name: Start it, look at it, play it a song
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 20
+        run: bash tools/mac-smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: mac-smoke
+          retention-days: 14
+          path: mac-smoke/
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        with:
+          name: HibiQ-mac
+          retention-days: 14
+          path: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg

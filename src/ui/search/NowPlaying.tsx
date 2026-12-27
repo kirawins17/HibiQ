@@ -16,6 +16,9 @@ import { useSettings } from '@/state/settings'
 import type { SearchItem } from '@/core/ytsearch'
 import Bend from '@/ui/Bend'
 import ListBox from './ListBox'
+import { MAC, MAC_APP } from '@/core/platform'
+import { noYouTube } from '@/core/noYouTube'
+import MusicFolder from './MusicFolder'
 import '@/ui/liquid.css'
 import './queue.css'
 
@@ -79,9 +82,17 @@ function MixOptions() {
   if (member) return null
   return (
     <Popover.Root>
-      <Popover.Trigger className={`sp-link q-mix ${djMix ? 'on' : ''}`} aria-label="Mix options" title="Mix options"><Faders size={15} weight="bold" aria-hidden="true" /> Mix</Popover.Trigger>
+      <Popover.Trigger className={`sp-link q-mix ${djMix && (!MAC_APP || djDesktop) ? 'on' : ''}`} aria-label="Mix options" title="Mix options"><Faders size={15} weight="bold" aria-hidden="true" /> Mix</Popover.Trigger>
       <Popover.Portal container={document.querySelector<HTMLElement>('.app')}>
         <Popover.Content className="mix-pop" side="top" align="end" sideOffset={12} collisionPadding={16} aria-label="Mix options">
+          {MAC_APP ? (
+            <>
+              <Switch label="DJMIZ" checked={false} onChange={noYouTube} hint="Picks songs that belong together and mixes each into the next like a DJ" />
+              {/* works without HibiQ's own player; it is DJMIZ's timing, so that has to be on underneath */}
+              <Switch label="Time Spotify and Apple Music" checked={djMix && djDesktop} onChange={(v) => setGlobal(v ? { djDesktop: true, djMix: true } : { djDesktop: false })} hint="Their app still picks the songs. HibiQ turns its volume down, presses next at a good moment and turns it back up" />
+              <MusicFolder />
+            </>
+          ) : (<>
           <Switch label="DJMIZ" checked={djMix} onChange={(v) => setGlobal({ djMix: v })} hint="Picks songs that belong together and mixes each into the next like a DJ" />
           <Switch label="Keep playing" checked={!lock} onChange={(v) => setLock(!v)} hint="When the queue ends, carry on with songs like these" />
           {djMix && (
@@ -100,9 +111,11 @@ function MixOptions() {
                 </p>
               </fieldset>
               <Switch label="Time Spotify and Apple Music too" checked={djDesktop} onChange={(v) => setGlobal({ djDesktop: v })} hint="Their app still picks the songs. HibiQ turns its volume down, presses next at a good moment and turns it back up" />
+              {MAC && <MusicFolder />}
               {!lock && <Switch label="Popular mashups" checked={autoTransitions} onChange={(v) => setGlobal({ autoTransitions: v })} hint="When a song starts, asks if you want its well-known mashup instead" />}
             </>
           )}
+          </>)}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -113,6 +126,7 @@ const nth = (n: number) => ({ '--n': Math.min(7, Math.max(0, n)) }) as CSSProper
 
 function QueueBody({ reduced }: { reduced: boolean }) {
   const { queue, index, lock, mixNote } = usePlayer()
+  const djMix = useSettings((x) => x.djMix)
   const room = useRoom()
   const history = useHistory((h) => h.list)
   const member = isMember(room)
@@ -209,6 +223,7 @@ function QueueBody({ reduced }: { reduced: boolean }) {
           <ListBox />
           <div className="sp-qfoot">
             <button className="sp-btn primary press" onClick={() => { setQueueOpen(false); requestSearch() }}><Play size={14} weight="fill" /> Search songs</button>
+            {MAC && djMix && <MusicFolder />}
           </div>
           {history.length > 0 && (
             <ol className="q-plain" aria-label="Recently played">

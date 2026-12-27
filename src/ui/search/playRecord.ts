@@ -3,6 +3,7 @@ import { YT_KEY_STORAGE, resolveSong } from '@/core/ytsearch'
 import { keylessSearch } from '@/core/ytmsearch'
 import type { Rec } from '@/state/records'
 import type { SearchItem } from '@/core/ytsearch'
+import { noYouTube } from '@/core/noYouTube'
 import { playNext, playNow } from './player'
 
 /** the record as a playable song, or in plain words why there is none */
@@ -27,6 +28,7 @@ async function find(r: Rec): Promise<SearchItem | string> {
  * first. Says in plain words what could not play; null when all of it can.
  */
 export async function playRecords(recs: Rec[]): Promise<string | null> {
+  if (noYouTube()) return null
   const found = await Promise.all(recs.map(find))
   const songs = found.filter((x) => typeof x !== 'string')
   const [first, ...rest] = songs

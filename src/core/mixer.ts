@@ -12,6 +12,7 @@ import { analyze } from './lyrics/analysis'
 import { loadLyrics } from './lyrics/lrclib'
 import { externalTrack, startExternal } from './session'
 import { within } from './util'
+import { NOT_ON_MAC, noYouTube } from './noYouTube'
 import { usePlayback } from '@/state/playback'
 import type { Track } from './lyrics/types'
 
@@ -190,6 +191,7 @@ function tick() {
 }
 
 export function setAutomix(on: boolean) {
+  if (on && noYouTube()) return ms().set({ status: NOT_ON_MAC }) // on the switch too: the open menu covers the notice
   ms().set({ on, status: on ? (resolver ? 'Listening for the next cue' : 'Add a YouTube API key to start') : 'Off', error: null })
   clearInterval(loop)
   if (on) loop = window.setInterval(tick, 250)

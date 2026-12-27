@@ -22,6 +22,7 @@
 import type { DataConnection, Peer as PeerT } from 'peerjs'
 import { create } from 'zustand'
 import { clock } from './clock'
+import { noYouTube } from './noYouTube'
 import { sendCommand } from './bridge'
 import { externalSource } from './session'
 import { Follower, OffsetEstimator, manualChange, targetAt, type Caps, type Local, type Timeline } from './sync'
@@ -1272,6 +1273,7 @@ function maybePreload(t: RoomTrack) {
 }
 /** "Play here": follow the room's songs on HibiQ's own player from now on */
 export function followHere() {
+  if (noYouTube()) return
   wantFollowHere = true
   followTrack()
 }

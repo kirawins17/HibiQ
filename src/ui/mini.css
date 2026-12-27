@@ -41,6 +41,7 @@
 /* controls: folded away until the pointer is over the capsule (the shell reports it), or keyboard focus */
 .mini-controls {
   -webkit-app-region: no-drag;
+  --drag: no-drag;
   display: flex; align-items: center; gap: 6px;
   max-width: 0; opacity: 0; overflow: hidden; padding: 4px 0; transform: translateX(8px) scale(0.92);
   transition: max-width 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.45s, opacity 0.2s ease 0.45s, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.45s;
@@ -91,7 +92,7 @@
 .mini-root.reduced .mini-ring-head { display: none; }
 
 /* the position, for screen readers and keys; in desktop mode the bottom edge seeks when pressed */
-.mini-scrub { position: absolute; left: 24px; right: 24px; bottom: 0; height: 10px; z-index: 3; -webkit-app-region: no-drag; border-radius: 6px; }
+.mini-scrub { position: absolute; left: 24px; right: 24px; bottom: 0; height: 10px; z-index: 3; -webkit-app-region: no-drag; --drag: no-drag; border-radius: 6px; }
 .mini-scrub:not(.can) { pointer-events: none; }
 .mini-scrub.can { cursor: pointer; }
 .mini-scrub:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

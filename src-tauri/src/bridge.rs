@@ -1,4 +1,4 @@
-// Windows media bridge: one worker thread (src/smtc.rs, in-process since 3.16; it was a PowerShell
+// Media bridge: one worker thread (os::nowplaying, in-process since 3.16; it was a PowerShell
 // child) whose JSON lines fan out to subscribers. Commands are validated against a fixed allowlist
 // before they reach it.
 use serde_json::{json, Value};
@@ -77,13 +77,19 @@ impl Bridge {
         let (tx, rx) = channel();
         g.tx = Some(tx);
         let (inner, only) = (self.inner.clone(), self.app.clone());
-        let spawned = std::thread::Builder::new().name("smtc".into()).spawn(move || {
-            crate::smtc::run(only, rx, |line| Self::emit(&inner, gen, line));
+        let spawned = std::thread::Builder::new().name("nowplaying".into()).spawn(move || {
+            crate::os::nowplaying::run(only, rx, |line| Self::emit(&inner, gen, line));
         });
         if let Err(e) = spawned {
             crate::log::log("error", &format!("bridge start: {e}"));
             g.tx = None;
         }
+    }
+
+    /// the last line heard, for the test on a Mac (os/macos/watch.rs)
+    #[cfg(target_os = "macos")]
+    pub fn last(&self) -> Option<String> {
+        self.inner.lock().unwrap().last.clone()
     }
 
     fn stop_locked(g: &mut Inner) {

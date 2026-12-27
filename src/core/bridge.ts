@@ -49,6 +49,14 @@ export type BridgeCommand =
   | { cmd: 'repeat'; mode: 'none' | 'track' | 'list' }
 
 interface HibiqShell {
+  /** 'win32' or 'darwin' (src/core/platform.ts) */
+  platform?: string
+  /** only where the page cannot do it itself (a Mac): a folder the listener picked, read by the shell */
+  folderPick?: (id: string) => Promise<string | null>
+  folderList?: (id: string) => Promise<{ name: string | null; files: { path: string; size: number; at: number }[] } | null>
+  folderRead?: (id: string, path: string) => Promise<ArrayBuffer>
+  folderForget?: (id: string) => void
+  battery?: () => Promise<{ charging: boolean; level: number } | null>
   shell: true
   onNowPlaying(cb: (line: string) => void): () => void
   command(c: BridgeCommand): Promise<boolean>
@@ -65,7 +73,7 @@ interface HibiqShell {
   ytRefresh?(o: { clientId: string; clientSecret?: string; refreshToken: string }): Promise<{ access_token?: string; expires_in?: number; error?: string } | null>
   expand(): void
   publishStyles(list: { id: string; name: string }[], current: string): void
-  onShell(cb: (m: { type: string; id?: string; delta?: number }) => void): () => void
+  onShell(cb: (m: { type: string; id?: string; what?: string; delta?: number }) => void): () => void
   log?(m: string): void
   /** Google Cast (src/core/cast.ts): speakers on this network; play these bytes on one; tell it something */
   castFind?(): Promise<{ id: string; name: string; model: string }[]>

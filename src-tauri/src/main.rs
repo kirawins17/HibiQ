@@ -3,19 +3,17 @@
 // capsule, keep-awake, launch at startup, global shortcuts and one window per display.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod audio;
 mod bridge;
 mod cast;
 mod log;
 mod migrate;
+mod os;
 mod packs;
-mod platform;
 mod prefs;
-mod smtc;
 mod snap;
 mod web;
-mod wv2;
 
+use os::{audio, display, page};
 use serde_json::{json, Value};
 use snap::Rect;
 use std::collections::HashMap;
@@ -34,7 +32,7 @@ use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 use tauri_plugin_opener::OpenerExt;
 
-// the size limit holds for compiled code only; pictures and pages can pass it, so wv2::keep_cache_small watches the total
+// the size limit holds for compiled code only; pictures and pages can pass it, so page::keep_cache_small watches the total
 const BROWSER_ARGS: &str = "--disk-cache-size=52428800 --autoplay-policy=no-user-gesture-required --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection";
 const SHIM: &str = include_str!("shim.js");
 
@@ -166,6 +164,17 @@ fn is_ours(url: &tauri::Url) -> bool {
     matches!(url.host_str(), Some("tauri.localhost")) || (cfg!(debug_assertions) && url.host_str() == Some("127.0.0.1") && url.port() == Some(5173)) || url.scheme() == "tauri"
 }
 
+/// WebKit asks about frames too, not only the page: the official players' frames may load (they get no commands)
+fn is_player_frame(url: &tauri::Url) -> bool {
+    // only their player pages: WebKit does not say whether the page itself is moving, and that must not end on a website
+    url.scheme() == "https"
+        && match url.host_str() {
+            Some("www.youtube.com" | "www.youtube-nocookie.com") => url.path().starts_with("/embed/"),
+            Some("sdk.scdn.co") => url.path().starts_with("/embedded/"),
+            _ => false,
+        }
+}
+
 /// a link the credits hold, letter for letter (the browser adds a slash to a bare address)
 fn in_credits(u: &str) -> bool {
     const CREDITS: &str = include_str!("../../src/ui/credits.ts");
@@ -181,7 +190,8 @@ fn may_open_external(u: &str) -> bool {
         || (starts("spotify:search:") && rest_ok("spotify:search:"))
         || ["https://music.youtube.com/search?", "https://music.youtube.com/results?", "https://www.youtube.com/search?", "https://www.youtube.com/results?"].iter().any(|p| starts(p))
         || u == "https://driveandlisten.app/"
-        || u == "ms-settings:bluetooth" // Cast panel: pair a speaker, for what Cast may not play
+        || u == "ms-settings:bluetooth"
+        || u == "x-apple.systempreferences:com.apple.BluetoothSettings" // Cast panel: pair a speaker, for what Cast may not play
         || u == "https://driveandlisten.app"
         || (starts("https://www.youtube.com/watch?v=") && u.len() == 43 && u[32..].bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-'))
         || (starts("https://commons.wikimedia.org/wiki/File:") && rest_ok("https://commons.wikimedia.org/wiki/File:"))
@@ -193,7 +203,7 @@ fn may_open_external(u: &str) -> bool {
 fn base_window<'a>(app: &'a AppHandle, label: &str, path: &str, title: &str) -> WebviewWindowBuilder<'a, tauri::Wry, AppHandle> {
     let s = shell(app);
     let migration = s.migration.lock().unwrap().clone().unwrap_or_else(|| "null".into());
-    let script = SHIM.replace("__HIBIQ_LABEL__", &json!(label).to_string()).replace("__HIBIQ_MIGRATION__", &migration).replace("__HIBIQ_PACKS__", &packs::state().to_string());
+    let script = SHIM.replace("__HIBIQ_LABEL__", &json!(label).to_string()).replace("__HIBIQ_MIGRATION__", &migration).replace("__HIBIQ_PACKS__", &packs::state().to_string()).replace("__HIBIQ_PLATFORM__", &json!(os::NAME).to_string());
     let opener = app.clone();
     let mut b = WebviewWindowBuilder::new(app, label, WebviewUrl::App(path.into()))
         .title(title)
@@ -203,7 +213,7 @@ fn base_window<'a>(app: &'a AppHandle, label: &str, path: &str, title: &str) -> 
         .initialization_script(script)
         .disable_drag_drop_handler()
         // never navigate away from the app
-        .on_navigation(|url| is_ours(url) || url.as_str() == "about:blank")
+        .on_navigation(|url| is_ours(url) || url.as_str() == "about:blank" || (cfg!(target_os = "macos") && is_player_frame(url)))
         // never open other windows; a few links open in the real browser
         .on_new_window(move |url, _| {
             if may_open_external(url.as_str()) {
@@ -213,6 +223,14 @@ fn base_window<'a>(app: &'a AppHandle, label: &str, path: &str, title: &str) -> 
         });
     if let Some(dir) = &s.webview_dir {
         b = b.data_directory(dir.clone());
+        // a Mac's web view keeps its data where the system says: a test run's folder gets a store of its own by name
+        #[cfg(target_os = "macos")]
+        {
+            use sha2::{Digest, Sha256};
+            let mut id = [0u8; 16];
+            id.copy_from_slice(&Sha256::digest(dir.to_string_lossy().as_bytes())[..16]);
+            b = b.profile_identifier(id);
+        }
     }
     b
 }
@@ -233,15 +251,27 @@ fn page_started(w: &WebviewWindow) {
     }
 }
 
+/// The main window's frame. Windows: none, the page draws its own buttons. A Mac: the real traffic lights over the page,
+/// where the page leaves room for them (src/ui/mac.css), with the system's own corners, shadow and full screen.
+#[cfg(not(target_os = "macos"))]
+fn framed<'a>(b: WebviewWindowBuilder<'a, tauri::Wry, AppHandle>) -> WebviewWindowBuilder<'a, tauri::Wry, AppHandle> {
+    b.decorations(false)
+}
+#[cfg(target_os = "macos")]
+fn framed<'a>(b: WebviewWindowBuilder<'a, tauri::Wry, AppHandle>) -> WebviewWindowBuilder<'a, tauri::Wry, AppHandle> {
+    b.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true).traffic_light_position(tauri::LogicalPosition::new(16.0, 18.0)).accept_first_mouse(true)
+        // hidden behind the mini player it still plays and keeps a party in time
+        .background_throttling(tauri::utils::config::BackgroundThrottlingPolicy::Disabled)
+}
+
 fn create_main(app: &AppHandle) {
     if app.get_webview_window("main").is_some() {
         return;
     }
     log::at("create_main start");
-    let built = base_window(app, "main", "index.html", "HibiQ")
+    let built = framed(base_window(app, "main", "index.html", "HibiQ"))
         .inner_size(1280.0, 800.0)
         .min_inner_size(420.0, 300.0)
-        .decorations(false)
         .on_page_load(|w, p| match p.event() {
             PageLoadEvent::Started => {
                 log::at("on_page_load started (main)");
@@ -259,7 +289,7 @@ fn create_main(app: &AppHandle) {
         .build();
     log::at("create_main built");
     match built {
-        Ok(w) => wv2::attach(&w),
+        Ok(w) => page::attach(&w),
         Err(e) => log::log("error", &format!("main window: {e}")),
     }
 }
@@ -269,7 +299,7 @@ pub(crate) fn show_main(app: &AppHandle) {
         Some(w) => {
             let _ = w.unminimize();
             let _ = w.show();
-            wv2::show_page(&w, true);
+            page::show_page(&w, true);
             let _ = w.set_focus();
         }
         None => create_main(app),
@@ -285,7 +315,7 @@ fn toggle_main(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         if w.is_visible().unwrap_or(false) && !w.is_minimized().unwrap_or(false) && w.is_focused().unwrap_or(false) {
             let _ = w.hide();
-            wv2::show_page(&w, false); // or it goes on drawing for nobody
+            page::show_page(&w, false); // or it goes on drawing for nobody
             return;
         }
     }
@@ -353,7 +383,7 @@ fn create_mini(app: &AppHandle) {
         .build();
     match built {
         Ok(w) => {
-            wv2::attach(&w);
+            page::attach(&w);
             watch_mini_hover(app.clone());
         }
         Err(e) => log::log("error", &format!("mini window: {e}")),
@@ -406,7 +436,7 @@ fn mini_moved(app: &AppHandle) {
         if s.move_gen.load(Ordering::SeqCst) != gen {
             return;
         }
-        if platform::left_button_down() {
+        if display::left_button_down() {
             continue;
         }
         let Some(w) = app.get_webview_window("mini") else { return };
@@ -443,16 +473,16 @@ fn info_for_window(w: &WebviewWindow) -> Value {
     let Some(m) = w.current_monitor().ok().flatten().or_else(|| monitors.first().cloned()) else { return Value::Null };
     let (bounds, work) = logical(&m);
     let name = m.name().cloned().unwrap_or_default();
-    let internal = platform::internal_displays().get(&name).copied().unwrap_or(false);
+    let internal = display::internal_displays().get(&name).copied().unwrap_or(false);
     let win = window_rect(w).map(|b| json!({ "x": b.x - bounds.x, "y": b.y - bounds.y, "width": b.width, "height": b.height }));
     json!({
         "id": display_id(&m),
-        "platform": "win32",
+        "platform": os::NAME,
         "internal": internal,
         "bounds": bounds,
         "workArea": work,
         "scaleFactor": m.scale_factor(),
-        "rotation": platform::rotation(&name),
+        "rotation": display::rotation(&name),
         "window": win,
         "notch": null,
         "camera": if internal { "bezel" } else { "none" },
@@ -488,7 +518,7 @@ fn open_on_all_displays(app: &AppHandle) {
             })
             .build();
         match built {
-            Ok(w) => wv2::attach(&w),
+            Ok(w) => page::attach(&w),
             Err(e) => log::log("error", &format!("display window: {e}")),
         }
     }
@@ -587,6 +617,8 @@ fn hotkeys_off(mods: Option<&str>, test_run: bool) -> bool {
 fn swapped_key(key: &str, mods: Option<&str>) -> String {
     match mods {
         Some(m) => key.replace("CommandOrControl+Alt", m),
+        // Finder and the Dock already use Cmd+Option with L and M
+        None if cfg!(target_os = "macos") => key.replace("CommandOrControl", "Control"),
         None => key.to_string(),
     }
 }
@@ -644,10 +676,16 @@ fn apply_hotkeys(app: &AppHandle) {
 
 fn hotkey_status(app: &AppHandle, on: bool) -> Value {
     let ok = shell(app).hotkey_ok.lock().unwrap().clone();
-    HOTKEYS.iter().map(|h| json!({ "id": h.id, "label": h.label, "accel": h.accel, "ok": on && ok.get(h.id) == Some(&true) })).collect()
+    HOTKEYS.iter().map(|h| json!({ "id": h.id, "label": h.label, "accel": swapped_key(h.accel, None), "ok": on && ok.get(h.id) == Some(&true) })).collect()
 }
 
 // ---------- tray ----------
+#[cfg(target_os = "macos")]
+fn tray_icon(_: &AppHandle) -> Option<Image<'static>> {
+    // the plain shape: the Mac tints it for a light or a dark menu bar
+    Image::from_bytes(include_bytes!("../../build/icons/menubar@2x.png")).ok()
+}
+#[cfg(not(target_os = "macos"))]
 fn tray_icon(app: &AppHandle) -> Option<Image<'static>> {
     // tray.png plus tray@2x.png: the sharper one on high-DPI screens
     let hi = app.primary_monitor().ok().flatten().is_some_and(|m| m.scale_factor() > 1.25);
@@ -679,7 +717,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     let p = s.prefs.lock().unwrap().clone();
     let login = app.autolaunch().is_enabled().unwrap_or(false);
     let displays = app.available_monitors().map(|m| m.len()).unwrap_or(1);
-    let version = format!("HibiQ {}", app.package_info().version);
+    let version = format!("HibiQ {}{}", shown_version(app), if cfg!(target_os = "macos") { " (experimental)" } else { "" });
     let menu = Menu::with_items(
         app,
         &[
@@ -689,9 +727,9 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
             &timing,
             &MenuItem::with_id(app, "alldisplays", "Open on all displays", displays > 1, None::<&str>)?,
             &PredefinedMenuItem::separator(app)?,
-            &CheckMenuItem::with_id(app, "awake", "Keep screen awake", true, platform::awake(), None::<&str>)?,
-            &CheckMenuItem::with_id(app, "login", "Launch at startup", true, login, None::<&str>)?,
-            &CheckMenuItem::with_id(app, "tray", "Keep running in the tray", true, p.close_to_tray, None::<&str>)?,
+            &CheckMenuItem::with_id(app, "awake", "Keep screen awake", true, display::awake(), None::<&str>)?,
+            &CheckMenuItem::with_id(app, "login", if cfg!(target_os = "macos") { "Open at login" } else { "Launch at startup" }, true, login, None::<&str>)?,
+            &CheckMenuItem::with_id(app, "tray", if cfg!(target_os = "macos") { "Keep running when the window closes" } else { "Keep running in the tray" }, true, p.close_to_tray, None::<&str>)?,
             &PredefinedMenuItem::separator(app)?,
             // TODO(updates): "Check for updates" returns once the updater is signed and enabled (feature `updater`)
             &MenuItem::with_id(app, "savelog", "Save log\u{2026}", true, None::<&str>)?,
@@ -700,6 +738,59 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         ],
     )?;
     Ok(menu)
+}
+
+/// The version as people read it. The Mac app counts its own (tauri.macos.conf.json) and leaves a last .0 out.
+fn shown_version(app: &AppHandle) -> String {
+    let v = app.package_info().version.to_string();
+    if cfg!(target_os = "macos") { v.strip_suffix(".0").map(String::from).unwrap_or(v) } else { v }
+}
+
+/// The menu at the top of a Mac's screen. Edit has to be there: without it Cmd+C, Cmd+V and Cmd+A do nothing in a text
+/// field. Our own entries carry the same ids as the tray's, so both do the same things.
+#[cfg(target_os = "macos")]
+fn app_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
+    use tauri::menu::AboutMetadata;
+    let sep = || PredefinedMenuItem::separator(app);
+    let about = AboutMetadata { name: Some("HibiQ".into()), version: Some(shown_version(app)), short_version: Some("experimental".into()), ..Default::default() };
+    let item = |id: &str, name: &str, key: Option<&str>| MenuItem::with_id(app, id, name, true, key);
+    Menu::with_items(
+        app,
+        &[
+            &Submenu::with_items(app, "HibiQ", true, &[
+                &PredefinedMenuItem::about(app, Some("About HibiQ"), Some(about))?,
+                &sep()?,
+                &item("open:menu", "Settings\u{2026}", Some("Cmd+,"))?,
+                &sep()?,
+                &PredefinedMenuItem::services(app, None)?,
+                &sep()?,
+                &PredefinedMenuItem::hide(app, None)?,
+                &PredefinedMenuItem::hide_others(app, None)?,
+                &PredefinedMenuItem::show_all(app, None)?,
+                &sep()?,
+                &item("quit", "Quit HibiQ", Some("Cmd+Q"))?,
+            ])?,
+            &Submenu::with_items(app, "Edit", true, &[
+                &PredefinedMenuItem::undo(app, None)?,
+                &PredefinedMenuItem::redo(app, None)?,
+                &sep()?,
+                &PredefinedMenuItem::cut(app, None)?,
+                &PredefinedMenuItem::copy(app, None)?,
+                &PredefinedMenuItem::paste(app, None)?,
+                &PredefinedMenuItem::select_all(app, None)?,
+            ])?,
+            &Submenu::with_items(app, "View", true, &[&item("mini", "Mini Player", None)?, &item("alldisplays", "Open on All Displays", None)?, &sep()?, &PredefinedMenuItem::fullscreen(app, None)?])?,
+            &Submenu::with_items(app, "Lyrics", true, &[
+                &item("off:-50", "Earlier 50 ms", None)?,
+                &item("off:50", "Later 50 ms", None)?,
+                &item("off:0", "Reset for This Song", None)?,
+                &sep()?,
+                &item("recheck", "Check Cover and Lyrics Again", None)?,
+            ])?,
+            &Submenu::with_id_and_items(app, tauri::menu::WINDOW_SUBMENU_ID, "Window", true, &[&PredefinedMenuItem::minimize(app, None)?, &PredefinedMenuItem::maximize(app, None)?, &sep()?, &PredefinedMenuItem::close_window(app, None)?])?,
+            &Submenu::with_id_and_items(app, tauri::menu::HELP_SUBMENU_ID, "Help", true, &[&item("open:keys", "Keyboard Shortcuts", None)?, &item("savelog", "Save Log\u{2026}", None)?])?,
+        ],
+    )
 }
 
 fn build_tray(app: &AppHandle) {
@@ -716,7 +807,14 @@ fn build_tray(app: &AppHandle) {
     }
     let mut b = TrayIconBuilder::with_id("hibiq").tooltip("HibiQ").menu(&menu).show_menu_on_left_click(false);
     if let Some(i) = tray_icon(app) {
-        b = b.icon(i);
+        #[cfg(target_os = "macos")]
+        {
+            b = b.icon_templated(i);
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            b = b.icon(i);
+        }
     }
     let built = b
         .on_tray_icon_event(|t, e| {
@@ -739,8 +837,8 @@ fn on_menu(app: &AppHandle, id: &str) {
         "mini" => toggle_mini(app, None),
         "alldisplays" => open_on_all_displays(app),
         "awake" => {
-            let on = !platform::awake();
-            platform::keep_awake(on);
+            let on = !display::awake();
+            display::keep_awake(on);
             s.prefs.lock().unwrap().keep_awake = on;
             s.save();
         }
@@ -758,6 +856,11 @@ fn on_menu(app: &AppHandle, id: &str) {
             s.save();
         }
         "savelog" => save_log(app.clone()),
+        "recheck" => run_hotkey(app, "recheck"),
+        "open:menu" | "open:keys" => {
+            show_main(app);
+            send_shell(app, json!({ "type": "open", "what": id.trim_start_matches("open:") }));
+        }
         "quit" => {
             s.quitting.store(true, Ordering::SeqCst);
             app.exit(0);
@@ -846,7 +949,7 @@ async fn win_ctl(window: WebviewWindow, action: String) -> bool {
         "drag" => window.start_dragging().is_ok(),
         "isMaximized" => window.is_maximized().unwrap_or(false),
         "tidy" if window.label() == "main" => {
-            std::thread::spawn(move || wv2::tidy(&window));
+            std::thread::spawn(move || page::tidy(&window));
             true
         }
         _ => false,
@@ -858,10 +961,10 @@ async fn win_ctl(window: WebviewWindow, action: String) -> bool {
 async fn web_cache(window: WebviewWindow, clear: bool) -> Result<u64, String> {
     let app = window.app_handle().clone();
     tauri::async_runtime::spawn_blocking(move || {
-        if clear && !wv2::clear_cache(&window) {
+        if clear && !page::clear_cache(&window) {
             return Err("The cache could not be cleared".to_string());
         }
-        Ok(wv2::cache_size(&app))
+        Ok(page::cache_size(&app))
     })
     .await
     .map_err(|e| e.to_string())?
@@ -877,19 +980,10 @@ async fn ytm_radio(id: String) -> Value {
     web::ytm_radio(&id).await
 }
 
-/// Windows' own uninstaller, which the installer put beside the program. A test run names a stand-in instead
-fn uninstaller() -> Option<PathBuf> {
-    let p = match std::env::var_os("HIBIQ_DATA_DIR") {
-        Some(_) => PathBuf::from(test_var("HIBIQ_TEST_UNINSTALLER")?),
-        None => std::env::current_exe().ok()?.parent()?.join("uninstall.exe"),
-    };
-    p.is_file().then_some(p)
-}
-
 /// the App tab's Uninstall. From "clean" on there is no way back, so however HibiQ ends the rest goes too
 #[tauri::command]
 async fn uninstall(app: AppHandle, w: WebviewWindow, step: String) -> bool {
-    if w.label() != "main" || uninstaller().is_none() {
+    if w.label() != "main" || os::uninstaller().is_none() {
         return false;
     }
     let s = shell(&app);
@@ -913,7 +1007,7 @@ async fn uninstall(app: AppHandle, w: WebviewWindow, step: String) -> bool {
 
 /// the program, its shortcuts and both data folders: silent, from outside its folder so that can go as well
 fn run_uninstaller() {
-    if let Some(p) = uninstaller() {
+    if let Some(p) = os::uninstaller() {
         let r = std::process::Command::new(p).args(["/S", "/DELETEAPPDATA"]).current_dir(std::env::temp_dir()).spawn();
         if let Err(e) = r {
             log::log("error", &format!("uninstall: {e}"));
@@ -1304,7 +1398,7 @@ async fn test_tray(app: AppHandle, id: String) -> Value {
     }
     let s = shell(&app);
     let p = s.prefs.lock().unwrap().clone();
-    json!({ "awake": platform::awake(), "login": app.autolaunch().is_enabled().unwrap_or(false), "closeToTray": p.close_to_tray, "mini": app.get_webview_window("mini").is_some(), "styles": s.styles.lock().unwrap().list.len(), "pcMuted": audio::pc_muted() })
+    json!({ "awake": display::awake(), "login": app.autolaunch().is_enabled().unwrap_or(false), "closeToTray": p.close_to_tray, "mini": app.get_webview_window("mini").is_some(), "styles": s.styles.lock().unwrap().list.len(), "pcMuted": audio::pc_muted() })
 }
 
 /// download a style package; the page hears how many bytes are in
@@ -1347,6 +1441,78 @@ async fn migration_done(app: AppHandle) {
     }
 }
 
+// ---------- what Chromium's page does itself and WebKit's cannot ----------
+/// the folders the listener picked in this run or an earlier one: only files inside them are ever read
+fn picked_file(app: &AppHandle) -> PathBuf {
+    shell(app).data_dir.join("folders.json")
+}
+fn picked(app: &AppHandle) -> HashMap<String, PathBuf> {
+    std::fs::read(picked_file(app)).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+}
+
+/// ask for a folder and remember it under `id`; the folder's name, or None when the listener cancelled
+#[tauri::command]
+async fn folder_pick(app: AppHandle, id: String) -> Option<String> {
+    let id: String = id.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').take(40).collect();
+    let a = app.clone();
+    let dir = tauri::async_runtime::spawn_blocking(move || a.dialog().file().blocking_pick_folder()).await.ok()??.into_path().ok()?;
+    let name = dir.file_name()?.to_string_lossy().into_owned();
+    let mut all = picked(&app);
+    all.insert(id, dir);
+    std::fs::write(picked_file(&app), serde_json::to_vec(&all).ok()?).ok()?;
+    Some(name)
+}
+
+/// the files in a remembered folder: path inside it, size and time; at most 5000, five levels deep
+#[tauri::command]
+async fn folder_list(app: AppHandle, id: String) -> Option<Value> {
+    let root = picked(&app).remove(&id)?;
+    let mut out = vec![];
+    let mut todo = vec![(root.clone(), 0)];
+    while let Some((dir, depth)) = todo.pop() {
+        for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+            let (Ok(m), p) = (e.metadata(), e.path()) else { continue };
+            if e.file_name().to_string_lossy().starts_with('.') || out.len() >= 5000 {
+                continue;
+            }
+            if m.is_dir() {
+                if depth < 5 {
+                    todo.push((p, depth + 1));
+                }
+            } else if let Ok(rel) = p.strip_prefix(&root) {
+                let t = m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis() as u64);
+                out.push(json!({ "path": rel.to_string_lossy(), "size": m.len(), "at": t }));
+            }
+        }
+    }
+    Some(json!({ "name": root.file_name().map(|n| n.to_string_lossy().into_owned()), "files": out }))
+}
+
+/// one file of a remembered folder. A path that leads out of the folder (.., a link) is refused
+#[tauri::command]
+async fn folder_read(app: AppHandle, id: String, path: String) -> Result<tauri::ipc::Response, String> {
+    let root = picked(&app).remove(&id).and_then(|r| r.canonicalize().ok()).ok_or("no folder")?;
+    let file = root.join(path).canonicalize().map_err(|_| "no file")?;
+    if !file.starts_with(&root) || file.metadata().map_or(true, |m| !m.is_file() || m.len() > 500 << 20) {
+        return Err("not in the folder".into());
+    }
+    std::fs::read(file).map(tauri::ipc::Response::new).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn folder_forget(app: AppHandle, id: String) {
+    let mut all = picked(&app);
+    if all.remove(&id).is_some() {
+        let _ = std::fs::write(picked_file(&app), serde_json::to_vec(&all).unwrap_or_default());
+    }
+}
+
+/// { charging, level } where the page cannot ask by itself; None without a battery
+#[tauri::command]
+async fn battery() -> Option<Value> {
+    display::battery().map(|(charging, level)| json!({ "charging": charging, "level": level }))
+}
+
 // ---------- start ----------
 /// stands in for a moment while the exe's own files are wrapped (packs::Files)
 struct NoFiles;
@@ -1361,6 +1527,20 @@ impl<R: tauri::Runtime> tauri::Assets<R> for NoFiles {
         Box::new(std::iter::empty())
     }
 }
+
+/// once: HibiQ did not close, it went to the tray. A Mac shows it in the Dock, so nothing needs saying
+#[cfg(windows)]
+fn tray_note(app: &AppHandle) {
+    use tauri_plugin_notification::NotificationExt;
+    let s = shell(app);
+    if std::mem::replace(&mut s.prefs.lock().unwrap().tray_note, true) {
+        return;
+    }
+    s.save();
+    let _ = app.notification().builder().title("HibiQ is in the tray").body("Click its icon to open it again. Right-click it to quit.").show();
+}
+#[cfg(not(windows))]
+fn tray_note(_: &AppHandle) {}
 
 fn main() {
     log::mark_start();
@@ -1382,16 +1562,20 @@ fn main() {
     {
         builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     }
+    #[cfg(windows)]
+    {
+        builder = builder.plugin(tauri_plugin_notification::init());
+    }
     let app = builder
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--tray"])))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![
             np_subscribe, np_unsubscribe, np_cmd, win_mini, win_mini_pin, win_expand, win_ctl, web_cache, ytm_search, ytm_radio, ytm_list, uninstall, deezer, yt_link, yt_refresh,
             shell_styles, log_line, log_tail, display_info, shell_prefs, shell_set_prefs, file_save, file_open, shell_events, audio_start,
-            audio_stop, window_ready, pack_get, pack_drop, pack_state, migration_done, test_tray, cast_find, cast_file, cast_start, cast_live, cast_pc_mute, cast_cmd
+            audio_stop, window_ready, pack_get, pack_drop, pack_state, migration_done, test_tray, cast_find, cast_file, cast_start, cast_live, cast_pc_mute, cast_cmd,
+            folder_pick, folder_list, folder_read, folder_forget, battery
         ])
         .setup(move |app| {
             let handle = app.handle().clone();
@@ -1421,6 +1605,11 @@ fn main() {
                 }
             }
 
+            #[cfg(target_os = "macos")]
+            {
+                migration = migration.or_else(os::watch::settings);
+            }
+
             let p = prefs::load(&prefs_file);
             let keep_awake = p.keep_awake;
             app.manage(Shell {
@@ -1445,19 +1634,26 @@ fn main() {
                 display_sig: Mutex::new(String::new()),
                 cast: Mutex::default(),
             });
-            log::log("info", &format!("start {} tauri win32", app.package_info().version));
+            log::log("info", &format!("start {} tauri {}", app.package_info().version, os::NAME));
             log::at("setup start");
             // --tray: start hidden, no window until the tray asks for one
             if !std::env::args().any(|a| a == "--tray") {
                 create_main(&handle);
             }
             log::at("after create_main");
+            #[cfg(target_os = "macos")]
+            os::watch::start(handle.clone());
+            #[cfg(target_os = "macos")]
+            match app_menu(&handle).and_then(|m| handle.set_menu(m)) {
+                Ok(_) => {}
+                Err(e) => log::log("error", &format!("app menu: {e}")),
+            }
             build_tray(&handle);
             log::at("after tray");
             apply_hotkeys(&handle);
             log::at("after hotkeys");
             if keep_awake {
-                platform::keep_awake(true);
+                display::keep_awake(true);
             }
             if std::env::var_os("HIBIQ_STARTUP_TRACE").is_some() {
                 // start-up probe only (tests/rounds/r311-3-startup.mjs): logs each time the main thread answers more
@@ -1478,7 +1674,7 @@ fn main() {
                     }
                 });
             }
-            wv2::keep_cache_small(handle.clone());
+            page::keep_cache_small(handle.clone());
             watch_displays(handle);
             Ok(())
         })
@@ -1509,11 +1705,11 @@ fn main() {
                                 std::thread::spawn(move || {
                                     std::thread::sleep(std::time::Duration::from_millis(180));
                                     if shell(&a).resting.lock().unwrap().contains(&l) {
-                                        if let Some(w) = a.get_webview_window(&l) { wv2::show_page(&w, false); }
+                                        if let Some(w) = a.get_webview_window(&l) { page::show_page(&w, false); }
                                     }
                                 });
                             } else {
-                                wv2::show_page(&w, true);
+                                page::show_page(&w, true);
                                 send_to(app, &label, "shell", json!({ "type": "wake" }));
                             }
                         }
@@ -1557,11 +1753,8 @@ fn main() {
                     if !to_tray || quitting {
                         s.quitting.store(true, Ordering::SeqCst);
                         app.exit(0);
-                    } else if !s.prefs.lock().unwrap().tray_note {
-                        s.prefs.lock().unwrap().tray_note = true;
-                        s.save();
-                        use tauri_plugin_notification::NotificationExt;
-                        let _ = app.notification().builder().title("HibiQ is in the tray").body("Click its icon to open it again. Right-click it to quit.").show();
+                    } else {
+                        tray_note(app);
                     }
                 }
                 if label == "mini" || label.starts_with("display-") {
@@ -1577,6 +1770,10 @@ fn main() {
                 api.prevent_exit();
             }
         }
+        // a click on the Dock icon with no window open
+        #[cfg(target_os = "macos")]
+        // a click in the Dock always means the main window, also while the mini player is open
+        RunEvent::Reopen { .. } => show_main(app),
         RunEvent::Exit => {
             let s = shell(app);
             if s.leaving.load(Ordering::SeqCst) {
@@ -1590,7 +1787,7 @@ fn main() {
             }
             // never leave the PC muted after a live cast
             end_pc_mute(app);
-            platform::keep_awake(false);
+            display::keep_awake(false);
             let _ = app.global_shortcut().unregister_all();
         }
         _ => {}
@@ -1621,8 +1818,16 @@ mod tests {
         assert!(!hotkeys_off(None, true));
     }
     #[test]
+    fn player_frames_only() {
+        let ok = |u: &str| is_player_frame(&u.parse().unwrap());
+        assert!(ok("https://www.youtube.com/embed/fHI8X4OXluQ?origin=x"));
+        for bad in ["https://www.youtube.com/watch?v=x", "http://www.youtube.com/embed/x", "https://evil.example/embed/x", "https://www.youtube.com.evil.example/embed/x"] {
+            assert!(!ok(bad), "{bad}");
+        }
+    }
+    #[test]
     fn hotkey_modifiers_swap() {
-        assert_eq!(swapped_key("CommandOrControl+Alt+KeyG", None), "CommandOrControl+Alt+KeyG");
+        assert_eq!(swapped_key("CommandOrControl+Alt+KeyG", None), if cfg!(target_os = "macos") { "Control+Alt+KeyG" } else { "CommandOrControl+Alt+KeyG" });
         assert_eq!(swapped_key("CommandOrControl+Alt+KeyG", Some("CommandOrControl+Alt+Shift")), "CommandOrControl+Alt+Shift+KeyG");
     }
     #[test]

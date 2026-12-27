@@ -2,6 +2,7 @@
  * Session: owns the active playback source, reacts to track changes (lyrics, palette, offset)
  * and feeds the shared clock. Exactly one source runs at a time.
  */
+import { SYSTEM } from '@/core/platform'
 import { liveDelayMs, offer, useCast } from './cast'
 import { armExit } from './localFx'
 import { desktopTrackId, isAd, isIdle } from './media'
@@ -259,7 +260,7 @@ export function startDesktop() {
   let trackStartedAt = 0 // fallback when a player gives no timeline: assume the track began when it appeared
   let lastArt: string | undefined
   const onMsg = (m: BridgeMsg) => {
-    if (!m.ok) return pb().set({ notice: 'Could not read Windows media controls. Restart HibiQ.' })
+    if (!m.ok) return pb().set({ notice: `Could not read ${SYSTEM} media controls. Restart HibiQ.` })
     if (isIdle(m) || !m.title) {
       pb().set({ playing: false, media: null, notice: null })
       clock.sync(clock.position(), false, performance.now())
@@ -321,9 +322,9 @@ export interface LocalInput {
   art?: File
 }
 
-const hashId = (s: string) => 'local:' + Array.from(s).reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7).toString(36)
+export const hashId = (s: string) => 'local:' + Array.from(s).reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7).toString(36)
 
-function nameParts(file: { name: string }) {
+export function nameParts(file: { name: string }) {
   const base = file.name.replace(/\.[^.]+$/, '')
   const m = /^(.+?)\s+-\s+(.+)$/.exec(base)
   return m ? { artist: m[1], title: m[2] } : { artist: 'Local file', title: base }

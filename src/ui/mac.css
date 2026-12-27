@@ -1,0 +1,7 @@
+/* HibiQ on a Mac (html[data-mac], set in main.tsx): room for the traffic lights over the page's top left corner. They
+   stand 16 px in and end at about 70 px; in full screen the system takes them away. */
+html[data-mac] .shell .mn { --mn-pt: 40px; }
+/* the menu's strip runs under them: its Q starts below */
+html[data-mac] .shell .ks-q { top: 48px; }
+html[data-mac] .shell .drag-strip { left: 0; right: 0; }
+@media (display-mode: fullscreen) { html[data-mac] .shell .ks-q { top: clamp(14px, 2.6svh, 26px); } }

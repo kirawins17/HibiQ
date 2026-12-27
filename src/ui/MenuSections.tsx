@@ -1,3 +1,4 @@
+import { COMPUTER, SYSTEM, TRAY } from '@/core/platform'
 import CacheBar from './CacheBar'
 import { useCalm } from '@/core/calm'
 import { mark } from '@/state/actionFx'
@@ -79,7 +80,7 @@ export function LanguageBlock() {
       <EnglishStatus />
       <p className="panel-note">
         A translation saved with the lyrics is used first. If there is none, HibiQ sends the lyric lines, and nothing about you, to{' '}
-        <a href="https://mymemory.translated.net" target="_blank" rel="noreferrer">MyMemory</a>, a free service that may keep them. Answers are saved on this PC. With Original, nothing is sent.
+        <a href="https://mymemory.translated.net" target="_blank" rel="noreferrer">MyMemory</a>, a free service that may keep them. Answers are saved on this {COMPUTER}. With Original, nothing is sent.
       </p>
       <Switch label="Show pronunciation" checked={romanize} onChange={(v) => setGlobal({ romanize: v })} hint="How a line sounds, in English letters. Not what it means. For Hindi, Punjabi, Korean, Japanese kana, Russian and Greek" />
     </>
@@ -91,7 +92,7 @@ function EnglishStatus() {
   const { status, lang, have, total, via, retry } = useEnglish()
   const playing = usePlayback((x) => !!x.track && x.lyrics.status === 'ready')
   if (status === 'off' || !playing) return null
-  const from = [via.includes('lyrics') && 'the lyrics file', via.includes('device') && 'this PC\'s translator', via.includes('mymemory') && 'MyMemory', via.includes('saved') && 'answers saved earlier'].filter(Boolean).join(' and ')
+  const from = [via.includes('lyrics') && 'the lyrics file', via.includes('device') && `this ${COMPUTER}'s translator`, via.includes('mymemory') && 'MyMemory', via.includes('saved') && 'answers saved earlier'].filter(Boolean).join(' and ')
   const left = total - have
   const text = {
     none: 'This song has no lines in another script, so there is nothing to translate.',
@@ -183,7 +184,7 @@ export function ShellBlock() {
     <>
       <section className="panel-section" aria-label="System-wide shortcuts">
         <h3>Shortcuts</h3>
-        <Switch label="System-wide shortcuts" checked={p.hotkeys} onChange={(hotkeys) => set({ hotkeys })} hint="Work while HibiQ is in the background or the tray. Media keys stay with your player." />
+        <Switch label="System-wide shortcuts" checked={p.hotkeys} onChange={(hotkeys) => set({ hotkeys })} hint={`Work while HibiQ is in the background or the ${TRAY}. Media keys stay with your player.`} />
         {p.hotkeys && (
           <ul className="fx-keys" aria-label="Shortcuts">
             {p.hotkeyList.map((h) => (
@@ -226,7 +227,7 @@ function SourceBlock() {
     <section className="panel-section" aria-label="Source">
       <h3>Source</h3>
       <p className="panel-note">
-        {pb.mode === 'desktop' && `${pb.media?.appName ?? 'Whatever plays'} on this PC`}
+        {pb.mode === 'desktop' && `${pb.media?.appName ?? 'Whatever plays'} on this ${COMPUTER}`}
         {pb.mode === 'local' && 'Your own files'}
         {pb.mode === 'mix' && (oldMix ? 'Old Automix' : 'YouTube')}
         {pb.mode === 'none' && 'Nothing connected'}
@@ -364,7 +365,7 @@ export function SyncBlock({ audioEl }: { audioEl: HTMLAudioElement | null }) {
         <summary>Sync details</summary>
         <dl className="panel-facts">
           <dt>Clock from</dt>
-          <dd>{pb.mode === 'desktop' ? 'Windows media controls' : pb.mode === 'local' ? (audioEl?.src ? 'The audio file' : 'HibiQ\'s own clock') : 'HibiQ\'s own clock'}</dd>
+          <dd>{pb.mode === 'desktop' ? `${SYSTEM} media controls` : pb.mode === 'local' ? (audioEl?.src ? 'The audio file' : 'HibiQ\'s own clock') : 'HibiQ\'s own clock'}</dd>
           <dt>Last correction</dt>
           <dd>{Math.round(clock.lastDrift)} ms</dd>
         </dl>
@@ -412,7 +413,7 @@ function SourceOrder() {
           </li>
         ))}
       </ol>
-      <p className="panel-note">Tried top to bottom for each new song. Lyrics already saved on this PC are kept.</p>
+      <p className="panel-note">Tried top to bottom for each new song. Lyrics already saved on this {COMPUTER} are kept.</p>
     </section>
   )
 }
@@ -507,7 +508,7 @@ export function PresetBlock({ notify }: { notify: (m: string) => void }) {
           <Button onClick={async () => { const m = await exportSettings(); if (m) notify(m) }}>Export settings</Button>
           <Button onClick={async () => { const m = await importSettings(); if (m) notify(m) }}>Import settings</Button>
         </div>
-        <p className="panel-note">One file with every setting, saved look and lyric offset, for another PC or a fresh install. Keys and sign-ins are never included.</p>
+        <p className="panel-note">One file with every setting, saved look and lyric offset, for another {COMPUTER} or a fresh install. Keys and sign-ins are never included.</p>
       </section>
     </>
   )

@@ -10,6 +10,7 @@
  *
  * Audio is processed live and is never recorded or sent anywhere.
  */
+import { SYSTEM } from '@/core/platform'
 import { elementSource } from './audio'
 
 export type RoomId = 'studio' | 'club' | 'hall' | 'cathedral'
@@ -174,7 +175,7 @@ export function fxTarget(p: { mode: string; shell: boolean }): FxTarget {
   if (p.mode === 'mix') return { kind: 'no', why: "This song plays in YouTube's own player, and HibiQ leaves that sound as it is. It works with your own files and with music in other apps." }
   if (p.mode === 'demo') return { kind: 'no', why: 'The demo has no sound. Play a file, or music in another app.' }
   if (p.mode === 'none') return { kind: 'wait', why: 'Starts with the music.' }
-  return p.shell ? { kind: 'apps', why: '' } : { kind: 'no', why: 'Music in other apps needs HibiQ for Windows. In a browser it works with your own files.' }
+  return p.shell ? { kind: 'apps', why: '' } : { kind: 'no', why: 'Music in other apps needs the HibiQ app. In a browser it works with your own files.' }
 }
 
 // ---------- the audio graph ----------
@@ -391,7 +392,7 @@ function run(ctx: AudioContext, tap: AudioNode, mode: 'apps' | 'local', release:
 }
 
 const FAILED = 'Bass + space could not start here.'
-const CANNOT_HEAR = 'Windows would not let HibiQ hear the other apps, so Bass + space is off. Your own files still work.'
+const CANNOT_HEAR = `${SYSTEM} would not let HibiQ hear the other apps, so Bass + space is off. Your own files still work.`
 
 /** one of the listener's own files, playing in HibiQ's <audio> */
 export async function startLocal(el: HTMLMediaElement): Promise<void> {

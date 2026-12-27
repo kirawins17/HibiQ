@@ -6,6 +6,7 @@
   const LABEL = __HIBIQ_LABEL__
   const MIGRATION = __HIBIQ_MIGRATION__
   const PACKS = __HIBIQ_PACKS__
+  const PLATFORM = __HIBIQ_PLATFORM__
   const T = () => window.__TAURI__.core
   const call = (cmd, args) => T().invoke(cmd, args)
   const fire = (cmd, args) => void call(cmd, args).catch(() => {})
@@ -39,6 +40,15 @@
 
   window.hibiq = {
     shell: true,
+    platform: PLATFORM,
+    // WebKit's page has no folder picker and no battery: the shell stands in (Chromium's page uses its own)
+    ...(PLATFORM === 'darwin' ? {
+      folderPick: (id) => call('folder_pick', { id }).catch(() => null),
+      folderList: (id) => call('folder_list', { id }).catch(() => null),
+      folderRead: (id, path) => call('folder_read', { id, path }),
+      folderForget: (id) => fire('folder_forget', { id }),
+      battery: () => call('battery').catch(() => null),
+    } : {}),
     onNowPlaying(cb) {
       const ch = new (T().Channel)()
       let live = true
@@ -64,7 +74,7 @@
     publishStyles: (list, current) => fire('shell_styles', { list, current: String(current) }),
     log: (m) => fire('log_line', { m: String(m).slice(0, 2000) }),
     uninstall: (step) => call('uninstall', { step: String(step).slice(0, 8) }),
-    webCache: (clear) => call('web_cache', { clear: !!clear }),
+    ...(PLATFORM === 'darwin' ? {} : { webCache: (clear) => call('web_cache', { clear: !!clear }) }),
     logTail: (lines) => call('log_tail', { lines }),
     tidy: () => fire('win_ctl', { action: 'tidy' }),
     displayInfo: () => call('display_info').catch(() => null),
@@ -103,7 +113,9 @@
 
   // System audio for the beat: WebView2 has no loopback capture, so getDisplayMedia answers with a
   // stream built from the shell's WASAPI loopback PCM (mono, 24 kHz), with no picker, like Electron.
-  const md = navigator.mediaDevices
+  let md = navigator.mediaDevices
+  // WebKit may leave it out of a signed app
+  if (!md && PLATFORM === 'darwin') Object.defineProperty(navigator, 'mediaDevices', { value: (md = {}) })
   if (md) {
     md.getDisplayMedia = async (constraints) => {
       if (!constraints || !constraints.audio) throw new DOMException('No audio requested', 'NotSupportedError')
@@ -174,7 +186,8 @@
   // CSS drag regions (-webkit-app-region) move the window, as in Electron
   const region = (el) => {
     for (; el && el.nodeType === 1; el = el.parentElement) {
-      const r = getComputedStyle(el).getPropertyValue('app-region') || getComputedStyle(el).getPropertyValue('-webkit-app-region')
+      const css = getComputedStyle(el)
+      const r = css.getPropertyValue('app-region') || css.getPropertyValue('-webkit-app-region') || css.getPropertyValue('--drag').trim()
       if (r === 'drag' || r === 'no-drag') return r
       if (el.matches('button, a, input, select, textarea, [role="button"], [role="slider"]')) return 'no-drag'
     }
@@ -186,8 +199,9 @@
     else if (e.detail === 1) fire('win_ctl', { action: 'drag' })
   }, true)
 
-  // the main window's caption buttons (Electron drew these with titleBarOverlay, symbols #f3ece2, 36 px)
-  if (LABEL !== 'main') return
+  // the main window's caption buttons (Electron drew these with titleBarOverlay, symbols #f3ece2, 36 px).
+  // A Mac has its own traffic lights over the page
+  if (LABEL !== 'main' || PLATFORM === 'darwin') return
   const css = `
 #hibiq-caption{position:fixed;top:0;right:0;height:36px;display:flex;z-index:2147483646;-webkit-app-region:no-drag;app-region:no-drag}
 #hibiq-caption button{all:unset;width:46px;height:36px;display:grid;place-items:center;color:#f3ece2;font:10px "Segoe Fluent Icons","Segoe MDL2 Assets";cursor:default}

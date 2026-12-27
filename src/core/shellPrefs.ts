@@ -1,3 +1,4 @@
+import { keys } from './platform'
 import { useEffect, useState } from 'react'
 
 /* Desktop-shell preferences that live in the main process (they must work before any page loads):
@@ -84,4 +85,4 @@ export function openJsonFile(): Promise<OpenResult> {
 }
 
 /** "CommandOrControl+Alt+[" -> "Ctrl Alt [" (Cmd on a Mac) */
-export const prettyAccel = (a: string) => a.replace('CommandOrControl', /Mac/.test(navigator.platform) ? 'Cmd' : 'Ctrl').split('+').join(' ')
+export const prettyAccel = (a: string) => keys(a.replace('CommandOrControl', 'Ctrl').split('+').join(' '))

@@ -1,4 +1,6 @@
 import pkg from '../../package.json'
+import { version as macVersion } from '../../src-tauri/tauri.macos.conf.json'
+import { MAC_APP } from '@/core/platform'
 import { unlock } from '@/core/achievements'
 
 /*
@@ -22,7 +24,8 @@ const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
 const MAX_IMAGE = 5 * 1024 * 1024
 export const LOG_LINES = 50
 
-export const APP_VERSION: string = pkg.version
+/** the Mac app counts its own versions and shows them short: 0.2 for 0.2.0 */
+export const APP_VERSION: string = MAC_APP ? macVersion.replace(/\.0$/, '') : pkg.version
 
 /** a short random ID like HQ-7K3M9P2X4B (no ambiguous letters) */
 export function makeReportId(): string {
