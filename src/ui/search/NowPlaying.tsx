@@ -16,8 +16,8 @@ import { useSettings } from '@/state/settings'
 import type { SearchItem } from '@/core/ytsearch'
 import Bend from '@/ui/Bend'
 import ListBox from './ListBox'
-import { MAC, MAC_APP } from '@/core/platform'
-import { noYouTube } from '@/core/noYouTube'
+import { MAC } from '@/core/platform'
+import { noYouTube, useYouTube } from '@/core/noYouTube'
 import MusicFolder from './MusicFolder'
 import '@/ui/liquid.css'
 import './queue.css'
@@ -78,14 +78,15 @@ function MixOptions() {
   const djMix = useSettings((x) => x.djMix)
   const mixMoves = useSettings((x) => x.mixMoves)
   const djDesktop = useSettings((x) => x.djDesktop)
+  const off = useYouTube((x) => x.off)
   const setGlobal = useSettings((x) => x.setGlobal)
   if (member) return null
   return (
     <Popover.Root>
-      <Popover.Trigger className={`sp-link q-mix ${djMix && (!MAC_APP || djDesktop) ? 'on' : ''}`} aria-label="Mix options" title="Mix options"><Faders size={15} weight="bold" aria-hidden="true" /> Mix</Popover.Trigger>
+      <Popover.Trigger className={`sp-link q-mix ${djMix && (!off || djDesktop) ? 'on' : ''}`} aria-label="Mix options" title="Mix options"><Faders size={15} weight="bold" aria-hidden="true" /> Mix</Popover.Trigger>
       <Popover.Portal container={document.querySelector<HTMLElement>('.app')}>
         <Popover.Content className="mix-pop" side="top" align="end" sideOffset={12} collisionPadding={16} aria-label="Mix options">
-          {MAC_APP ? (
+          {off ? (
             <>
               <Switch label="DJMIZ" checked={false} onChange={noYouTube} hint="Picks songs that belong together and mixes each into the next like a DJ" />
               {/* works without HibiQ's own player; it is DJMIZ's timing, so that has to be on underneath */}

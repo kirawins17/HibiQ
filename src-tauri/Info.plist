@@ -10,6 +10,11 @@
   <string>HibiQ listens to the microphone only if you pick Mic for the beat. Nothing is recorded.</string>
   <key>NSLocalNetworkUsageDescription</key>
   <string>HibiQ looks for Cast speakers on your Wi-Fi.</string>
+  <key>NSAppTransportSecurity</key>
+  <dict>
+    <key>NSAllowsLocalNetworking</key>
+    <true/>
+  </dict>
   <key>NSBonjourServices</key>
   <array><string>_googlecast._tcp</string></array>
 </dict>

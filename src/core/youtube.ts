@@ -1,3 +1,7 @@
+import { MAC_APP } from './platform'
+import { NOT_ON_MAC, youTubeOff } from './noYouTube'
+import { framedYT } from './youtubeFrame'
+
 /** The YouTube IFrame player API, loaded once and shared by the automix decks, Drive and Car edit. */
 export interface YTPlayer {
   loadVideoById: (o: { videoId: string; startSeconds: number }) => void
@@ -28,7 +32,12 @@ declare global {
 }
 
 let apiReady: Promise<void> | null = null
-export function loadYouTubeApi() {
+export function loadYouTubeApi(): Promise<void> {
+  if (MAC_APP) {
+    if (youTubeOff()) return Promise.reject(new Error(NOT_ON_MAC))
+    window.YT = framedYT
+    return Promise.resolve()
+  }
   apiReady ??= new Promise((resolve, reject) => {
     if (window.YT?.Player) return resolve()
     const prev = window.onYouTubeIframeAPIReady

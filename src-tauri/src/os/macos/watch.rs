@@ -21,7 +21,7 @@ pub fn settings() -> Option<String> {
     let mut m = Map::new();
     m.insert("hibiq.welcomed".into(), json!("1"));
     m.insert("hibiq.settings".into(), json!(json!({ "state": { "startupIntro": false }, "version": 7 }).to_string()));
-    if song["demo"] != true {
+    if song["demo"] != true && song["video"].is_null() {
         m.insert("hibiq.lastSource".into(), json!("desktop"));
     }
     Some(Value::Object(m).to_string())

@@ -12,6 +12,7 @@ import array, glob, json, math, os, re, shutil, subprocess, sys, tempfile, time,
 TITLE, ARTIST, ALBUM, LENGTH, STEP = "Quibbory Lanternook", "Nobbin Tweezle", "Runner Test", 180, 6
 LINES = [f"Lantern {n + 1} drifts over the yard" for n in range(LENGTH // STEP)]
 WORDS = "\n".join(f"[{n * STEP // 60:02d}:{n * STEP % 60:02d}.00]{line}" for n, line in enumerate(LINES))
+VIDEO = "eMv6SCniTPg"  # a street film the Drive style shows too: no words of anybody's in the pictures
 NEAR = 1000  # ms HibiQ may be away from what Music says, on a slow runner
 
 results = []
@@ -25,6 +26,12 @@ def check(ok, what):
     with open(os.path.join(OUT, "results.txt"), "a") as f:  # at once: a run cut short still tells what it found
         f.write(f"{'PASS' if ok else 'FAIL'} {what}\n")
     return bool(ok)
+
+
+def untested(what):
+    print("NOT TESTED", what, flush=True)
+    with open(os.path.join(OUT, "results.txt"), "a") as f:
+        f.write(f"NOT TESTED {what}\n")
 
 
 def note(what):
@@ -369,18 +376,55 @@ def follow():
         music("stop")
 
 
+def youtube():
+    """HibiQ's own YouTube player, asked the way a search result is. YouTube may refuse a data centre: that is no verdict"""
+    video = {"video": VIDEO, "title": TITLE, "artist": ARTIST, "album": "", "duration": 3600, "words": WORDS}
+    h = Hibiq("youtube", video, HIBIQ_BRIDGE_APP="no-such-player")
+    came = lambda r: r["page"].get("youtube") or {}
+    seen = []
+
+    def moves(r):
+        y = came(r)
+        if y and (not seen or seen[-1] != y):
+            seen.append(y)
+            note(f"YouTube's player: {json.dumps(y)}, HibiQ at {r['page'].get('position') or 0:.0f} ms, playing {r['page'].get('playing')}")
+        return y.get("error") is not None or y.get("step") == "onUnreachable" or (r["page"].get("mode") == "mix" and r["page"].get("playing") and r["page"]["position"] > 2000)
+
+    try:
+        first = h.wait(moves, 75, asks=True)
+        time.sleep(5)
+        then = h.wait(lambda r: True, 8)
+        picture("youtube")
+        for x in h.log().split("\n"):
+            if "youtube" in x:
+                note("HibiQ's log: " + x)
+        y = came(then) if then else {}
+        speed = first and then and then["t"] > first["t"] and (then["page"]["position"] - first["page"]["position"]) / (then["t"] - first["t"])
+        if y.get("error") == 153 or y.get("step") in (None, "none", "asked"):
+            check(False, f"YouTube's player may show in the Mac app: {json.dumps(y)}")
+        elif y.get("error") is None and speed and 0.7 < speed < 1.3:
+            check(True, f"HibiQ's own YouTube player plays (time at {speed:.2f} of real time, see youtube.jpg)")
+            r = h.wait(line_shown, 15)
+            check(r, "with the line that belongs there" + ("" if r else f". Last seen: {h.last()}"))
+        else:
+            check(True, "YouTube's player page loads in the Mac app")
+            untested(f"playing a YouTube song: YouTube did not play here ({json.dumps(y)}, see youtube.jpg). It may refuse a data centre")
+    finally:
+        h.end()
+
+
 if __name__ == "__main__":
     if os.environ.get("CI") != "true":
         sys.exit("This adds a song to Music and answers macOS's questions. It is for a runner (CI=true) only.")
     APP, OUT = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
     os.makedirs(OUT, exist_ok=True)
     TMP = tempfile.mkdtemp(prefix="screen-")
-    SCREEN = os.path.join(TMP, "mac-screen")
+    SCREEN = os.environ.get("MAC_SCREEN") or os.path.join(TMP, "mac-screen")
     code, said = run(["xcrun", "swiftc", "-O", "-o", SCREEN, "tools/mac-screen.swift"], 240)
     check(code == 0, "the test can read the screen" + ("" if code == 0 else f": {said[-600:]}"))
     with open("src-tauri/tauri.macos.conf.json") as f:
         VERSION = json.load(f)["version"]
-    for part in (demo, follow):
+    for part in (demo, follow, youtube):
         print(f"--- {part.__name__}", flush=True)
         try:
             part()

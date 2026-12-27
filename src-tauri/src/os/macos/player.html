@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- YouTube's own player for the Mac app. YouTube refuses a page without a web address, and the app's page is tauri://. So
+     the shell serves this one page on this Mac only (player.rs), the app shows it in a frame, and it passes calls to the
+     player and its answers back. It listens to the app's page alone. The words in capitals are filled in at every start. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>HibiQ player</title>
+<style>html, body { margin: 0; height: 100%; overflow: hidden; background: #000 } #player, iframe { display: block; width: 100%; height: 100%; border: 0 }</style>
+<body><div id="player"></div>
+<script nonce="__TOKEN__">
+;(() => {
+  const APP = '__APP__', TOKEN = '__TOKEN__'
+  if (parent === window) return
+  const CALLS = ['loadVideoById', 'cueVideoById', 'playVideo', 'pauseVideo', 'stopVideo', 'mute', 'unMute', 'seekTo', 'setVolume', 'setPlaybackRate', 'setOption', 'unloadModule']
+  const tell = (m) => parent.postMessage({ token: TOKEN, ...m }, APP)
+  let player = null, ready = false, made = false
+  const ask = (name) => { try { return player[name]() } catch { return undefined } }
+  const look = () => {
+    if (!ready) return
+    const d = ask('getVideoData') ?? {}
+    tell({ now: { at: Date.now(), time: ask('getCurrentTime') || 0, duration: ask('getDuration') || 0, state: ask('getPlayerState') ?? -1, rate: ask('getPlaybackRate') || 1, data: { video_id: d.video_id ?? '', author: d.author ?? '', title: d.title ?? '' }, levels: ask('getAvailableQualityLevels') ?? [], quality: ask('getPlaybackQuality') ?? '' } })
+  }
+  // the newest numbers go ahead of the news, so the app's page reads the right ones when it hears it
+  const news = (event) => (e) => { look(); tell({ event, data: typeof e.data === 'number' ? e.data : null }) }
+  const make = (o) => {
+    window.onYouTubeIframeAPIReady = () => {
+      tell({ event: 'onApi' })
+      player = new YT.Player('player', {
+        width: '100%', height: '100%',
+        ...(o.videoId ? { videoId: String(o.videoId) } : {}),
+        ...(o.host === 'https://www.youtube-nocookie.com' ? { host: o.host } : {}),
+        playerVars: { ...o.playerVars, origin: location.origin },
+        events: {
+          onReady: (e) => { player = e.target; ready = true; news('onReady')(e); setInterval(look, 200) },
+          onStateChange: news('onStateChange'), onError: news('onError'), onApiChange: news('onApiChange'),
+        },
+      })
+    }
+    const s = document.createElement('script')
+    s.src = 'https://www.youtube.com/iframe_api'
+    s.onerror = () => tell({ event: 'onUnreachable' })
+    document.head.append(s)
+  }
+  addEventListener('message', (e) => {
+    const m = e.data
+    if (e.source !== parent || e.origin !== APP || !m || m.token !== TOKEN) return
+    if (m.make) return void (made || ((made = true), make(m.make)))
+    if (!ready || !CALLS.includes(m.call) || !Array.isArray(m.args)) return
+    try { player[m.call](...m.args) } catch { /* this player has no such module */ }
+    look()
+  })
+  tell({ event: 'onPage' })
+})()
+</script>
+</body>
+</html>

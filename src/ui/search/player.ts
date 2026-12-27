@@ -9,8 +9,8 @@ import { readJson } from '@/core/util'
 import { create } from 'zustand'
 import { loadYouTubeApi, type YTPlayer } from '@/core/youtube'
 import { MAC_APP } from '@/core/platform'
-import { noYouTube } from '@/core/noYouTube'
-import { externalTrack, startExternal } from '@/core/session'
+import { NOT_ON_MAC, noYouTube, useYouTube, youTubeOff } from '@/core/noYouTube'
+import { externalTrack, startDesktop, startExternal, stopSession } from '@/core/session'
 import { setAutomix, useMix } from '@/core/mixer'
 import { endlessPick } from '@/core/endless'
 import { setIntroSource } from '@/core/intro'
@@ -109,6 +109,8 @@ let owns = false // this player currently drives HibiQ's session
 let fails = 0 // videos in a row that would not play
 let badId = '' // the spare could not play this one: do not try it again
 let stale = false // the player still holds a song that was removed from the queue
+let proven = !MAC_APP // it has played once: on a Mac the others go on until it is known to work
+let before: 'desktop' | 'none' = 'none' // what a Mac goes back to if it does not
 let holding = false // a room starts this song at a scheduled time: buffer it, then wait
 
 /* ---------------- room hooks (set by the room; no import cycle) ---------------- */
@@ -162,6 +164,8 @@ function makeYT(className: string, first: string | undefined, onState: (p: YTPla
               onReady: () => { window.clearTimeout(late); resolve(p) },
               onStateChange: (e: { data: number }) => onState(p, e.data),
               onError: (e: { data: number }) => onError(p, e.data),
+              // the Mac's frame only: YouTube could not be reached
+              onUnreachable: () => { window.clearTimeout(late); host.remove(); reject(new Error('YouTube unreachable')) },
             },
           })
         } catch (e) {
@@ -195,6 +199,10 @@ function onState(p: YTPlayer, s: number) {
   // another source took over while this was loading
   if (s === 1 && !owns) return p.pauseVideo()
   if (s === 1) fails = 0
+  if (s === 1 && !proven) {
+    proven = true
+    hushOthers()
+  }
   if (mixing && s === 3) return // a beat roll jumps back; that is not loading
   if (s === 1 && holding) {
     // buffered: hold at the start until the room's scheduled start (its follower presses play)
@@ -274,9 +282,10 @@ async function load(it: SearchItem, auto = false) {
   set({ loading: true, error: null, blend: OFF, ...(get().mixNote === NO_FIT ? { mixNote: null } : {}) })
   // a song the owner started: whatever else is playing on this PC fades out and pauses while this loads
   if (!auto) {
-    hushOthers()
+    if (proven) hushOthers()
     wakeLayers()
   }
+  if (!owns) before = usePlayback.getState().mode === 'desktop' ? 'desktop' : 'none'
   bindSession(it)
   holding = hooks.holds()
   try {
@@ -305,7 +314,9 @@ async function load(it: SearchItem, auto = false) {
         yt.playVideo()
       }
     } else if (!yt) {
-      yt = await makePlayer(it.videoId)
+      const made = await makePlayer(it.videoId)
+      if (youTubeOff()) return
+      yt = made
       if (!owns) return yt.pauseVideo()
       if (holding) yt.mute()
     } else {
@@ -317,13 +328,31 @@ async function load(it: SearchItem, auto = false) {
     if (now && now.videoId !== it.videoId) yt.loadVideoById({ videoId: now.videoId, startSeconds: 0 })
     showLive()
   } catch {
-    set({ loading: false, error: 'Could not load the YouTube player. Check your connection.' })
+    if (!youTubeOff()) set({ loading: false, error: 'Could not load the YouTube player. Check your connection.' })
   }
 }
+/** the Mac app's player turned out not to work: leave as if it was never started, and say so */
+useYouTube.subscribe((s) => {
+  if (!s.off) return
+  const asked = owns
+  settleBlend()
+  plan = null
+  yt = spare = making = makingSpare = null
+  spareId = ''
+  spareReady = holding = stale = false
+  owns = false
+  delete document.body.dataset.ytOn
+  screenEl().replaceChildren()
+  set({ queue: [], index: -1, active: false, playing: false, loading: false, error: null, blend: OFF, mixNote: null, mashAsk: null, list: null, shuffle: false })
+  if (!asked) return
+  showToast(NOT_ON_MAC)
+  if (before === 'desktop') startDesktop()
+  else stopSession()
+})
 
 /** buffer a song on the spare player so it can start at once later */
 export function preload(it: SearchItem | null) {
-  if (MAC_APP || mixing || !it || it.videoId === spareId || it.videoId === badId || it.videoId === current()?.videoId) return
+  if (youTubeOff() || mixing || !it || it.videoId === spareId || it.videoId === badId || it.videoId === current()?.videoId) return
   spareId = it.videoId
   spareReady = false
   makingSpare ??= makeYT('sp-yt spare', undefined, onState, onError).then(

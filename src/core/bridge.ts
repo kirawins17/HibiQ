@@ -51,6 +51,8 @@ export type BridgeCommand =
 interface HibiqShell {
   /** 'win32' or 'darwin' (src/core/platform.ts) */
   platform?: string
+  /** a Mac: the small page YouTube's player lives in, and the word it answers to (src/core/youtubeFrame.ts) */
+  player?: { url: string; token: string }
   /** only where the page cannot do it itself (a Mac): a folder the listener picked, read by the shell */
   folderPick?: (id: string) => Promise<string | null>
   folderList?: (id: string) => Promise<{ name: string | null; files: { path: string; size: number; at: number }[] } | null>

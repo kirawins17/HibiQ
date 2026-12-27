@@ -411,6 +411,8 @@ export interface ExternalSource {
   /** optional, for listen-together: fine-tune speed, say when it is buffering */
   setRate?: (r: number) => void
   buffering?: () => boolean
+  /** no sound of its own: only the words run (a room's song that cannot play here) */
+  silent?: boolean
 }
 let external: ExternalSource | null = null
 /** the external player HibiQ last left for another source; it may still be sounding */

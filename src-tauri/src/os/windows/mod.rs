@@ -2,6 +2,15 @@ pub mod audio;
 pub mod display;
 pub mod nowplaying;
 pub mod page;
+/// the page has a web address here, so YouTube's player sits right in it
+pub mod player {
+    pub fn info() -> serde_json::Value {
+        serde_json::Value::Null
+    }
+    pub fn is_page(_url: &tauri::Url) -> bool {
+        false
+    }
+}
 
 pub const NAME: &str = "win32";
 

@@ -12,7 +12,7 @@ import { analyze } from './lyrics/analysis'
 import { loadLyrics } from './lyrics/lrclib'
 import { externalTrack, startExternal } from './session'
 import { within } from './util'
-import { NOT_ON_MAC, noYouTube } from './noYouTube'
+import { NOT_ON_MAC, noYouTube, useYouTube } from './noYouTube'
 import { usePlayback } from '@/state/playback'
 import type { Track } from './lyrics/types'
 
@@ -196,6 +196,12 @@ export function setAutomix(on: boolean) {
   clearInterval(loop)
   if (on) loop = window.setInterval(tick, 250)
 }
+
+useYouTube.subscribe((s) => {
+  if (!s.off || !ms().on) return
+  setAutomix(false)
+  ms().set({ status: NOT_ON_MAC })
+})
 
 /** testing / impatience: transition at the next possible moment */
 export function mixNow() {

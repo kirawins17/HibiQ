@@ -203,7 +203,7 @@ fn may_open_external(u: &str) -> bool {
 fn base_window<'a>(app: &'a AppHandle, label: &str, path: &str, title: &str) -> WebviewWindowBuilder<'a, tauri::Wry, AppHandle> {
     let s = shell(app);
     let migration = s.migration.lock().unwrap().clone().unwrap_or_else(|| "null".into());
-    let script = SHIM.replace("__HIBIQ_LABEL__", &json!(label).to_string()).replace("__HIBIQ_MIGRATION__", &migration).replace("__HIBIQ_PACKS__", &packs::state().to_string()).replace("__HIBIQ_PLATFORM__", &json!(os::NAME).to_string());
+    let script = SHIM.replace("__HIBIQ_LABEL__", &json!(label).to_string()).replace("__HIBIQ_MIGRATION__", &migration).replace("__HIBIQ_PACKS__", &packs::state().to_string()).replace("__HIBIQ_PLATFORM__", &json!(os::NAME).to_string()).replace("__HIBIQ_PLAYER__", &os::player::info().to_string());
     let opener = app.clone();
     let mut b = WebviewWindowBuilder::new(app, label, WebviewUrl::App(path.into()))
         .title(title)
@@ -213,7 +213,7 @@ fn base_window<'a>(app: &'a AppHandle, label: &str, path: &str, title: &str) -> 
         .initialization_script(script)
         .disable_drag_drop_handler()
         // never navigate away from the app
-        .on_navigation(|url| is_ours(url) || url.as_str() == "about:blank" || (cfg!(target_os = "macos") && is_player_frame(url)))
+        .on_navigation(|url| is_ours(url) || url.as_str() == "about:blank" || (cfg!(target_os = "macos") && is_player_frame(url)) || os::player::is_page(url))
         // never open other windows; a few links open in the real browser
         .on_new_window(move |url, _| {
             if may_open_external(url.as_str()) {

@@ -2,6 +2,7 @@ pub mod audio;
 pub mod display;
 pub mod nowplaying;
 pub mod page;
+pub mod player;
 pub mod sample;
 pub mod watch;
 

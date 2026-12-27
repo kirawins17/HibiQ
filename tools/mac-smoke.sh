@@ -42,6 +42,7 @@ ditto "$disk/HibiQ.app" "$work/HibiQ.app"
 limit 60 hdiutil detach "$disk" > /dev/null || true
 
 echo "--- starting, drawing, following"
+export MAC_SCREEN="$work/mac-screen"
 CI="${CI:-}" python3 tools/mac-follow.py "$app" "$out"; follow=$?
 [ "$follow" -eq 0 ] || bad=$((bad + 1))
 
@@ -58,12 +59,15 @@ said "the app as a download" spctl -a -vv -t exec "$work/HibiQ.app"
 said "opening the downloaded app" open "$work/HibiQ.app"
 sleep 12
 screencapture -x -t jpg "$out/gatekeeper.jpg" || true
+# macOS keeps a refused app waiting as a process while its window asks: what is on the screen counts, not the process
+words="$(limit 60 "$MAC_SCREEN" read "$out/gatekeeper.jpg" 2>/dev/null | python3 -c 'import json, sys; print(" ".join(w["w"] for x in sys.stdin for w in json.loads(x)["words"]))')"
+case "$words" in
+  "") echo "the downloaded app: the screen could not be read, see gatekeeper.jpg";;
+  *"Not Opened"*|*"not verify"*|*"be opened"*|*damaged*) echo "the downloaded app: refused. On the screen: $words";;
+  *) echo "the downloaded app: not refused in words, see gatekeeper.jpg. On the screen: $words";;
+esac | tee -a "$out/gatekeeper.txt"
 # the end of the path is enough: macOS may run a downloaded app from a place of its own
-if pid="$(pgrep -f 'HibiQ.app/Contents/MacOS/')"; then
-  echo "the downloaded app: started" | tee -a "$out/gatekeeper.txt"; kill $pid
-else
-  echo "the downloaded app: not started; gatekeeper.jpg shows what a person sees" | tee -a "$out/gatekeeper.txt"
-fi
+pkill -f 'HibiQ.app/Contents/MacOS/' || true
 
 echo "--- result"
 cat "$out/results.txt"

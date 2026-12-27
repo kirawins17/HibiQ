@@ -22,9 +22,9 @@
 import type { DataConnection, Peer as PeerT } from 'peerjs'
 import { create } from 'zustand'
 import { clock } from './clock'
-import { noYouTube } from './noYouTube'
+import { noYouTube, useYouTube, youTubeOff } from './noYouTube'
 import { sendCommand } from './bridge'
-import { externalSource } from './session'
+import { externalSource, startExternal, stopSession } from './session'
 import { Follower, OffsetEstimator, manualChange, targetAt, type Caps, type Local, type Timeline } from './sync'
 import { setTasteSource } from './endless'
 import { seeds as tasteSeeds } from './taste'
@@ -280,7 +280,7 @@ function adapter(): Adapter | null {
     const ext = externalSource()
     if (!ext) return null
     return {
-      caps: { rate: ext.setRate ? 'steps' : 'none', seekLead: 300, startLead: 150 },
+      caps: ext.silent ? { rate: 'fine', seekLead: 0, startLead: 0 } : { rate: ext.setRate ? 'steps' : 'none', seekLead: 300, startLead: 150 },
       read: () => ({ pos: ext.position(), playing: ext.playing(), buffering: !!ext.buffering?.() }),
       seek: (ms) => ext.seek(Math.max(0, ms)),
       play: () => (inAppCurrent() ? inAppPlay() : !ext.playing() && ext.toggle()),
@@ -521,6 +521,7 @@ let confirms = false // the host tells what it got; an older version does not, a
 const RESEND_MS = 2500
 const SHOW_MS = 1000 // the host's copy is normally here sooner, and in the right order
 const taken = new Set<string>() // host: ids of what members said, so a repeat counts once
+let here = false // member: the room's songs play on HibiQ's own player
 let wantFollowHere = false // member chose "Play here": the in-app player follows the room's songs
 
 const epoch = () => Date.now()
@@ -563,7 +564,8 @@ export function leaveRoom() {
   feedTimer = 0
   roomTrack = null
   roomNext = null
-  wantFollowHere = false
+  wantFollowHere = here = false
+  if (externalSource()?.silent) stopSession()
   clearWalkers()
   rs().set({ ...IDLE })
 }
@@ -1262,6 +1264,7 @@ const followsHere = () => wantFollowHere || usePlayback.getState().mode === 'mix
 /** members on HibiQ's in-app player load the room's song themselves (held until its start) */
 function followTrack() {
   const t = roomTrack
+  if (externalSource()?.silent) return followQuietly()
   if (!t?.videoId || !followsHere()) return
   if (inAppCurrent()?.videoId === t.videoId) return
   const it = asItem(t)
@@ -1273,14 +1276,34 @@ function maybePreload(t: RoomTrack) {
 }
 /** "Play here": follow the room's songs on HibiQ's own player from now on */
 export function followHere() {
-  if (noYouTube()) return
+  if (noYouTube()) return followQuietly()
   wantFollowHere = true
   followTrack()
 }
+/** the Mac app without its YouTube player: the room's song runs without sound, so its words are here and in time */
+function followQuietly() {
+  const t = roomTrack
+  if (!t) return
+  let c = { pos: 0, at: 0, on: false, rate: 1 }
+  const position = () => c.pos + (c.on ? (performance.now() - c.at) * c.rate : 0)
+  const put = (p: Partial<typeof c>) => void (c = { ...c, pos: position(), at: performance.now(), ...p })
+  startExternal({
+    track: { id: t.videoId ? `yt:${t.videoId}` : `room:${songKey(t)}`, title: t.title, artist: t.artist, album: '', durationMs: t.durationMs, artUrl: t.thumb },
+    silent: true,
+    position,
+    playing: () => c.on,
+    toggle: () => put({ on: !c.on }),
+    seek: (ms) => put({ pos: ms }),
+    setRate: (rate) => put({ rate }),
+  })
+}
+// (the player has said why by now, and let go of its song)
+useYouTube.subscribe((s) => void (s.off && here && followQuietly()))
 
 function memberTick() {
   const s = rs()
   if (s.status !== 'live' && s.status !== 'reconnecting') return
+  here = followsHere() && !youTubeOff()
   if (unheard.length) {
     sendUnheard()
     const feed = withMine(s.feed)

@@ -5,6 +5,7 @@
 //! - `audio`: listening to the computer (beat, cast, other apps) and muting it during a cast
 //! - `display`: keep awake, built-in screen, rotation, mouse button, battery
 //! - `page`: what the web view needs beyond Tauri: crash recovery and rest while minimised
+//! - `player`: the small page YouTube's player lives in where the app's own page has no web address (a Mac)
 //! - `uninstaller`: the program that takes HibiQ off this computer, where there is one
 //! - `NAME`: how the page knows the system (Node's names, as Electron gave them)
 #[cfg(windows)]
@@ -22,3 +23,7 @@ pub use imp::*;
 #[cfg(all(test, windows))]
 #[path = "macos/sample.rs"]
 mod mac_sample;
+#[cfg(all(test, windows))]
+#[path = "macos/player.rs"]
+#[allow(dead_code)]
+mod mac_player;

@@ -1,6 +1,14 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "version": "0.2.0",
+  "app": {
+    "security": {
+      "csp": {
+        "script-src": "'self'",
+        "frame-src": "'self' http://localhost:*"
+      }
+    }
+  },
   "bundle": {
     "targets": ["app", "dmg"],
     "icon": ["../build/icon.icns", "../build/icons/q-256.png", "../build/icons/q-512.png"],

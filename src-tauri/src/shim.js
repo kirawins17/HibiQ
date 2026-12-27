@@ -1,12 +1,13 @@
 // HibiQ desktop shell (Tauri): the same window.hibiq API the Electron preload exposed
 // (src/core/bridge.ts HibiqShell), over Tauri commands and channels. Runs before the page's own
-// scripts, in HibiQ's own top frame only. The Rust side fills in LABEL, MIGRATION and PACKS.
+// scripts, in HibiQ's own top frame only. The Rust side fills in LABEL, MIGRATION, PACKS and PLAYER.
 ;(() => {
   if (window.top !== window || window.hibiq) return
   const LABEL = __HIBIQ_LABEL__
   const MIGRATION = __HIBIQ_MIGRATION__
   const PACKS = __HIBIQ_PACKS__
   const PLATFORM = __HIBIQ_PLATFORM__
+  const PLAYER = __HIBIQ_PLAYER__ // a Mac: where the page that holds YouTube's player is (os/macos/player.rs)
   const T = () => window.__TAURI__.core
   const call = (cmd, args) => T().invoke(cmd, args)
   const fire = (cmd, args) => void call(cmd, args).catch(() => {})
@@ -41,6 +42,7 @@
   window.hibiq = {
     shell: true,
     platform: PLATFORM,
+    ...(PLAYER ? { player: PLAYER } : {}),
     // WebKit's page has no folder picker and no battery: the shell stands in (Chromium's page uses its own)
     ...(PLATFORM === 'darwin' ? {
       folderPick: (id) => call('folder_pick', { id }).catch(() => null),
