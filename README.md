@@ -2,7 +2,12 @@
 
 <p align="center"><b>Play a song on your PC and its lyrics come alive, in time, in 29 styles.</b></p>
 
-<!-- badges -->
+<p align="center">
+<a href="https://github.com/kirawins17/HibiQ/actions/workflows/ci.yml"><img src="https://github.com/kirawins17/HibiQ/actions/workflows/ci.yml/badge.svg?branch=main" alt="Automatic tests"></a>
+<a href="https://github.com/kirawins17/HibiQ/actions/workflows/codeql.yml"><img src="https://github.com/kirawins17/HibiQ/actions/workflows/codeql.yml/badge.svg?branch=main" alt="CodeQL security scan"></a>
+<a href="https://discord.gg/up6vybmErc"><img src="https://img.shields.io/badge/chat-Discord-5865F2?logo=discord&logoColor=white" alt="Chat on Discord"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-2ea043" alt="Code: MIT licence"></a>
+</p>
 
 <p align="center">
 <picture>
@@ -17,7 +22,7 @@
 
 Free, with no account and no ads. Windows 10 or 11, 54 MB to download. Website: https://hibiq.vercel.app
 
-Come and say hello [on Discord](https://discord.gg/wvH6baQ2g): bugs, ideas, fan art or just music.
+Come and say hello [on Discord](https://discord.gg/up6vybmErc): bugs, ideas, fan art or just music.
 
 ## What it does
 
@@ -78,7 +83,7 @@ Apple has not signed it. After the first try, allow it in System Settings, Priva
 | It feels slow, or the fan gets loud | Menu, **App**: turn **Low power mode** on, or pick a style marked "Light load" |
 | YouTube asks for a key | HibiQ finds songs without one. Your own free key adds a full YouTube search |
 
-Something else? Ask [on Discord](https://discord.gg/wvH6baQ2g), or see [SUPPORT.md](SUPPORT.md). The bug button at the top of the menu (**Pest control**) sends us a report without a GitHub account.
+Something else? Ask [on Discord](https://discord.gg/up6vybmErc), or see [SUPPORT.md](SUPPORT.md). The bug button at the top of the menu (**Pest control**) sends us a report without a GitHub account.
 
 ## Questions
 
