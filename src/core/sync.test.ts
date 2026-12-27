@@ -122,3 +122,14 @@ describe('room simulation, 30 minutes', () => {
     expect(worse.p95).toBeLessThanOrEqual(200)
   })
 })
+
+it('a player that gives no time for a moment does not spoil the follower', () => {
+  // YouTube's player answers undefined right after a song change; the drift was "not a number" from then on, and the speed stayed at 1.05
+  const f = new Follower({ rate: 'steps' })
+  const at = (pos: number, now: number) => f.step(now, { pos, playing: true, buffering: false }, { pos: now, playing: true, startsIn: 0 })
+  expect(at(NaN, 0)).toEqual([])
+  expect(f.step(1, { pos: NaN, playing: false, buffering: false }, { pos: 0, playing: true, startsIn: 0 })).toEqual([{ kind: 'play' }]) // it may wait for that
+  for (let t = 250; t < 3000; t += 250) at(t + 200, t)
+  expect(f.drift).toBeCloseTo(200, -1)
+  expect(f.rate).toBe(0.95)
+})

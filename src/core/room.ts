@@ -1297,6 +1297,8 @@ function memberTick() {
     if (!sameSong(s.mismatch, roomTrack)) s.set({ mismatch: roomTrack })
     return
   }
+  // nothing plays here yet: the room's song is offered as well
+  if (roomTrack && !pb.track && !followsHere() && s.mismatch !== roomTrack && !sameSong(s.mismatch, roomTrack)) s.set({ mismatch: roomTrack })
   if (!roomTrack || !pb.track) return
   if (s.mismatch) s.set({ mismatch: null })
   followStep()

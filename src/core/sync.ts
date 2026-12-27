@@ -165,7 +165,8 @@ export class Follower {
         out.push({ kind: 'rate', rate: v })
       }
     }
-    const raw = local.pos - target.pos
+    // YouTube's player gives no time for a moment after a song change: "not a number" would stay in the drift for good
+    const raw = Number.isFinite(local.pos) ? local.pos - target.pos : 0
     // smooth noisy position reports, but let big jumps through at once
     this.drift = !this.primed || Math.abs(raw - this.drift) > 400 ? raw : this.drift * 0.55 + raw * 0.45
     this.primed = true
