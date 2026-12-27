@@ -12,6 +12,7 @@ describe('title parsing', () => {
   })
   it('decodes entities and falls back to the channel', () => {
     expect(parseSong('Tom &amp; Jerry', 'Some Artist - Topic')).toEqual({ artist: 'Some Artist', title: 'Tom & Jerry' })
+    expect(parseSong('A &amp;lt; B', 'Some Artist - Topic').title).toBe('A &lt; B')
   })
   it('parses ISO durations', () => {
     expect(parseDuration('PT3M45S')).toBe(225000)

@@ -242,7 +242,7 @@ The Car edit's layer-split depth effect is a WebGL port of the technique in **Si
 Licences read from each package.
 - **In the page**, MIT: React, Motion, three.js, React Three Fiber, drei, @react-three/postprocessing, Radix UI, Zustand, Tailwind CSS, Phosphor Icons, PeerJS, cmdk (Paco Coursey). Zlib: postprocessing. Apache-2.0: idb-keyval, @paper-design/shaders. Built with Vite (MIT).
 - **In the program**, Apache-2.0 or MIT: Tauri and its plugins (single instance, global shortcut, autostart, dialog, opener, notification), reqwest, tiny_http, native-tls, socket2, sha2, base64, getrandom, serde, serde_json, and Microsoft's windows, windows-core and windows-future. MIT: tokio, webview2-com, rusty-leveldb.
-- Electron, electron-builder and electron-updater are still named in `package.json` for the old shell. The app people install is the Tauri one and holds none of them.
+- The app people install is the Tauri one. The source of the old Electron shell is still in `electron/`, but Electron itself is not used or installed.
 
 ## Services
 Not bundled; called at runtime.

@@ -6,9 +6,9 @@ updates:
     directory: /
     schedule: { interval: monthly }
     groups: { actions: { patterns: ["*"] } }
+  # npm: security fixes only (0 turns the monthly version updates off). Versions are raised by hand,
+  # because three and the libraries around it have to move together.
   - package-ecosystem: npm
     directory: /
     schedule: { interval: monthly }
-    open-pull-requests-limit: 1
-    groups: { npm: { patterns: ["*"], update-types: [minor, patch] } }
-    ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]
+    open-pull-requests-limit: 0
